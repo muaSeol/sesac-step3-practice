@@ -13,8 +13,8 @@ router = APIRouter(tags=["회원"])
 
 
 # ---------- 예시 1: 회원 가입 ----------
-# 요청 예: POST /signup, 본문 {"login_id": "student", "password": "student1234", "name": "성춘향"}
-# 응답 예: {"login_id": "student", "name": "성춘향", "role": "customer"}  이미 있는 아이디면 409
+# 요청 예: POST /signup, 본문 {"login_id": "student", "password": "student1234", "name": "김영수"}
+# 응답 예: {"login_id": "student", "name": "김영수", "role": "customer"}  이미 있는 아이디면 409
 @router.post("/signup")
 def sign_up(request: SignupRequest, connection: ConnectionDep) -> User:
     """새 회원을 저장합니다. 가입한 회원의 역할은 모두 고객입니다."""
