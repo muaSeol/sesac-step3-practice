@@ -5,6 +5,7 @@
 @token = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}
 
+### ========== 완성된 기능 ==========
 ### 서비스 상태
 GET {{host}}/health
 
@@ -140,13 +141,14 @@ Authorization: Bearer {{token}}
   "question": "   "
 }
 
+### ========== TODO 1~3 주문 취소: 위의 고객 로그인 요청을 먼저 보냅니다 ==========
 ### 7번 상품의 재고 보기: 취소 전과 후에 보냅니다
 GET {{host}}/products/7
 
-### 주문 취소하기(TODO 3): 한 번 더 보내면 404
+### 주문 취소하기: 한 번 더 보내면 404
 POST {{host}}/orders/5/cancel
 Authorization: Bearer {{token}}
 
-### 다른 회원의 주문 취소하기(TODO 3): 404
+### 다른 회원의 주문 취소하기: 404
 POST {{host}}/orders/2/cancel
 Authorization: Bearer {{token}}

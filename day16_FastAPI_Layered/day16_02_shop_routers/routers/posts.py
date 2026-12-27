@@ -8,20 +8,19 @@ from fastapi import APIRouter, HTTPException, Query
 from deps import ShopConnectionDep
 from schemas import Post, PostPage
 
-# ---------- 직접 하기: APIRouter 선언 ----------
-# TODO 1: 후기 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /posts 를 붙이고, /docs 에는 "후기 게시판" 으로 묶어 보여 줍니다
-router = ...
+router = APIRouter(prefix="/posts", tags=["후기 게시판"])
 
 
-# ---------- 직접 하기: 후기 목록 한 쪽 ----------
-# TODO 1: GET /posts?page=2 요청을 받는 데코레이터를 적습니다. prefix 가 붙이는 /posts 는 빼고 적습니다
+# ---------- 예시 1: 후기 목록 한 쪽 ----------
+# 요청 예: GET /posts?page=2
+# 목록에는 본문 전체가 아니라 앞 40자(preview)만 담아 응답을 작게 합니다
+@router.get("")
 def read_posts(
     connection: ShopConnectionDep,
     page: Annotated[int, Query(ge=1, le=10000)] = 1,
     size: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> PostPage:
     """후기 게시판 목록을 번호가 큰 글부터 한 쪽만 돌려줍니다."""
-    # 목록에는 본문 전체가 아니라 앞 40자(preview)만 담아 응답을 작게 합니다
     total = connection.execute("SELECT COUNT(*) AS total FROM posts").fetchone()["total"]
 
     rows = connection.execute(
@@ -32,8 +31,9 @@ def read_posts(
     return PostPage(items=rows, page=page, size=size, total=total, total_pages=math.ceil(total / size))
 
 
-# ---------- 직접 하기: 번호로 후기 한 건 찾기 ----------
-# TODO 1: GET /posts/40 처럼 글 번호가 든 요청을 받는 데코레이터를 적습니다
+# ---------- 예시 2: 번호로 후기 한 건 찾기 ----------
+# 요청 예: GET /posts/40
+@router.get("/{post_number}")
 def read_post(post_number: int, connection: ShopConnectionDep) -> Post:
     """번호로 후기 한 건을 돌려줍니다."""
     post = connection.execute("SELECT * FROM posts WHERE post_number = ?", (post_number,)).fetchone()

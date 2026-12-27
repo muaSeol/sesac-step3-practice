@@ -23,7 +23,7 @@ day16_02_shop_routers/
 
 | 단계 | 코드 | 배우는 것 | 교재 | TODO |
 |---|---|---|---|---|
-| 1 | `main.py`, `routers/` | `APIRouter` 선언하고 등록하기, 묶음 전체에 의존성 붙이기 | [1단계](docs/shop_api.md#1단계-주소-묶음별-파일-분리) | 1~3 |
+| 1 | `main.py`, `routers/` | `APIRouter` 선언하고 등록하기, 묶음 전체에 의존성 붙이기 | [1단계](docs/shop_api.md#1단계-주소-묶음별-파일-분리) | 1, 2 |
 | 2 | `routers/products.py`, `posts.py`, `categories.py` | 페이지네이션, 상품 사진 보내기 | [2단계](docs/shop_api.md#2단계-페이지네이션과-상품-사진) | - |
 
 ## 02. 실행
@@ -37,9 +37,9 @@ uv run uvicorn main:app
 
 새 터미널에서 시작하면 `cd 내작업/day16_FastAPI_Layered/day16_02_shop_routers` 로 옮깁니다. 교재 `docs/shop_api.md` 의 1단계를 읽고 예시를 실행한 뒤 아래 TODO 를 합니다. TODO 를 마치면 교재 2단계로 넘어갑니다. 이 폴더의 요청은 이 폴더의 `requests.http` 에서 보냅니다.
 
-## 03. TODO 라우터 만들기
+## 03. TODO 관리자 라우터 만들기
 
-상품 라우터는 완성되어 있습니다. 같은 방법으로 후기, 분류, 관리자 라우터를 직접 만듭니다. SQL 과 함수 본문은 채워져 있으니 라우터 선언, 데코레이터, 등록만 작성합니다.
+상품, 후기, 분류 라우터는 완성되어 있습니다. 먼저 `requests.http` 의 "완성된 라우터" 요청을 보내 봅니다. 그다음 `routers/admin.py` 의 관리자 라우터를 직접 만들어 앱에 등록합니다. SQL 과 함수 본문은 채워져 있습니다.
 
 ```python
 # routers/products.py
@@ -50,43 +50,27 @@ def read_product(product_number: int, connection: ShopConnectionDep) -> Product:
     ...
 
 # main.py
-from routers import products
-
 app.include_router(products.router)  # ③ 앱에 등록
 ```
 
-파일의 `router = ...` 에서 `...` 을 지우고 그 자리부터 직접 입력합니다. 코드를 고친 뒤에는 서버를 `Ctrl+C` 로 끄고 다시 켭니다.
+코드를 고친 뒤에는 서버를 `Ctrl+C` 로 끄고 다시 켭니다.
 
-### TODO 1 후기 라우터
+### TODO 1 라우터 선언하고 등록하기
 
-**목표:** `routers/posts.py` 에 `/posts` 로 시작하는 요청을 받는 라우터를 만들고 앱에 등록합니다.
+**목표:** 관리자 키가 있어야 쓸 수 있는 `/admin` 라우터를 만들고 앱에 등록합니다.
 
-- [ ] `router` 선언하기. `prefix` 는 `/posts`, `tags` 는 `후기 게시판`
-- [ ] `read_posts` 위에 후기 목록 `GET /posts` 의 데코레이터 적기
-- [ ] `read_post` 위에 후기 한 건 `GET /posts/{post_number}` 의 데코레이터 적기
-- [ ] 서버를 다시 켜고 `GET /posts/39` 를 보내 404 인지 보기. 라우터를 아직 앱에 등록하지 않았기 때문입니다
-- [ ] `main.py` 에서 `posts` 를 import 하고 라우터 등록하기
-- [ ] 서버를 다시 켜고 `GET /posts/39` 가 200 인지, `/docs` 에 `후기 게시판` 묶음이 생겼는지 보기
+- [ ] `requests.http` 의 TODO 1-1 요청을 보내 404 인지 보기. `/admin` 라우터가 아직 앱에 없기 때문입니다
+- [ ] `routers/admin.py` 의 `router = ...` 에서 `...` 을 지우고 `APIRouter` 선언하기. `prefix` 는 `/admin`, `tags` 는 `관리자`, `dependencies` 는 `[Depends(require_admin)]`
+- [ ] `main.py` 에서 `admin` 을 import 하고 라우터 등록하기
+- [ ] 서버를 다시 켜고 `/docs` 에 `관리자` 묶음이 생겼는지 보기
+- [ ] TODO 1-1 부터 1-4 까지 차례로 보내, 키가 없거나 일반 고객 키이면 401, 관리자 키이면 200 이고 이름이 바뀌었는지 보기
 
-### TODO 2 분류 라우터
+### TODO 2 후기 지우기 연결하기
 
-**목표:** `routers/categories.py` 에 의자, 소파처럼 한 분류의 상품만 보내는 라우터를 만들고 앱에 등록합니다.
+**목표:** `delete_post` 함수가 `DELETE /admin/posts/{post_number}` 요청을 받게 합니다.
 
-- [ ] `router` 선언하기. `prefix` 는 `/categories`, `tags` 는 `분류`
-- [ ] `read_category_products` 위에 `GET /categories/{category}/products` 의 데코레이터 적기
-- [ ] `main.py` 에 라우터 등록하기
-- [ ] 서버를 다시 켜고 `GET /categories/의자/products` 에 의자만 나오는지 보기
-
-### TODO 3 관리자 라우터
-
-**목표:** `routers/admin.py` 에 관리자 키가 있어야 쓸 수 있는 라우터를 만들고 앱에 등록합니다.
-
-- [ ] `router` 선언하기. `prefix` 는 `/admin`, `tags` 는 `관리자`, `dependencies` 는 `[Depends(require_admin)]`
-- [ ] `rename_product` 위에 상품 이름을 고치는 `PATCH /admin/products/{product_number}` 의 데코레이터 적기
-- [ ] `delete_post` 위에 후기를 지우는 `DELETE /admin/posts/{post_number}` 의 데코레이터 적기
-- [ ] `main.py` 에 라우터 등록하기
-- [ ] 서버를 다시 켜고 상품 이름 고치기를 보내, 관리자 키가 없으면 401, 일반 고객 키(`hong-key`)도 401, 관리자 키는 200 인지 보기
-- [ ] 관리자 키로 후기 40번을 지우면 200, 한 번 더 지우면 404 인지 보기
+- [ ] `delete_post` 위에 데코레이터 적기. `prefix` 가 붙이는 `/admin` 은 빼고 적습니다
+- [ ] 서버를 다시 켜고 TODO 2 요청을 차례로 보내, 일반 고객 키는 401, 관리자 키는 200, 한 번 더 지우면 404 인지 보기
 
 두 함수에는 키를 확인하는 코드가 없습니다. `dependencies` 에 넣은 관리자 확인이 함수보다 먼저 실행되어, 관리자 키가 없거나 틀리면 요청을 막습니다.
 

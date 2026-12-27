@@ -1,6 +1,6 @@
 # 실습 02 교재: 쇼핑몰 API
 
-1단계에서는 주소 묶음별로 코드를 파일에 나눕니다. 2단계에서는 긴 목록을 한 쪽씩 보냅니다. 1단계의 예시를 실행한 뒤 README의 TODO 1~3에서 라우터를 직접 만들고, 2단계로 넘어갑니다. 요청은 `requests.http`에서 보냅니다.
+1단계에서는 주소 묶음별로 코드를 파일에 나눕니다. 2단계에서는 긴 목록을 한 쪽씩 보냅니다. 1단계의 예시를 실행한 뒤 README의 TODO 1, 2에서 관리자 라우터를 직접 만들고, 2단계로 넘어갑니다. 요청은 `requests.http`에서 보냅니다.
 
 ## 1단계 주소 묶음별 파일 분리
 
@@ -47,7 +47,7 @@ def read_product(...)
 
 ```python
 # main.py
-from routers import products
+from routers import categories, posts, products
 
 app.include_router(products.router)
 ```
@@ -57,24 +57,22 @@ app.include_router(products.router)
 #### 묶음 전체에 의존성 적용하기
 
 ```python
-# routers/admin.py
-router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/주소", tags=["묶음 이름"], dependencies=[Depends(먼저_실행할_함수)])
 ```
 
-- `dependencies`에 적은 의존성은 해당 묶음의 모든 엔드포인트가 실행되기 전에 실행됩니다. 이 파일에 관리자 엔드포인트를 추가하면 관리자 확인도 함께 적용됩니다.
+- `dependencies`에 적은 의존성은 해당 묶음의 모든 엔드포인트가 실행되기 전에 실행됩니다. `routers/admin.py`는 관리자 확인을 이 자리에 넣습니다. 나중에 엔드포인트를 추가해도 관리자 확인이 함께 적용됩니다.
 - 실습 01의 `CustomerDep`처럼 의존성이 반환한 값을 사용할 때는 함수의 인자로 받습니다. 통과 여부만 확인할 때는 `dependencies`에 넣습니다.
 
 ### 예시 실행하기
 
 `uv run uvicorn main:app`으로 서버를 켭니다. 요청은 이 폴더의 `requests.http`에 있습니다.
 
-- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 `상품`으로 묶여 있는지 확인하기
-- [ ] `GET /products/9`를 보내 `routers/products.py`의 함수가 응답하는지 확인하기
-- [ ] `GET /posts/39`를 보내 404 응답 확인하기. 후기 라우터는 아직 만들지 않았습니다
+- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 `상품`, `후기 게시판`, `분류`로 묶여 있는지 확인하기
+- [ ] `requests.http`의 "완성된 라우터" 요청을 차례로 보내고, 주소의 앞부분마다 `routers/`의 어느 파일이 응답하는지 확인하기. 사진은 `main.py`에 연결한 `images/` 폴더에서 보냅니다
 
 ### 직접 하기
 
-[README의 03절](../README.md#03-todo-라우터-만들기)에서 TODO 1~3을 차례로 합니다. 후기, 분류, 관리자 라우터를 선언하고 앱에 등록합니다.
+[README의 03절](../README.md#03-todo-관리자-라우터-만들기)에서 TODO 1, 2를 차례로 합니다. 관리자 라우터를 선언해 앱에 등록하고, 후기 지우기를 연결합니다.
 
 ## 2단계 페이지네이션과 상품 사진
 
@@ -129,9 +127,9 @@ size: Annotated[int, Query(ge=1, le=40)] = 8,
 
 ### 예시 실행하기
 
-TODO 1~3을 마친 서버를 켠 채로 `requests.http`의 요청을 보냅니다.
+TODO 1, 2를 마친 서버를 켠 채로 `requests.http`의 요청을 보냅니다.
 
-- [ ] 상품 목록 둘째 쪽을 요청해 `image_url`을 찾고, 상품 사진 요청의 주소를 `image_url` 값으로 바꾸어 사진 확인하기. TODO 3에서 9번의 이름을 수정했다면 수정한 이름이 나옵니다.
+- [ ] 상품 목록 둘째 쪽을 요청해 `image_url`을 찾고, 상품 사진 요청의 주소를 `image_url` 값으로 바꾸어 사진 확인하기. TODO 1에서 9번의 이름을 수정했다면 수정한 이름이 나옵니다.
 
 ```text
 GET /products?page=2&size=8

@@ -8,13 +8,12 @@ from fastapi import APIRouter, Query
 from deps import ShopConnectionDep
 from schemas import ProductPage, to_product
 
-# ---------- 직접 하기: APIRouter 선언 ----------
-# TODO 2: 분류 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /categories 를 붙이고, /docs 에는 "분류" 로 묶어 보여 줍니다
-router = ...
+router = APIRouter(prefix="/categories", tags=["분류"])
 
 
-# ---------- 직접 하기: 한 분류의 상품 목록 ----------
-# TODO 2: GET /categories/의자/products 처럼 분류 이름이 든 요청을 받는 데코레이터를 적습니다. prefix 가 붙이는 /categories 는 빼고 적습니다
+# ---------- 예시: 한 분류의 상품 목록 ----------
+# 요청 예: GET /categories/의자/products?page=2
+@router.get("/{category}/products")
 def read_category_products(
     category: str,
     connection: ShopConnectionDep,

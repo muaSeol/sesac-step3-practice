@@ -9,7 +9,7 @@ from schemas import Post, Product, ProductUpdate, to_product
 # dependencies: 이 묶음의 모든 주소에서 먼저 실행할 의존성입니다. 통과하지 못하면 엔드포인트 함수는 실행되지 않습니다
 
 # ---------- 직접 하기: APIRouter 선언 ----------
-# TODO 3: 관리자 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /admin 을 붙이고, /docs 에는 "관리자" 로 묶어 보여 줍니다
+# TODO 1: 관리자 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /admin 을 붙이고, /docs 에는 "관리자" 로 묶어 보여 줍니다
 # dependencies 에 require_admin 을 넣어, 이 묶음의 모든 주소에서 관리자 키를 확인합니다
 router = ...
 
@@ -18,8 +18,9 @@ router = ...
 # PATCH: 데이터의 일부를 고칠 때 쓰는 메서드입니다
 # DELETE: 데이터를 지울 때 쓰는 메서드입니다
 
-# ---------- 직접 하기: 상품 이름 고치기 ----------
-# TODO 3: PATCH /admin/products/9 처럼 상품 번호가 든 요청을 받는 데코레이터를 적습니다. prefix 가 붙이는 /admin 은 빼고 적습니다
+# ---------- 예시: 상품 이름 고치기 ----------
+# 요청 예: PATCH /admin/products/9, 헤더 X-Admin-Key: admin-key, 본문 {"name": "재택근무 의자, 베이지"}
+@router.patch("/products/{product_number}")
 def rename_product(product_number: int, update: ProductUpdate, connection: ShopConnectionDep) -> Product:
     """상품 이름을 고치고 고친 상품을 돌려줍니다."""
     row = connection.execute(
@@ -33,7 +34,7 @@ def rename_product(product_number: int, update: ProductUpdate, connection: ShopC
 
 
 # ---------- 직접 하기: 후기 지우기 ----------
-# TODO 3: DELETE /admin/posts/40 처럼 글 번호가 든 요청을 받는 데코레이터를 적습니다
+# TODO 2: DELETE /admin/posts/40 처럼 글 번호가 든 요청을 받는 데코레이터를 적습니다. prefix 가 붙이는 /admin 은 빼고 적습니다
 def delete_post(post_number: int, connection: ShopConnectionDep) -> Post:
     """후기 한 건을 지우고 지운 후기를 돌려줍니다."""
     row = connection.execute("DELETE FROM posts WHERE post_number = ? RETURNING *", (post_number,)).fetchone()
