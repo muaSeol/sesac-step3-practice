@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 1 | `01_first_app.py` | 첫 엔드포인트, 경로 매개변수와 쿼리 스트링, DB 조회, 404 | [1단계](guide/1_first_app.md) | 1~4 |
 | 2 | `02_schemas.py` | 요청 스키마와 422, 응답 스키마, DB 저장 | [2단계](guide/2_schemas.md) | 5~6 |
-| 3 | `03_dependencies.py` | Solar 로 답하는 상담 챗봇: 의존성(DB 연결, 질문 검사 400, 키 발급 409, 고객 확인 401, 질문 횟수 429), lifespan | [3단계](guide/3_dependencies.md) | 7~9 |
+| 3 | `03_dependencies.py` | Solar 로 답하는 상담 챗봇: 의존성(DB 연결, 질문 검사 400, 키 발급 409, 고객 확인 401, 질문 횟수 429), lifespan | [3단계](guide/3_dependencies.md) | 7~10 |
 
 - `requests.http`: 단계마다 서버에 보낼 요청을 모아 둔 파일입니다
 - `utils/`: 샘플 DB 를 만드는 코드와 Solar 로 답하는 챗봇입니다. 미리 제공하는 파일이라 고치지 않습니다. 책, 주문, 후기는 수업용으로 만든 가상 데이터입니다
