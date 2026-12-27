@@ -1,0 +1,55 @@
+# 쇼핑몰 API 에 보낼 요청입니다. 서버를 켠 뒤 요청 위의 Send Request 를 누릅니다.
+
+@host = http://127.0.0.1:8000
+
+### 상품 목록 둘째 쪽
+GET {{host}}/products?page=2&size=8
+
+### 상품 하나
+GET {{host}}/products/9
+
+### 상품 사진
+GET {{host}}/images/B07F2X8K62.jpg
+
+### 후기 게시판 둘째 쪽
+GET {{host}}/posts?page=2&size=10
+
+### 후기 상세
+GET {{host}}/posts/39
+
+### 관리자 키 없이 상품 이름 고치기: 401
+PATCH {{host}}/admin/products/9
+Content-Type: application/json
+
+{
+  "name": "재택근무 의자, 베이지"
+}
+
+### 일반 고객 키로 상품 이름 고치기: 401
+PATCH {{host}}/admin/products/9
+Content-Type: application/json
+X-Admin-Key: hong-key
+
+{
+  "name": "재택근무 의자, 베이지"
+}
+
+### 관리자 키로 상품 이름 고치기: 200
+PATCH {{host}}/admin/products/9
+Content-Type: application/json
+X-Admin-Key: admin-key
+
+{
+  "name": "재택근무 의자, 베이지"
+}
+
+### 의자만 보기(TODO 2~4)
+GET {{host}}/categories/의자/products
+
+### 일반 고객 키로 후기 지우기(TODO 1): 401
+DELETE {{host}}/admin/posts/40
+X-Admin-Key: hong-key
+
+### 관리자 키로 후기 지우기(TODO 1): 200, 한 번 더 보내면 404
+DELETE {{host}}/admin/posts/40
+X-Admin-Key: admin-key

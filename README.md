@@ -1,0 +1,112 @@
+# Step3 실습 저장소
+
+숙명여대 SeSAC AI 과정 Step3(16일차부터)의 실습 저장소입니다. 수업 날 아침에 그날 일차 폴더가 하나씩 더해집니다.
+
+## 수록 자료
+
+| 일차 | 폴더 | 배우는 것 |
+|---|---|---|
+| 16일차 | `day16_FastAPI_Layered` | FastAPI 기초(엔드포인트, 경로 매개변수와 쿼리 스트링, SQLite 조회와 저장, 스키마와 422, 의존성과 lifespan). `routers/` 로 나눈 쇼핑몰 API(페이지네이션, 상품 사진). Layered 아키텍처로 나눈 쇼핑몰 서비스(API, 서비스, 에이전트, 데이터 접근 계층): 회원 가입과 로그인 토큰, 관리자 권한, 주문과 재고 트랜잭션, 상담 에이전트, 따로 실행하는 Streamlit 화면 |
+
+## 꼭 지킬 것
+
+> 받은 일차 폴더는 고치지 않습니다. 실습은 `내작업/` 폴더 안의 일차 폴더에서 합니다.
+
+`내작업/`은 git 에 올라가지 않으므로 새 자료를 받아도 내 작업이 지워지지 않습니다. 원본을 고치면 새 자료를 받을 때 막힙니다.
+
+## 시작하기
+
+① 저장소를 받고 환경을 만듭니다. 패키지는 저장소 맨 위 `.venv` 하나에 설치합니다.
+
+```bash
+cd ~/sesac
+git clone https://github.com/muaSeol/sesac-step3-practice.git
+cd sesac-step3-practice
+uv sync
+```
+
+② 저장소 맨 위에 `.env`를 만듭니다. Step2 실습 저장소의 `.env`를 복사하면 아래 키 세 개가 들어 있습니다.
+
+```bash
+cp ../sesac-step2-practice/.env .env
+```
+
+| 키 | 쓰는 곳 |
+|---|---|
+| `UPSTAGE_API_KEY` | Solar |
+| `TIMELY_API_KEY` | Jev |
+| `SUPABASE_DB_URL` | Supabase 공고 테이블, 문서 검색 |
+
+`.env.example`의 나머지 세 줄(`POSTING_STORE`, `CLASSIFIER`, `ACCESS_TOKEN`)은 서비스 설정 값입니다. 일차 README 가 안내할 때 맨 위 `.env`에 적습니다.
+
+③ 업데이트 도우미를 실행합니다. `내작업/` 폴더를 만들고 일차 폴더를 복사합니다. `.env`는 복사하지 않습니다. 서비스는 위로 올라가 저장소 맨 위 `.env`를 읽으므로 키는 맨 위 `.env` 하나에만 적습니다.
+
+```bash
+uv run 업데이트.py
+```
+
+④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
+
+```bash
+cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
+uv run uvicorn 01_first_app:app
+```
+
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다.
+
+- VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
+
+## 새 자료 받기
+
+새 일차가 올라왔다는 안내를 받으면 저장소 폴더에서 다시 실행합니다.
+
+```bash
+uv run 업데이트.py
+```
+
+| 순서 | 하는 일 |
+|---|---|
+| 1 | 서버의 새 자료를 받습니다(git pull). 원본을 고쳐 받기가 막히면 고친 파일을 `.백업/`에 보관하고 원본으로 되돌립니다 |
+| 2 | `uv sync`로 맨 위 파이썬 환경을 새 자료에 맞춥니다 |
+| 3 | `내작업/`에 없는 일차 폴더를 복사합니다. 이미 있는 일차 폴더는 건드리지 않습니다 |
+
+새 일차 폴더에는 그날 실습의 시작 코드가 들어 있습니다. 전날 내가 짠 코드는 전날 폴더에 그대로 남습니다.
+
+## 내작업을 내 GitHub 저장소로
+
+`내작업/`은 이 저장소에 올라가지 않습니다. 처음 한 번 GitHub 에서 `sesac-step3-work`(Public) 저장소를 README 없이 빈 채로 만들고, `내작업` 폴더를 그 저장소와 잇습니다. `사용자이름`은 내 GitHub 사용자 이름입니다.
+
+```bash
+cd 내작업
+git init
+git branch -M main
+git remote add origin https://github.com/사용자이름/sesac-step3-work.git
+git config core.quotepath false
+git add .
+git commit -m "Step3 내작업 시작"
+git push -u origin main
+```
+
+다음부터는 `내작업` 폴더에서 `git add .`, `git commit -m "..."`, `git push`로 올리고, 과제는 플로우업에 과제를 한 폴더의 주소(예: `https://github.com/사용자이름/sesac-step3-work/tree/main/day16_FastAPI_Layered/day16_hw_01_virtual_idol`)를 냅니다. `git config core.quotepath false`는 `git status`가 한글 폴더 이름을 숫자 대신 글자로 보여 주게 합니다. `.env`, `.venv`, 대화 기록 파일(`checkpoint.db`), 로그 파일은 `업데이트.py`가 만든 `내작업/.gitignore`가 막아 올라가지 않습니다.
+
+
+## 꼬였을 때
+
+원본 파일을 고쳐 `git pull`이 막히거나, 원본 폴더에서 commit 했거나, 다른 브랜치로 옮겨 갔으면 저장소 폴더에서 `uv run 업데이트.py`를 실행합니다. 바뀐 파일을 `.백업/날짜_시각/`에 보관한 뒤 원본을 서버와 똑같이 되돌립니다. `내작업/`은 건드리지 않습니다.
+
+## 폴더 구조
+
+```
+.env                        키(직접 만듦, 모든 실습 폴더가 함께 읽음)
+pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
+.venv/                      uv sync 가 만드는 파이썬 환경
+업데이트.py                 새 자료 받기, 환경 맞추기, 내작업 복사
+day16_FastAPI_Layered/      16일차 원본(고치지 않음)
+내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
+  .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
+  day16_FastAPI_Layered/
+    day16_01_fastapi_basics/   실습 01 FastAPI 기초(단계별 파일 01~03)
+    day16_02_shop_routers/     실습 02 쇼핑몰 API(routers/, 페이지네이션, docs/ 교재)
+    day16_03_layered_service/  실습 03 계층으로 나눈 쇼핑몰 서비스(app/, front/, shop.db)
+    day16_hw_01_virtual_idol/  과제 01 바이브코딩 버추얼 아이돌 챗봇
+```
