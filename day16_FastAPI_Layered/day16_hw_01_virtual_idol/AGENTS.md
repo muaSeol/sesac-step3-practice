@@ -1,7 +1,7 @@
 ## 일하는 순서
-- 한 번에 한 단계만 합니다. README.md 의 요구사항과 그 아래 규칙, 학생이 정한 "05. API 명세", 그 단계의 만들 것과 확인할 것을 모두 따릅니다.
+- 한 번에 한 단계만 합니다. README.md 의 요구사항과 그 아래 규칙, 학생이 정한 최종 API 명세 `docs/api-spec.md`, 그 단계의 만들 것과 확인할 것을 모두 따릅니다.
 - 상세 설계를 부탁받으면 방법을 두세 개 골라 장단점과 추천 하나를 근거와 함께 보여 줍니다. 처음 나오는 말은 한 줄로 설명합니다.
-- API 명세는 2단계에서 학생이 정하고 직접 검토합니다. 2단계에서는 코드를 만들지 않습니다. 명세의 메서드, 주소, 상태 코드대로 구현하고, 명세를 바꿔야 하면 이유를 말하고 묻습니다. 학생이 정하면 README 의 표와 `docs/api-spec.html` 을 함께 고칩니다.
+- API 명세는 2단계에서 학생이 정하고 직접 검토합니다. 2단계에서는 API 코드를 만들지 않고, 검토할 `docs/api-spec.html` 만 만들다가 학생이 검토를 마쳤다고 하면 `docs/api-spec.md` 에 저장합니다. 3단계부터는 구현하기 전에 `docs/api-spec.md` 를 읽고 메서드, 주소, 요청, 응답, 상태 코드를 그대로 따릅니다. 명세를 바꿔야 하면 이유를 말하고 묻습니다. 학생이 정하면 `docs/api-spec.md` 와 `docs/api-spec.html` 을 함께 고칩니다.
 - 결정은 학생이 합니다. 학생이 정하면 구현 계획을 보여 주고, 승인받은 뒤 구현합니다.
 - API 를 구현하면 서버를 켜고 요청을 보내 상태 코드를 확인합니다. 화면을 구현하면 Streamlit 의 `AppTest` 로 팬과 매니저로 로그인해 오류가 없는지 확인합니다. 확인할 때 만든 계정과 데이터는 지우고, 사진은 만들지 않고, 끝나면 서버를 끕니다. 학생이 직접 테스트할 명령과 요청, 예상 출력을 알려 주고, 학생이 확인하면 한국어 한 문장으로 commit 합니다.
 
@@ -10,7 +10,7 @@
 - 에이전트는 `create_agent` 와 `ModelCallLimitMiddleware`, 모델은 `ChatUpstage` 의 `solar-mini-4-5` 입니다.
 - 레이어드 아키텍처로 만듭니다. `app/api`(라우터, 요청과 응답, 로그인 확인), `app/services`(비즈니스 로직), `app/agents`(에이전트, 도구, 프롬프트), `app/db`(SQL), `app/core`(설정, 공용 의존성)로 나눕니다. 라우터는 명세의 묶음마다 파일 하나에 `APIRouter(prefix=..., tags=[...])` 로 만들고 `app/main.py` 에서 `include_router` 로 등록합니다. 매니저 라우터는 `dependencies` 로 권한을 한 번에 확인합니다.
 - 설정과 `UPSTAGE_API_KEY` 는 `pydantic-settings` 의 `Settings` 로 읽어 모델에 넘깁니다. `.env` 는 상위 폴더로 올라가며 찾습니다. 모델과 에이전트는 `Depends(..., scope="lifespan")` 으로 서버가 켜질 때 한 번 만들고, DB 연결은 요청마다 `check_same_thread=False` 로 엽니다. 에이전트의 도구는 다른 스레드에서 실행되기 때문입니다.
-- DB 파일은 `idol.db`, 팬에게 보낸 사진은 `photos/` 에 짐작할 수 없는 이름으로 저장하고 `StaticFiles` 로 엽니다.
+- DB 파일은 `idol.db`, 팬에게 보낸 사진은 `photos/` 에 짐작할 수 없는 이름으로 저장하고 `StaticFiles` 로 엽니다. 사진 주소는 아이돌의 답 글에 섞지 않고 응답의 다른 값으로 돌려줍니다.
 - 화면은 `front/app.py` 로 실행합니다. `st.navigation` 에 페이지를 `st.Page("fan.py")` 처럼 파일로 넘기고, `front/` 안의 다른 파일은 `import api_client` 처럼 폴더 이름 없이 가져옵니다.
 - 로그는 `logging.basicConfig(level=logging.INFO)` 로 서버 터미널에 보이게 합니다.
 - 팬에게 보낼 사진은 `codex exec` 를 읽기 전용으로, 셸 도구를 끄고 실행해 만듭니다.

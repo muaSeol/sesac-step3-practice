@@ -2,5 +2,5 @@
 
 @host = http://127.0.0.1:8000
 
-### 3단계 아이돌 목록
+### 3단계 아이돌 목록. 주소는 docs/api-spec.md 에 맞게 고칩니다
 GET {{host}}/idols
