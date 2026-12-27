@@ -129,7 +129,7 @@ X-API-Key: hong-key
   "question": ""
 }
 
-### 3. 1분 안에 네 번 보내기: 세 번째까지 200, 네 번째 429
+### 3. 1분을 기다린 뒤 이어서 네 번 보내기: 세 번째까지 200, 네 번째 429
 POST {{host}}/chat
 Content-Type: application/json
 X-API-Key: hong-key

@@ -2,13 +2,14 @@
 # 완성된 라우터의 요청을 먼저 보내고, TODO 를 채운 뒤 그 TODO 의 요청을 보냅니다.
 
 @host = http://127.0.0.1:8000
-# "# @name login" 은 요청에 붙인 이름입니다. 로그인 요청을 보내면 REST Client 가 응답을 기억하고, 그 안의 api_key 를 아래 변수에 넣습니다
+# "# @name login" 은 요청에 붙인 이름입니다. 로그인 요청을 보내면 REST Client 가 응답을 기억하고, 그 안의 값을 아래 변수에 넣습니다
 # VS Code 를 다시 열었으면 로그인 요청부터 다시 보냅니다
-@key = {{login.response.body.$.api_key}}
-@adminKey = {{adminLogin.response.body.$.api_key}}
+@token = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
+@apiKey = {{issueKey.response.body.$.api_key}}
 
 ### ========== 완성된 라우터: 로그인 routers/auth.py ==========
-### 고객 로그인: 200, 응답에 api_key 가 오는지 보기
+### 고객 로그인: 200, 응답에 token 이 오는지 보기
 # @name login
 POST {{host}}/login
 Content-Type: application/json
@@ -18,14 +19,14 @@ Content-Type: application/json
   "password": "hong1234"
 }
 
-### 받은 키로 내 정보 보기: 200, 홍길동
+### 받은 토큰으로 내 정보 보기: 200, 홍길동
 GET {{host}}/me
-X-API-Key: {{key}}
+Authorization: Bearer {{token}}
 
-### 키 없이 내 정보 보기: 401
+### 토큰 없이 내 정보 보기: 401
 GET {{host}}/me
 
-### 틀린 비밀번호: 401, 키가 오지 않음
+### 틀린 비밀번호: 401, 토큰이 오지 않음
 POST {{host}}/login
 Content-Type: application/json
 
@@ -34,7 +35,7 @@ Content-Type: application/json
   "password": "wrong"
 }
 
-### 관리자 로그인: 200, 응답에 api_key 가 오는지 보기
+### 관리자 로그인: 200, 응답에 token 이 오는지 보기
 # @name adminLogin
 POST {{host}}/login
 Content-Type: application/json
@@ -43,6 +44,23 @@ Content-Type: application/json
   "login_id": "admin",
   "password": "admin1234"
 }
+
+### ========== 완성된 라우터: API 키 routers/keys.py. 위의 고객 로그인 요청을 먼저 보냅니다 ==========
+### API 키 발급하기: 200, 응답에 api_key 가 오는지 보기
+# @name issueKey
+POST {{host}}/api-keys
+Authorization: Bearer {{token}}
+
+### 토큰 없이 API 키 발급하기: 401
+POST {{host}}/api-keys
+
+### 받은 API 키로 키의 주인 보기: 200, 홍길동
+GET {{host}}/api-keys/me
+X-API-Key: {{apiKey}}
+
+### 틀린 API 키: 401
+GET {{host}}/api-keys/me
+X-API-Key: wrong-key
 
 ### ========== 완성된 라우터: 상품 routers/products.py ==========
 ### 상품 목록 첫 쪽
@@ -80,7 +98,7 @@ GET {{host}}/categories/의자/products
 GET {{host}}/categories/의자/products?page=2
 
 ### ========== 완성된 라우터: 관리자 routers/admin.py. 위의 로그인 요청 두 개를 먼저 보냅니다 ==========
-### 키 없이 상품 이름 고치기: 401
+### 토큰 없이 상품 이름 고치기: 401
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
 
@@ -88,19 +106,19 @@ Content-Type: application/json
   "name": "재택근무 의자, 베이지"
 }
 
-### 고객의 키로 상품 이름 고치기: 403
+### 고객의 토큰으로 상품 이름 고치기: 403
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
-X-API-Key: {{key}}
+Authorization: Bearer {{token}}
 
 {
   "name": "재택근무 의자, 베이지"
 }
 
-### 관리자의 키로 상품 이름 고치기: 200
+### 관리자의 토큰으로 상품 이름 고치기: 200
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
-X-API-Key: {{adminKey}}
+Authorization: Bearer {{adminToken}}
 
 {
   "name": "재택근무 의자, 베이지"
@@ -109,13 +127,13 @@ X-API-Key: {{adminKey}}
 ### 이름이 바뀌었는지 보기: 200
 GET {{host}}/products/9
 
-### 고객의 키로 후기 지우기: 403
+### 고객의 토큰으로 후기 지우기: 403
 DELETE {{host}}/admin/posts/40
-X-API-Key: {{key}}
+Authorization: Bearer {{token}}
 
-### 관리자의 키로 후기 지우기: 200, 한 번 더 보내면 404
+### 관리자의 토큰으로 후기 지우기: 200, 한 번 더 보내면 404
 DELETE {{host}}/admin/posts/40
-X-API-Key: {{adminKey}}
+Authorization: Bearer {{adminToken}}
 
 ### ========== TODO 1 라우터를 만들어 후기 목록 연결하기: routers/posts.py, main.py ==========
 ### TODO 1-1 후기 목록 첫 쪽: 만들기 전 404, 만든 뒤 200

@@ -1,4 +1,4 @@
-"""로그인 APIRouter 입니다. 아이디와 비밀번호를 확인해 키를 발급하고, 그 키의 주인을 알려 줍니다."""
+"""로그인 APIRouter 입니다. 아이디와 비밀번호를 확인해 토큰을 발급하고, 로그인한 회원의 정보를 보여 줍니다."""
 
 import hashlib
 import secrets
@@ -24,27 +24,27 @@ def verify_password(password: str, saved: str) -> bool:
     return secrets.compare_digest(entered, password_hash)
 
 
-# ---------- 예시 2: 로그인하고 키 받기 ----------
+# ---------- 예시 2: 로그인하고 토큰 받기 ----------
 # 요청 예: POST /login, 본문 {"login_id": "hong", "password": "hong1234"}
-# 응답 예: {"api_key": "무작위 글자 32자"}  비밀번호가 틀리면 401
+# 응답 예: {"token": "무작위 글자 43자"}  비밀번호가 틀리면 401
 @router.post("/login")
 def login(request: LoginRequest, connection: ShopConnectionDep) -> LoginResponse:
-    """아이디와 비밀번호가 맞으면 키를 만들어 저장하고 돌려줍니다."""
+    """아이디와 비밀번호가 맞으면 토큰을 만들어 저장하고 돌려줍니다."""
     user = connection.execute("SELECT * FROM users WHERE login_id = ?", (request.login_id,)).fetchone()
     if user is None or not verify_password(request.password, user["password_hash"]):
         # 아이디와 비밀번호 가운데 어느 것이 틀렸는지는 알려 주지 않습니다
         raise HTTPException(status_code=401, detail="아이디 또는 비밀번호가 틀립니다.")
 
-    api_key = secrets.token_urlsafe(24)  # 남이 짐작할 수 없는 무작위 글자 32자
-    connection.execute("INSERT INTO login_keys (api_key, user_number) VALUES (?, ?)", (api_key, user["user_number"]))
+    token = secrets.token_urlsafe(32)  # 남이 짐작할 수 없는 무작위 글자 43자
+    connection.execute("INSERT INTO sessions (token, user_number) VALUES (?, ?)", (token, user["user_number"]))
     connection.commit()
-    return LoginResponse(api_key=api_key)
+    return LoginResponse(token=token)
 
 
 # ---------- 예시 3: 내 정보 ----------
-# 요청 예: GET /me, 헤더 X-API-Key: 로그인할 때 받은 키
-# 응답 예: {"login_id": "hong", "name": "홍길동", "role": "customer"}  키가 없거나 틀리면 401
+# 요청 예: GET /me, 헤더 Authorization: Bearer 로그인할 때 받은 토큰
+# 응답 예: {"login_id": "hong", "name": "홍길동", "role": "customer"}  토큰이 없거나 틀리면 401
 @router.get("/me")
 def read_me(user: UserDep) -> User:
-    """키의 주인인 회원의 정보를 돌려줍니다."""
+    """로그인한 회원의 정보를 돌려줍니다."""
     return User.model_validate(user)

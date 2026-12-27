@@ -11,7 +11,13 @@ class LoginRequest(BaseModel):
 
 
 class LoginResponse(BaseModel):
-    """로그인하면 돌려주는 키입니다."""
+    """로그인하면 돌려주는 토큰입니다."""
+
+    token: str
+
+
+class IssuedKey(BaseModel):
+    """발급한 API 키입니다."""
 
     api_key: str
 

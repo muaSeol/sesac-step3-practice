@@ -9,12 +9,13 @@ day16_02_shop_routers/
 ├── main.py             앱 만들기, APIRouter 등록
 ├── routers/
 │   ├── auth.py         /login, /me
+│   ├── keys.py         /api-keys
 │   ├── products.py     /products
 │   ├── categories.py   /categories
 │   ├── posts.py        /posts
 │   └── admin.py        /admin (관리자로 로그인해야 함)
 ├── schemas.py          요청 스키마와 응답 스키마
-├── deps.py             의존성: DB 연결, 로그인한 회원 확인, 관리자 확인
+├── deps.py             의존성: DB 연결, 회원 확인, 관리자 확인, API 키 확인
 ├── db.py               DB 연결(제공 파일, 고치지 않음)
 ├── shop.db             SQLite DB(상품 60개, 후기 40건, 연습용 계정 5개)
 ├── images/             상품 사진 60장
@@ -38,17 +39,26 @@ uv run uvicorn main:app
 
 새 터미널에서 시작하면 `cd 내작업/day16_FastAPI_Layered/day16_02_shop_routers` 로 옮깁니다. 교재 `docs/shop_api.md` 의 1단계를 읽고 예시를 실행한 뒤 아래 TODO 를 합니다. TODO 를 마치면 교재 2단계로 넘어갑니다. 이 폴더의 요청은 이 폴더의 `requests.http` 에서 보냅니다.
 
-### 로그인하고 키 확인하기
+### 로그인 토큰과 API 키 확인하기
 
-연습용 계정은 고객 `hong` / `hong1234`, 관리자 `admin` / `admin1234` 입니다. 로그인하면 서버가 키를 발급하고, 로그인이 필요한 요청은 비밀번호 대신 키를 `X-API-Key` 헤더에 넣어 보냅니다. 키는 1시간 뒤 만료됩니다.
+연습용 계정은 고객 `hong` / `hong1234`, 관리자 `admin` / `admin1234` 입니다.
 
-- [ ] `고객 로그인` 요청을 보내 응답에 `api_key` 가 오는지 보기
-- [ ] `받은 키로 내 정보 보기` 는 200 과 홍길동, `키 없이 내 정보 보기` 는 401 인지 보기. 받은 키는 `requests.http` 가 자동으로 넣습니다
-- [ ] `관리자 로그인` 요청을 보낸 뒤, 상품 이름 고치기가 고객의 키로는 403, 관리자의 키로는 200 인지 보기
+| 구분 | 로그인 토큰 | API 키 |
+|---|---|---|
+| 쓰는 때 | 로그인한 사람이 요청을 보낼 때 | 프로그램이 로그인하지 않고 요청을 보낼 때 |
+| 받는 방법 | `POST /login` 에 아이디와 비밀번호 보내기 | 로그인한 뒤 `POST /api-keys` 보내기 |
+| 보내는 헤더 | `Authorization: Bearer 토큰` | `X-API-Key: 키` |
+| 쓸 수 있는 기간 | 1시간 | 다시 발급할 때까지 |
+| 테이블 | `sessions` | `api_keys` |
+
+- [ ] `고객 로그인` 요청을 보내 응답에 `token` 이 오는지 보기
+- [ ] `받은 토큰으로 내 정보 보기` 는 200 과 홍길동, `토큰 없이 내 정보 보기` 는 401 인지 보기. 받은 토큰은 `requests.http` 가 자동으로 넣습니다
+- [ ] `API 키 발급하기` 요청을 보내 `api_key` 를 받고, 그 키로 `키의 주인 보기` 가 200 인지 보기
+- [ ] `관리자 로그인` 요청을 보낸 뒤, 상품 이름 고치기가 고객의 토큰으로는 403, 관리자의 토큰으로는 200 인지 보기
 
 ## 03. TODO 후기 라우터 만들기
 
-로그인, 상품, 분류, 관리자 라우터는 완성되어 있습니다. `docs/api-spec.html` 을 브라우저로 열어 후기 게시판의 명세를 보고, 명세대로 후기 라우터를 직접 만듭니다. SQL 과 함수 본문은 채워져 있으니 아래 세 곳만 작성합니다.
+로그인, API 키, 상품, 분류, 관리자 라우터는 완성되어 있습니다. `docs/api-spec.html` 을 브라우저로 열어 후기 게시판의 명세를 보고, 명세대로 후기 라우터를 직접 만듭니다. SQL 과 함수 본문은 채워져 있으니 아래 세 곳만 작성합니다.
 
 | 순서 | 상품 라우터의 예 | 후기 라우터에서 작성할 곳 |
 |---|---|---|
@@ -89,7 +99,6 @@ uv run uvicorn main:app
 | `main.py` | `app/main.py` |
 | `routers/`, `schemas.py` | `app/api/` |
 | `deps.py` 의 DB 연결, 회원과 관리자 확인 | `app/api/deps.py` |
-| `X-API-Key` 헤더로 보내는 키 | `Authorization` 헤더로 보내는 토큰 |
 | 엔드포인트 함수 안의 SQL | `app/db/` (데이터 접근 계층) |
 | 없음 | `app/services/` (서비스 계층), `app/agents/` (에이전트 계층), `front/` (화면) |
 
