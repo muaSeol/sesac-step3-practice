@@ -201,8 +201,8 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 - [ ] `data/schedules.json` 에 내 아이돌이 앞으로 할 일정 두 개를 더하기. 하나는 라이브 방송으로 합니다
 - [ ] Codex 에게 상세 설계 요청하기
   ```text
-  data 폴더의 아이돌과 일정을 SQLite 에 넣고, README 의 API 명세대로 아이돌과 일정을 조회하는 API 를 만들고 싶어.
-  data/profiles 의 사진도 주소로 볼 수 있으면 좋겠어. FastAPI 와 레이어드 아키텍처로 어떻게 설계하면 좋을지 추천해 줘.
+  data 폴더의 idols.json 과 schedules.json 파일의 데이터를 SQLite 에 넣고, README 의 API 명세대로 아이돌과 일정을 조회하는 API 를 만들고 싶어.
+  data/profiles 폴더의 사진 파일도 브라우저에서 주소로 볼 수 있으면 좋겠어. FastAPI 와 레이어드 아키텍처로 어떻게 설계하면 좋을지 추천해 줘.
   의존성이나 예외 처리처럼 내가 놓친 부분이 있으면 그것도 알려 줘
   ```
 - [ ] 추천을 읽고 알아보기: 계층마다 맡는 일, DB 연결을 의존성으로 넘기는 이유
@@ -273,7 +273,7 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
   ```
 - [ ] Codex 에게 사진 도구 설계 요청하기
   ```text
-  팬이 사진을 부탁하면 Codex CLI 로 그려서 보내 주고 싶어. reference/image_server.py 를 참고해서, 프로필 사진과 같은 인물로 나오게 할 방법을 추천해 줘. 팬이 쓴 글이 Codex 로 들어갈 때 조심할 점도 알려 줘
+  팬이 사진을 부탁하면 Codex CLI 로 그려서 보내 주고 싶어. reference/image_server.py 를 참고해서, data/profiles 폴더의 프로필 사진과 같은 인물로 나오게 할 방법을 추천해 줘. 팬이 쓴 글이 Codex 로 들어갈 때 조심할 점도 알려 줘
   ```
 - [ ] 추천을 읽고 알아보기: 에이전트를 서버가 켜질 때 한 번만 만드는 이유, 프롬프트 인젝션을 막는 방법
 - [ ] 방법을 스스로 정하고, 정한 이유를 "기술적 의사결정"에 적기
@@ -337,7 +337,7 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 - [ ] Codex 에게 상세 설계 요청하기
   ```text
-  팬이 대화에서 받은 사진을 모아 보는 포토카드 모음과, 매니저가 프로필 사진을 새로 그려 바꾸는 기능을 더하고 싶어. 프로필 사진은 idols.json 의 look 대로 그릴 거야.
+  팬이 대화에서 받은 사진을 모아 보는 포토카드 모음과, 매니저가 프로필 사진을 새로 그려 바꾸는 기능을 더하고 싶어. 프로필 사진은 data/idols.json 파일의 look 에 적은 외모대로 그릴 거야.
   두 기능의 API 명세부터 추천해 주고, FastAPI 로 어떻게 설계하면 좋을지 알려 줘.
   의존성이나 예외 처리처럼 내가 놓친 부분이 있으면 그것도 알려 줘
   ```
