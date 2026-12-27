@@ -2,7 +2,7 @@
 
 @host = http://127.0.0.1:8000
 # "# @name login" 은 요청에 붙인 이름입니다. 로그인 요청을 보내면 REST Client 가 응답을 기억하고, 그 안의 token 을 아래 변수에 넣습니다
-# 이 파일의 글자는 바뀌지 않습니다. VS Code 를 다시 열었으면 로그인 요청부터 다시 보냅니다
+# VS Code 를 다시 열었으면 로그인 요청부터 다시 보냅니다
 @token = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}
 
