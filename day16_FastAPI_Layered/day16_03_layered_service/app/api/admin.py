@@ -5,8 +5,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import ConnectionDep, require_admin
-from app.api.products import to_product
-from app.api.schemas import Product, StockAdd
+from app.api.schemas import Product, StockAdd, to_product
 from app.services import product_service
 
 logger = logging.getLogger(__name__)

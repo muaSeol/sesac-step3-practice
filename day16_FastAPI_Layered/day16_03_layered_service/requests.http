@@ -5,10 +5,10 @@
 @token = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}
 
-### 2단계 서비스 상태
+### 서비스 상태
 GET {{host}}/health
 
-### 2단계 회원 가입: 한 번 더 보내면 409
+### 회원 가입: 한 번 더 보내면 409
 POST {{host}}/signup
 Content-Type: application/json
 
@@ -18,7 +18,7 @@ Content-Type: application/json
   "name": "성춘향"
 }
 
-### 2단계 짧은 비밀번호로 가입: 422
+### 짧은 비밀번호로 가입: 422
 POST {{host}}/signup
 Content-Type: application/json
 
@@ -28,7 +28,7 @@ Content-Type: application/json
   "name": "이몽룡"
 }
 
-### 2단계 고객 로그인: 토큰 받기
+### 고객 로그인: 토큰 받기
 # @name login
 POST {{host}}/login
 Content-Type: application/json
@@ -38,7 +38,7 @@ Content-Type: application/json
   "password": "hong1234"
 }
 
-### 2단계 틀린 비밀번호: 401
+### 틀린 비밀번호: 401
 POST {{host}}/login
 Content-Type: application/json
 
@@ -47,7 +47,7 @@ Content-Type: application/json
   "password": "wrong"
 }
 
-### 2단계 관리자 로그인: 토큰 받기
+### 관리자 로그인: 토큰 받기
 # @name adminLogin
 POST {{host}}/login
 Content-Type: application/json
@@ -57,20 +57,20 @@ Content-Type: application/json
   "password": "admin1234"
 }
 
-### 2단계 내 정보 보기
+### 내 정보 보기
 GET {{host}}/me
 Authorization: Bearer {{token}}
 
-### 2단계 토큰이 없는 요청: 401
+### 토큰이 없는 요청: 401
 GET {{host}}/me
 
-### 2단계 의자 1쪽
+### 의자 1쪽
 GET {{host}}/products?category=의자&page=1
 
-### 2단계 없는 분류: 422
+### 없는 분류: 422
 GET {{host}}/products?category=자동차
 
-### 2단계 주문하기
+### 주문하기
 POST {{host}}/orders
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -80,7 +80,7 @@ Authorization: Bearer {{token}}
   "quantity": 1
 }
 
-### 2단계 재고보다 많은 주문: 409
+### 재고보다 많은 주문: 409
 POST {{host}}/orders
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -90,7 +90,7 @@ Authorization: Bearer {{token}}
   "quantity": 10
 }
 
-### 2단계 없는 상품 주문: 404
+### 없는 상품 주문: 404
 POST {{host}}/orders
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -100,11 +100,11 @@ Authorization: Bearer {{token}}
   "quantity": 1
 }
 
-### 2단계 내 주문
+### 내 주문
 GET {{host}}/orders
 Authorization: Bearer {{token}}
 
-### 2단계 관리자의 재고 채우기
+### 관리자의 재고 채우기
 POST {{host}}/admin/products/5/stock
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
@@ -113,7 +113,7 @@ Authorization: Bearer {{adminToken}}
   "quantity": 10
 }
 
-### 2단계 고객의 토큰으로 재고 채우기: 403
+### 고객의 토큰으로 재고 채우기: 403
 POST {{host}}/admin/products/5/stock
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -122,7 +122,7 @@ Authorization: Bearer {{token}}
   "quantity": 10
 }
 
-### 2단계 상담
+### 상담
 POST {{host}}/chat
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -131,7 +131,7 @@ Authorization: Bearer {{token}}
   "question": "내가 주문한 상품 알려 줘"
 }
 
-### 2단계 빈 질문: 422
+### 빈 질문: 422
 POST {{host}}/chat
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -140,13 +140,13 @@ Authorization: Bearer {{token}}
   "question": "   "
 }
 
-### 4단계 7번 상품의 재고 보기: 취소 전과 후에 보냅니다
+### 7번 상품의 재고 보기: 취소 전과 후에 보냅니다
 GET {{host}}/products/7
 
-### 4단계 주문 취소하기(TODO 1, 2, 3): 한 번 더 보내면 404
+### 주문 취소하기(TODO 3): 한 번 더 보내면 404
 POST {{host}}/orders/5/cancel
 Authorization: Bearer {{token}}
 
-### 4단계 다른 회원의 주문 취소하기: 404
+### 다른 회원의 주문 취소하기(TODO 3): 404
 POST {{host}}/orders/2/cancel
 Authorization: Bearer {{token}}

@@ -1,6 +1,6 @@
 # 실습 02 교재: 쇼핑몰 API
 
-1단계에서는 주소 묶음별로 코드를 파일에 나눕니다. 2단계에서는 긴 목록을 한 쪽씩 보냅니다. 각 단계에서 예시를 먼저 실행한 뒤 TODO를 채웁니다. 요청은 `requests.http`에서 보냅니다.
+1단계에서는 주소 묶음별로 코드를 파일에 나눕니다. 2단계에서는 긴 목록을 한 쪽씩 보냅니다. 1단계의 예시를 실행한 뒤 README의 TODO 1~3에서 라우터를 직접 만들고, 2단계로 넘어갑니다. 요청은 `requests.http`에서 보냅니다.
 
 ## 1단계 주소 묶음별 파일 분리
 
@@ -33,7 +33,10 @@
 router = APIRouter(prefix="/products", tags=["상품"])
 
 @router.get("")                    # GET /products
+def read_products(...)
+
 @router.get("/{product_number}")   # GET /products/9
+def read_product(...)
 ```
 
 - `prefix`는 해당 `router`의 모든 주소 앞에 붙습니다. 데코레이터에는 `prefix` 뒤에 이어지는 주소만 적습니다.
@@ -44,7 +47,7 @@ router = APIRouter(prefix="/products", tags=["상품"])
 
 ```python
 # main.py
-from routers import admin, posts, products
+from routers import products
 
 app.include_router(products.router)
 ```
@@ -65,19 +68,13 @@ router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(re
 
 `uv run uvicorn main:app`으로 서버를 켭니다. 요청은 이 폴더의 `requests.http`에 있습니다.
 
-- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 상품, 후기 게시판, 관리자로 묶여 있는지 확인하기
-- [ ] `GET /products/9`와 `GET /posts/39`를 보내고 서로 다른 파일의 함수가 응답하는지 확인하기
-- [ ] 관리자 키 없이 한 번, 일반 고객 키(`hong-key`)로 한 번 상품 이름을 수정하고 둘 다 401 응답 확인하기. `hong-key`는 `admins` 테이블에 없어 `require_admin`에서 막힙니다
-- [ ] 관리자 키로 상품 이름을 수정하고, `GET /products/9`를 다시 보내 바뀐 이름 확인하기
+- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 `상품`으로 묶여 있는지 확인하기
+- [ ] `GET /products/9`를 보내 `routers/products.py`의 함수가 응답하는지 확인하기
+- [ ] `GET /posts/39`를 보내 404 응답 확인하기. 후기 라우터는 아직 만들지 않았습니다
 
 ### 직접 하기
 
-관리자가 후기를 삭제하는 엔드포인트를 만듭니다.
-
-- [ ] TODO 1: `routers/admin.py`의 `delete_post`에 데코레이터와 본문 채우기
-- [ ] 서버를 다시 켜고 관리자 키로 후기 40번을 삭제하면 200, 한 번 더 삭제하면 404, 일반 고객 키로 삭제하면 401 응답을 받는지 확인하기. `delete_post`에는 키를 확인하는 코드가 없지만 `dependencies`가 먼저 막습니다
-
-`shop.db`를 처음 상태로 되돌리려면 서버를 끄고, 저장소 맨 위의 원본 폴더 `day16_FastAPI_Layered/day16_02_shop_routers/`에 있는 `shop.db`를 `내작업/`의 같은 폴더에 덮어씁니다.
+[README의 03절](../README.md#03-todo-라우터-만들기)에서 TODO 1~3을 차례로 합니다. 후기, 분류, 관리자 라우터를 선언하고 앱에 등록합니다.
 
 ## 2단계 페이지네이션과 상품 사진
 
@@ -132,9 +129,9 @@ size: Annotated[int, Query(ge=1, le=40)] = 8,
 
 ### 예시 실행하기
 
-서버를 켠 채로 `requests.http`의 요청을 보냅니다.
+TODO 1~3을 마친 서버를 켠 채로 `requests.http`의 요청을 보냅니다.
 
-- [ ] 상품 목록 둘째 쪽을 요청해 `image_url`을 찾고, 상품 사진 요청의 주소를 `image_url` 값으로 바꾸어 사진 확인하기. 1단계에서 9번의 이름을 수정했다면 수정한 이름이 나옵니다.
+- [ ] 상품 목록 둘째 쪽을 요청해 `image_url`을 찾고, 상품 사진 요청의 주소를 `image_url` 값으로 바꾸어 사진 확인하기. TODO 3에서 9번의 이름을 수정했다면 수정한 이름이 나옵니다.
 
 ```text
 GET /products?page=2&size=8
@@ -148,16 +145,7 @@ GET /products?page=2&size=8
 - [ ] `/products?page=0`과 `/products?size=1000`은 422 응답을 받는지 확인하기. `/products?page=100`은 200 응답을 받고 `items`가 빈 목록인지 확인하기
 - [ ] 후기 게시판 요청에서 `page`를 바꾸어 보내고, `total`과 `total_pages`는 그대로인지 확인하기
 - [ ] 후기 상세를 요청하고, 목록에서 앞 40자만 보이던 본문이 전부 나오는지 확인하기
-
-### 직접 하기
-
-의자, 소파, 조명, 화분처럼 한 분류의 상품만 보내는 엔드포인트를 만듭니다. 함수 `read_category_products`를 채우고 앱에 등록합니다.
-
-- [ ] TODO 2: `routers/categories.py`에 데코레이터를 적고 한 분류의 상품을 한 쪽만 읽기. SQL에서 `WHERE category = ?`를 `ORDER BY` 앞에 써서 분류를 거릅니다. 상품이 없는 분류에는 빈 목록으로 응답합니다.
-- [ ] TODO 3: 해당 분류의 상품 수로 `total`과 `total_pages` 계산하기
-- [ ] 서버를 다시 켜고 `/categories/의자/products`를 요청해 아직 404 응답을 받는지 확인하기. `categories`의 `router`를 앱에 등록하지 않았기 때문입니다.
-- [ ] TODO 4: `main.py`에 `categories`의 `router` 등록하기
-- [ ] 서버를 다시 켜고 `/categories/의자/products`를 요청해 의자만 나오는지 확인하기. `total`은 15, `total_pages`는 2인지 확인합니다.
+- [ ] `/categories/의자/products`를 요청하고, 의자만 세어 `total`은 15, `total_pages`는 2인지 확인하기. SQL의 `WHERE category = ?`가 분류를 거릅니다
 
 <details>
 <summary><b>참고자료: 인스타그램처럼 이어지는 목록</b> (눌러서 펼치기)</summary>

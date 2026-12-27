@@ -1,6 +1,6 @@
 """API 계층의 요청 스키마와 응답 스키마입니다."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -44,6 +44,11 @@ class Product(BaseModel):
     category: str
     stock: int
     image_url: str
+
+
+def to_product(row: dict[str, Any]) -> Product:
+    """DB 의 상품 한 행을 응답 스키마로 바꿉니다. 사진 파일 이름은 사진을 받을 주소로 바꿉니다."""
+    return Product(**row, image_url=f"/images/{row['image_file']}")
 
 
 class ProductPage(BaseModel):

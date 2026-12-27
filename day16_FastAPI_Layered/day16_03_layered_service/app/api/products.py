@@ -1,21 +1,16 @@
 """API 계층: 상품 엔드포인트입니다. 로그인하지 않아도 볼 수 있습니다."""
 
 import logging
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
 from app.api.deps import ConnectionDep
-from app.api.schemas import Category, Product, ProductPage
+from app.api.schemas import Category, Product, ProductPage, to_product
 from app.services import product_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/products", tags=["상품"])
-
-
-def to_product(row: dict[str, Any]) -> Product:
-    """DB 의 상품 한 행을 응답 스키마로 바꿉니다. 사진 파일 이름은 사진을 받을 주소로 바꿉니다."""
-    return Product(**row, image_url=f"/images/{row['image_file']}")
 
 
 # ---------- 예시 1: 한 분류의 상품 목록 ----------

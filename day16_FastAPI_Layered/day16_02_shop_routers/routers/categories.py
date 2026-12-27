@@ -8,7 +8,9 @@ from fastapi import APIRouter, Query
 from deps import ShopConnectionDep
 from schemas import ProductPage, to_product
 
-router = APIRouter(prefix="/categories", tags=["분류"])
+# ---------- 직접 하기: APIRouter 선언 ----------
+# TODO 2: 분류 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /categories 를 붙이고, /docs 에는 "분류" 로 묶어 보여 줍니다
+router = ...
 
 
 # ---------- 직접 하기: 한 분류의 상품 목록 ----------
@@ -20,8 +22,12 @@ def read_category_products(
     size: Annotated[int, Query(ge=1, le=40)] = 8,
 ) -> ProductPage:
     """한 분류의 상품을 한 쪽만 돌려줍니다."""
-    # TODO 2: products.py 의 read_products 처럼 분류가 같은 상품을 한 쪽만 읽습니다
-    # SQL: SELECT * FROM products WHERE category = ? ORDER BY product_number LIMIT ? OFFSET ?
-    # TODO 3: total 과 total_pages 를 그 분류의 상품 수로 계산해 ProductPage 로 답합니다
-    # SQL: SELECT COUNT(*) AS total FROM products WHERE category = ?
-    pass
+    total = connection.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", (category,)).fetchone()["total"]
+
+    rows = connection.execute(
+        "SELECT * FROM products WHERE category = ? ORDER BY product_number LIMIT ? OFFSET ?",
+        (category, size, (page - 1) * size),
+    ).fetchall()
+
+    items = [to_product(row) for row in rows]
+    return ProductPage(items=items, page=page, size=size, total=total, total_pages=math.ceil(total / size))
