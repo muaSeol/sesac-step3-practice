@@ -17,7 +17,7 @@ day16_02_shop_routers/
 ├── db.py               DB 연결(제공 파일, 고치지 않음)
 ├── shop.db             SQLite DB(상품 60개, 후기 40건, 관리자 키)
 ├── images/             상품 사진 60장
-├── docs/               교재(shop_api.md)와 교재 그림
+├── docs/               교재(shop_api.md)와 그림, API 명세(api-spec.html, api-spec.md)
 └── requests.http       보낼 요청
 ```
 
@@ -37,42 +37,37 @@ uv run uvicorn main:app
 
 새 터미널에서 시작하면 `cd 내작업/day16_FastAPI_Layered/day16_02_shop_routers` 로 옮깁니다. 교재 `docs/shop_api.md` 의 1단계를 읽고 예시를 실행한 뒤 아래 TODO 를 합니다. TODO 를 마치면 교재 2단계로 넘어갑니다. 이 폴더의 요청은 이 폴더의 `requests.http` 에서 보냅니다.
 
-## 03. TODO 관리자 라우터 만들기
+## 03. TODO 후기 라우터 만들기
 
-상품, 후기, 분류 라우터는 완성되어 있습니다. 먼저 `requests.http` 의 "완성된 라우터" 요청을 보내 봅니다. 그다음 `routers/admin.py` 의 관리자 라우터를 직접 만들어 앱에 등록합니다. SQL 과 함수 본문은 채워져 있습니다.
+상품, 분류, 관리자 라우터는 완성되어 있습니다. 먼저 `requests.http` 의 "완성된 라우터" 요청을 보내 봅니다. 그다음 `docs/api-spec.html` 을 브라우저로 열어 후기 게시판의 명세를 보고, 명세대로 후기 라우터를 직접 만듭니다. SQL 과 함수 본문은 채워져 있으니 아래 세 곳만 작성합니다.
 
-```python
-# routers/products.py
-router = APIRouter(prefix="/products", tags=["상품"])  # ① 라우터 선언
-
-@router.get("/{product_number}")  # ② 데코레이터. GET /products/9 요청을 받음
-def read_product(product_number: int, connection: ShopConnectionDep) -> Product:
-    ...
-
-# main.py
-app.include_router(products.router)  # ③ 앱에 등록
-```
+| 순서 | 상품 라우터의 예 | 후기 라우터에서 작성할 곳 |
+|---|---|---|
+| ① 선언 | `router = APIRouter(prefix="/products", tags=["상품"])` | `routers/posts.py` 의 `router = ...` |
+| ② 데코레이터 | `@router.get("")`, `@router.get("/{product_number}")` | `read_posts` 와 `read_post` 함수 위 |
+| ③ 등록 | `app.include_router(products.router)` | `main.py` 의 TODO 1 아래 |
 
 코드를 고친 뒤에는 서버를 `Ctrl+C` 로 끄고 다시 켭니다.
 
-### TODO 1 라우터 선언하고 등록하기
+### TODO 1 라우터를 만들어 후기 목록 연결하기
 
-**목표:** 관리자 키가 있어야 쓸 수 있는 `/admin` 라우터를 만들고 앱에 등록합니다.
+**목표:** `GET /posts` 를 보내면 후기 목록이 한 쪽씩 나옵니다.
 
-- [ ] `requests.http` 의 TODO 1-1 요청을 보내 404 인지 보기. `/admin` 라우터가 아직 앱에 없기 때문입니다
-- [ ] `routers/admin.py` 의 `router = ...` 에서 `...` 을 지우고 `APIRouter` 선언하기. `prefix` 는 `/admin`, `tags` 는 `관리자`, `dependencies` 는 `[Depends(require_admin)]`
-- [ ] `main.py` 에서 `admin` 을 import 하고 라우터 등록하기
-- [ ] 서버를 다시 켜고 `/docs` 에 `관리자` 묶음이 생겼는지 보기
-- [ ] TODO 1-1 부터 1-4 까지 차례로 보내, 키가 없거나 일반 고객 키이면 401, 관리자 키이면 200 이고 이름이 바뀌었는지 보기
+- [ ] `requests.http` 의 TODO 1-1 요청을 보내 404 인지 보기. 후기 라우터가 아직 앱에 없기 때문입니다
+- [ ] `routers/posts.py` 의 `router = ...` 에서 `...` 을 지우고 `APIRouter` 선언하기. `prefix` 는 `/posts`, `tags` 는 `후기 게시판`
+- [ ] `read_posts` 위에 데코레이터 적기
+- [ ] `main.py` 에서 `posts` 를 import 하고 라우터 등록하기
+- [ ] 서버를 다시 켜고 TODO 1 요청을 차례로 보내, 첫 쪽과 둘째 쪽의 글이 다르고 `page=0` 은 422 인지 보기
+- [ ] `/docs` 에 `후기 게시판` 묶음이 생겼는지 보기
 
-### TODO 2 후기 지우기 연결하기
+### TODO 2 후기 상세 연결하기
 
-**목표:** `delete_post` 함수가 `DELETE /admin/posts/{post_number}` 요청을 받게 합니다.
+**목표:** `GET /posts/39` 를 보내면 39번 후기의 본문 전체가 나옵니다.
 
-- [ ] `delete_post` 위에 데코레이터 적기. `prefix` 가 붙이는 `/admin` 은 빼고 적습니다
-- [ ] 서버를 다시 켜고 TODO 2 요청을 차례로 보내, 일반 고객 키는 401, 관리자 키는 200, 한 번 더 지우면 404 인지 보기
+- [ ] `read_post` 위에 데코레이터 적기. `prefix` 가 붙이는 `/posts` 는 빼고 적습니다
+- [ ] 서버를 다시 켜고 TODO 2 요청을 차례로 보내, 39번은 200, 없는 999번은 404 인지 보기
 
-두 함수에는 키를 확인하는 코드가 없습니다. `dependencies` 에 넣은 관리자 확인이 함수보다 먼저 실행되어, 관리자 키가 없거나 틀리면 요청을 막습니다.
+404 는 두 경우에 나옵니다. 응답이 `Not Found` 이면 연결된 주소가 없는 것이니 데코레이터와 등록을 봅니다. `999번 글을 찾을 수 없습니다.` 이면 함수까지 실행된 것입니다.
 
 `shop.db` 를 처음 상태로 되돌리려면 서버를 끄고, 저장소 맨 위의 원본 폴더 `day16_FastAPI_Layered/day16_02_shop_routers/` 에 있는 `shop.db` 를 `내작업/` 의 같은 폴더에 덮어씁니다.
 

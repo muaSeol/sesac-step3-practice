@@ -31,6 +31,7 @@ day16_03_layered_service/
 │       ├── config.py    # 설정, .env 찾기
 │       └── deps.py      # 앱이 켜질 때 한 번 실행: 설정, 모델, 에이전트
 ├── front/app.py         # Streamlit 화면
+├── docs/                # API 명세(api-spec.html, api-spec.md)와 그림
 ├── shop.db              # 회원, 상품, 주문이 든 SQLite DB
 └── requests.http        # 보낼 요청
 ```
@@ -55,7 +56,7 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 ## 03. TODO 주문 취소 만들기
 
-내 주문을 취소하고 재고를 되돌리는 기능입니다. 아래 계층부터 만듭니다. 필요한 import 와 SQL 은 적혀 있습니다. `pass` 를 지우고 그 자리부터 직접 입력합니다.
+내 주문을 취소하고 재고를 되돌리는 기능입니다. 먼저 `docs/api-spec.html` 을 브라우저로 열어 "내 주문 취소하기"의 명세를 보고, 아래 계층부터 만듭니다. 필요한 import 와 SQL 은 적혀 있습니다. `pass` 를 지우고 그 자리부터 직접 입력합니다.
 
 ### TODO 1 데이터 접근 계층
 
@@ -71,7 +72,7 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 ### TODO 3 API 계층
 
-**목표:** `app/api/orders.py` 에 `POST /orders/{order_number}/cancel` 을 만들고, 취소할 수 없는 주문은 404 로 답합니다.
+**목표:** 명세대로 `app/api/orders.py` 에 `POST /orders/{order_number}/cancel` 을 만들고, 취소할 수 없는 주문은 404 로 답합니다.
 
 - [ ] `cancel_order` 위에 데코레이터를 적고 본문 채우기
 - [ ] 서버를 다시 켜고 `requests.http` 에서 고객 로그인 요청 보내기

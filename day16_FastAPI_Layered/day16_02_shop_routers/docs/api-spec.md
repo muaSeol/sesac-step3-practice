@@ -1,0 +1,42 @@
+# 쇼핑몰 API 명세
+
+같은 내용을 라우터별 카드로 보려면 `api-spec.html` 을 브라우저로 엽니다.
+
+## 공통 규칙
+
+- 서버 주소는 `http://127.0.0.1:8000` 이고, 요청 본문과 응답은 JSON 입니다. 사진만 JPG 파일로 보냅니다
+- 관리자 라우터의 모든 요청은 헤더 `X-Admin-Key` 에 관리자 키를 넣어 보냅니다
+- 오류 응답의 `detail` 에는 이유가 들어 있습니다
+
+## 상품 `routers/products.py`
+
+| 메서드 | 주소 | 하는 일 | 쓰는 사람 | 요청 | 응답 | 상태 코드 |
+|---|---|---|---|---|---|---|
+| GET | `/products` | 상품 목록 한 쪽 보기 | 누구나 | 쿼리: `page`(기본 1, 1~10000), `size`(기본 8, 1~40) | `items`(`product_number`, `name`, `category`, `image_url`), `page`, `size`, `total`, `total_pages` | 200 성공. 마지막 쪽을 넘기면 `items` 가 빈 목록<br>422 `page` 나 `size` 가 범위를 벗어남 |
+| GET | `/products/{product_number}` | 상품 하나 보기 | 누구나 | 경로: `product_number` | `product_number`, `name`, `category`, `image_url` | 200 성공<br>404 없는 상품<br>422 번호가 숫자가 아님 |
+
+## 분류 `routers/categories.py`
+
+| 메서드 | 주소 | 하는 일 | 쓰는 사람 | 요청 | 응답 | 상태 코드 |
+|---|---|---|---|---|---|---|
+| GET | `/categories/{category}/products` | 한 분류의 상품 목록 한 쪽 보기 | 누구나 | 경로: `category`(의자, 소파, 조명, 화분), 쿼리: `page`(기본 1, 1~10000), `size`(기본 8, 1~40) | `items`(`product_number`, `name`, `category`, `image_url`), `page`, `size`, `total`, `total_pages` | 200 성공. 없는 분류이면 `items` 가 빈 목록<br>422 `page` 나 `size` 가 범위를 벗어남 |
+
+## 후기 게시판 `routers/posts.py`
+
+| 메서드 | 주소 | 하는 일 | 쓰는 사람 | 요청 | 응답 | 상태 코드 |
+|---|---|---|---|---|---|---|
+| GET | `/posts` | 후기 목록 한 쪽 보기. 번호가 큰 글부터 보냄 **(TODO 1)** | 누구나 | 쿼리: `page`(기본 1, 1~10000), `size`(기본 10, 1~50) | `items`(`post_number`, `product`, `rating`, 본문의 앞 40자 `preview`), `page`, `size`, `total`, `total_pages` | 200 성공. 마지막 쪽을 넘기면 `items` 가 빈 목록<br>422 `page` 나 `size` 가 범위를 벗어남 |
+| GET | `/posts/{post_number}` | 후기 한 건의 본문 전체 보기 **(TODO 2)** | 누구나 | 경로: `post_number` | `post_number`, `product`, `rating`, `content` | 200 성공<br>404 없는 후기<br>422 번호가 숫자가 아님 |
+
+## 관리자 `routers/admin.py`
+
+| 메서드 | 주소 | 하는 일 | 쓰는 사람 | 요청 | 응답 | 상태 코드 |
+|---|---|---|---|---|---|---|
+| PATCH | `/admin/products/{product_number}` | 상품 이름 고치기 | 관리자 | 헤더: `X-Admin-Key`, 경로: `product_number`, 본문: `name`(한 글자 이상) | 고친 상품. `product_number`, `name`, `category`, `image_url` | 200 성공<br>401 관리자 키가 없거나 틀림<br>404 없는 상품<br>422 이름이 비었거나 번호가 숫자가 아님 |
+| DELETE | `/admin/posts/{post_number}` | 후기 지우기 | 관리자 | 헤더: `X-Admin-Key`, 경로: `post_number` | 지운 후기. `post_number`, `product`, `rating`, `content` | 200 성공<br>401 관리자 키가 없거나 틀림<br>404 없는 후기<br>422 번호가 숫자가 아님 |
+
+## 상품 사진 `main.py`
+
+| 메서드 | 주소 | 하는 일 | 쓰는 사람 | 요청 | 응답 | 상태 코드 |
+|---|---|---|---|---|---|---|
+| GET | `/images/{image_file}` | 상품 사진 받기. 응답의 `image_url` 에 적힌 주소 | 누구나 | 경로: 사진 파일 이름 | JPG 사진 | 200 성공<br>404 없는 사진 |

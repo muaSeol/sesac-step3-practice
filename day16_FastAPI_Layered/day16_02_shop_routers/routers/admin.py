@@ -7,18 +7,14 @@ from schemas import Post, Product, ProductUpdate, to_product
 
 # ---------- 설명: 묶음 전체에 붙이는 의존성 ----------
 # dependencies: 이 묶음의 모든 주소에서 먼저 실행할 의존성입니다. 통과하지 못하면 엔드포인트 함수는 실행되지 않습니다
-
-# ---------- 직접 하기: APIRouter 선언 ----------
-# TODO 1: 관리자 엔드포인트를 묶을 APIRouter 를 만듭니다. 주소 앞에 /admin 을 붙이고, /docs 에는 "관리자" 로 묶어 보여 줍니다
-# dependencies 에 require_admin 을 넣어, 이 묶음의 모든 주소에서 관리자 키를 확인합니다
-router = ...
+router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(require_admin)])
 
 
 # ---------- 설명: PATCH 와 DELETE ----------
 # PATCH: 데이터의 일부를 고칠 때 쓰는 메서드입니다
 # DELETE: 데이터를 지울 때 쓰는 메서드입니다
 
-# ---------- 예시: 상품 이름 고치기 ----------
+# ---------- 예시 1: 상품 이름 고치기 ----------
 # 요청 예: PATCH /admin/products/9, 헤더 X-Admin-Key: admin-key, 본문 {"name": "재택근무 의자, 베이지"}
 @router.patch("/products/{product_number}")
 def rename_product(product_number: int, update: ProductUpdate, connection: ShopConnectionDep) -> Product:
@@ -33,8 +29,9 @@ def rename_product(product_number: int, update: ProductUpdate, connection: ShopC
     return to_product(row)
 
 
-# ---------- 직접 하기: 후기 지우기 ----------
-# TODO 2: DELETE /admin/posts/40 처럼 글 번호가 든 요청을 받는 데코레이터를 적습니다. prefix 가 붙이는 /admin 은 빼고 적습니다
+# ---------- 예시 2: 후기 지우기 ----------
+# 요청 예: DELETE /admin/posts/40, 헤더 X-Admin-Key: admin-key
+@router.delete("/posts/{post_number}")
 def delete_post(post_number: int, connection: ShopConnectionDep) -> Post:
     """후기 한 건을 지우고 지운 후기를 돌려줍니다."""
     row = connection.execute("DELETE FROM posts WHERE post_number = ? RETURNING *", (post_number,)).fetchone()
