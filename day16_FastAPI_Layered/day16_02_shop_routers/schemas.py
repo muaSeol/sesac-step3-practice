@@ -3,6 +3,27 @@
 from pydantic import BaseModel, Field
 
 
+class LoginRequest(BaseModel):
+    """로그인할 때의 요청 본문입니다."""
+
+    login_id: str = Field(min_length=1, max_length=20)
+    password: str = Field(min_length=1, max_length=50)
+
+
+class LoginResponse(BaseModel):
+    """로그인하면 돌려주는 키입니다."""
+
+    api_key: str
+
+
+class User(BaseModel):
+    """회원의 정보입니다. 비밀번호 해시는 담지 않습니다."""
+
+    login_id: str
+    name: str
+    role: str  # customer(고객) 또는 admin(관리자)
+
+
 class Product(BaseModel):
     """상품 하나입니다."""
 

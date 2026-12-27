@@ -1,9 +1,10 @@
 """쇼핑몰의 SQLite DB 에 연결합니다(제공 파일, 고치지 않습니다).
 
-shop.db 에는 테이블 세 개가 들어 있습니다.
+shop.db 에는 테이블 네 개가 들어 있습니다.
 - products: 상품 60개. product_number, name, category, image_file
 - posts: 후기 40건. post_number, product, rating, content
-- admins: 관리자 키. admin_key. 연습용 키는 admin-key 입니다
+- users: 연습용 회원 5명. user_number, login_id, password_hash, name, role
+- login_keys: 로그인할 때 발급한 키. api_key, user_number, created_at
 """
 
 import sqlite3

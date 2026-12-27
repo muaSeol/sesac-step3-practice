@@ -8,21 +8,22 @@
 
 ### 한 파일에 코드를 모을 때의 문제
 
-실습 01에서는 모든 엔드포인트를 한 파일에 두었습니다. 쇼핑몰에는 상품, 분류, 후기, 관리자 기능이 있습니다. 코드를 한 파일에 모으면 길어져서 고칠 곳을 찾기 어렵습니다. 여러 사람이 같은 파일을 고칠 때 충돌이 날 수도 있습니다. 주소 묶음별로 파일을 나누면 코드를 관리하기 쉽습니다.
+실습 01에서는 모든 엔드포인트를 한 파일에 두었습니다. 쇼핑몰에는 로그인, 상품, 분류, 후기, 관리자 기능이 있습니다. 코드를 한 파일에 모으면 길어져서 고칠 곳을 찾기 어렵습니다. 여러 사람이 같은 파일을 고칠 때 충돌이 날 수도 있습니다. 주소 묶음별로 파일을 나누면 코드를 관리하기 쉽습니다.
 
-<img src="images/routers.webp" width="720" alt="main.py 가 products, categories, posts, admin 네 파일의 APIRouter 를 등록하고, 요청 주소의 앞부분을 보고 맞는 파일의 함수로 보내는 그림">
+<img src="images/routers.webp" width="720" alt="main.py 가 auth, products, categories, posts, admin 다섯 파일의 APIRouter 를 등록하고, 요청 주소의 앞부분을 보고 맞는 파일의 함수로 보내는 그림">
 
 **`APIRouter`**는 엔드포인트를 묶는 FastAPI 클래스입니다. 묶음마다 파일을 하나씩 만들고, `main.py`에서 앱에 등록합니다. LangGraph 수업에서 배운 Router와는 다릅니다.
 
 | 파일 | 하는 일 |
 |---|---|
 | `main.py` | 앱을 만들고 주소 묶음과 사진 폴더 등록 |
+| `routers/auth.py` | `/login`: 로그인하고 키 받기, `/me`: 내 정보 조회 |
 | `routers/products.py` | `/products`: 상품 목록과 상품 상세 조회 |
 | `routers/categories.py` | `/categories`: 분류별 상품 조회 |
 | `routers/posts.py` | `/posts`: 후기 목록과 후기 상세 조회 |
 | `routers/admin.py` | `/admin`: 관리자의 상품 이름 수정과 후기 삭제 |
 | `schemas.py` | 여러 묶음에서 함께 쓰는 스키마 |
-| `deps.py` | 여러 묶음에서 함께 쓰는 의존성: DB 연결, 관리자 확인 |
+| `deps.py` | 여러 묶음에서 함께 쓰는 의존성: DB 연결, 로그인한 회원 확인, 관리자 확인 |
 
 ### 예시 코드 읽기
 
@@ -47,12 +48,25 @@ def read_product(...): ...
 
 ```python
 # main.py
-from routers import admin, categories, products
+from routers import admin, auth, categories, products
 
 app.include_router(products.router)
 ```
 
 - 앱에 등록하지 않은 묶음의 주소로 요청하면 404 응답을 받습니다. 파일을 만들었는데 주소를 찾을 수 없다면 등록 코드를 먼저 확인합니다.
+
+#### 로그인하고 키 받기
+
+```text
+POST /login   {"login_id": "hong", "password": "hong1234"}
+200 OK        {"api_key": "발급된 키"}
+
+GET /me       X-API-Key: 발급된 키
+200 OK        {"login_id": "hong", "name": "홍길동", "role": "customer"}
+```
+
+- 로그인할 때 한 번만 비밀번호를 보냅니다. 로그인이 필요한 요청에는 발급된 키를 `X-API-Key` 헤더에 넣어 보냅니다.
+- `deps.py`의 `get_user`가 키의 주인을 찾습니다. 키가 없거나 틀리거나 만료되면 401로 답합니다. 함수의 인자에 `UserDep`을 적으면 로그인한 회원만 쓸 수 있습니다.
 
 #### 묶음 전체에 의존성 적용하기
 
@@ -61,14 +75,14 @@ app.include_router(products.router)
 router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(require_admin)])
 ```
 
-- `dependencies`에 적은 의존성은 해당 묶음의 모든 엔드포인트가 실행되기 전에 실행됩니다. 이 파일의 두 함수에는 키를 확인하는 코드가 없습니다. 관리자 키가 없거나 틀리면 함수가 실행되기 전에 401로 막습니다.
-- 실습 01의 `CustomerDep`처럼 의존성이 반환한 값을 사용할 때는 함수의 인자로 받습니다. 통과 여부만 확인할 때는 `dependencies`에 넣습니다.
+- `dependencies`에 적은 의존성은 해당 묶음의 모든 엔드포인트가 실행되기 전에 실행됩니다. 이 파일의 두 함수에는 키를 확인하는 코드가 없습니다. 키가 없거나 틀리면 401, 관리자가 아닌 회원의 키이면 403으로 함수가 실행되기 전에 막습니다.
+- `UserDep`처럼 의존성이 반환한 값을 사용할 때는 함수의 인자로 받습니다. 통과 여부만 확인할 때는 `dependencies`에 넣습니다.
 
 ### 예시 실행하기
 
 `uv run uvicorn main:app`으로 서버를 켭니다. 요청은 이 폴더의 `requests.http`에 있습니다.
 
-- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 `상품`, `분류`, `관리자`로 묶여 있는지 확인하기
+- [ ] 브라우저에서 http://127.0.0.1:8000/docs 를 열고 엔드포인트가 `로그인`, `상품`, `분류`, `관리자`로 묶여 있는지 확인하기
 - [ ] `requests.http`의 "완성된 라우터" 요청을 차례로 보내고, 주소의 앞부분마다 `routers/`의 어느 파일이 응답하는지 확인하기. 사진은 `main.py`에 연결한 `images/` 폴더에서 보냅니다
 
 ### 직접 하기

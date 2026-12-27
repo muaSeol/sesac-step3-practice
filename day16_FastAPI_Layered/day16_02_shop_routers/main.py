@@ -7,10 +7,11 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from routers import admin, categories, products
+from routers import admin, auth, categories, products
 
 app = FastAPI(title="온라인 쇼핑몰")
 # include_router: APIRouter 에 묶어 둔 엔드포인트를 앱에 등록합니다. 등록하지 않은 주소는 404 입니다
+app.include_router(auth.router)  # /login, /me
 app.include_router(products.router)  # /products
 app.include_router(categories.router)  # /categories
 app.include_router(admin.router)  # /admin

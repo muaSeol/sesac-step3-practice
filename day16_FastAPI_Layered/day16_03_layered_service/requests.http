@@ -29,7 +29,7 @@ Content-Type: application/json
   "name": "이몽룡"
 }
 
-### 고객 로그인: 토큰 받기
+### 고객 로그인: 200, 응답에 token 이 오는지 보기
 # @name login
 POST {{host}}/login
 Content-Type: application/json
@@ -39,7 +39,14 @@ Content-Type: application/json
   "password": "hong1234"
 }
 
-### 틀린 비밀번호: 401
+### 받은 토큰으로 내 정보 보기: 200, 홍길동
+GET {{host}}/me
+Authorization: Bearer {{token}}
+
+### 토큰 없이 내 정보 보기: 401
+GET {{host}}/me
+
+### 틀린 비밀번호: 401, 토큰이 오지 않음
 POST {{host}}/login
 Content-Type: application/json
 
@@ -48,7 +55,7 @@ Content-Type: application/json
   "password": "wrong"
 }
 
-### 관리자 로그인: 토큰 받기
+### 관리자 로그인: 200, 응답에 token 이 오는지 보기
 # @name adminLogin
 POST {{host}}/login
 Content-Type: application/json
@@ -57,13 +64,6 @@ Content-Type: application/json
   "login_id": "admin",
   "password": "admin1234"
 }
-
-### 내 정보 보기
-GET {{host}}/me
-Authorization: Bearer {{token}}
-
-### 토큰이 없는 요청: 401
-GET {{host}}/me
 
 ### 의자 1쪽
 GET {{host}}/products?category=의자&page=1

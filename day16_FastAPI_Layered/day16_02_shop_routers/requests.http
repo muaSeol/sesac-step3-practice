@@ -2,6 +2,46 @@
 # 완성된 라우터의 요청을 먼저 보내고, TODO 를 채운 뒤 그 TODO 의 요청을 보냅니다.
 
 @host = http://127.0.0.1:8000
+# 로그인 요청을 먼저 보내면, 응답으로 온 키가 아래 요청의 X-API-Key 헤더에 들어갑니다
+@key = {{login.response.body.$.api_key}}
+@adminKey = {{adminLogin.response.body.$.api_key}}
+
+### ========== 완성된 라우터: 로그인 routers/auth.py ==========
+### 고객 로그인: 200, 응답에 api_key 가 오는지 보기
+# @name login
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "login_id": "hong",
+  "password": "hong1234"
+}
+
+### 받은 키로 내 정보 보기: 200, 홍길동
+GET {{host}}/me
+X-API-Key: {{key}}
+
+### 키 없이 내 정보 보기: 401
+GET {{host}}/me
+
+### 틀린 비밀번호: 401, 키가 오지 않음
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "login_id": "hong",
+  "password": "wrong"
+}
+
+### 관리자 로그인: 200, 응답에 api_key 가 오는지 보기
+# @name adminLogin
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "login_id": "admin",
+  "password": "admin1234"
+}
 
 ### ========== 완성된 라우터: 상품 routers/products.py ==========
 ### 상품 목록 첫 쪽
@@ -38,7 +78,7 @@ GET {{host}}/categories/의자/products
 ### 의자 둘째 쪽
 GET {{host}}/categories/의자/products?page=2
 
-### ========== 완성된 라우터: 관리자 routers/admin.py ==========
+### ========== 완성된 라우터: 관리자 routers/admin.py. 위의 로그인 요청 두 개를 먼저 보냅니다 ==========
 ### 키 없이 상품 이름 고치기: 401
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
@@ -47,19 +87,19 @@ Content-Type: application/json
   "name": "재택근무 의자, 베이지"
 }
 
-### 일반 고객 키로 상품 이름 고치기: 401
+### 고객의 키로 상품 이름 고치기: 403
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
-X-Admin-Key: hong-key
+X-API-Key: {{key}}
 
 {
   "name": "재택근무 의자, 베이지"
 }
 
-### 관리자 키로 상품 이름 고치기: 200
+### 관리자의 키로 상품 이름 고치기: 200
 PATCH {{host}}/admin/products/9
 Content-Type: application/json
-X-Admin-Key: admin-key
+X-API-Key: {{adminKey}}
 
 {
   "name": "재택근무 의자, 베이지"
@@ -68,13 +108,13 @@ X-Admin-Key: admin-key
 ### 이름이 바뀌었는지 보기: 200
 GET {{host}}/products/9
 
-### 일반 고객 키로 후기 지우기: 401
+### 고객의 키로 후기 지우기: 403
 DELETE {{host}}/admin/posts/40
-X-Admin-Key: hong-key
+X-API-Key: {{key}}
 
-### 관리자 키로 후기 지우기: 200, 한 번 더 보내면 404
+### 관리자의 키로 후기 지우기: 200, 한 번 더 보내면 404
 DELETE {{host}}/admin/posts/40
-X-Admin-Key: admin-key
+X-API-Key: {{adminKey}}
 
 ### ========== TODO 1 라우터를 만들어 후기 목록 연결하기: routers/posts.py, main.py ==========
 ### TODO 1-1 후기 목록 첫 쪽: 만들기 전 404, 만든 뒤 200
