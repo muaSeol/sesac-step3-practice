@@ -6,7 +6,7 @@
 
 ## 01. 테스트할 그래프
 
-온라인 서점의 상담 그래프입니다. 완성된 코드입니다. 모델은 주황색 두 노드에서만 씁니다.
+온라인 서점의 상담 그래프입니다. 완성된 코드입니다. 모델은 주황색 두 노드에서만 씁니다. 질문 분류 노드는 Jev 로 질문 유형을 고르고, 답 쓰기 노드는 Solar 로 답을 씁니다.
 
 <img src="images/graph.webp" width="720" alt="질문 분류 노드에서 배송 문의는 배송 조회, 책 추천은 책 찾기, 상담원 연결은 상담원 연결 노드로 가고, 앞의 둘은 답 쓰기 노드를 지나 끝나는 그림. 질문 분류 노드는 분류기를, 답 쓰기 노드는 답 모델을 씀">
 
@@ -16,7 +16,7 @@ def build_graph(classifier: Runnable, llm: Runnable) -> Any:
 
 모델을 함수 안에서 만들지 않고 인자로 받습니다. 그래서 진짜 모델 자리에 Mock 모델을 넣을 수 있습니다. 진짜 모델로 답할 때는 모델과 그래프를 한 번만 만들고, 모든 질문에 함께 씁니다.
 
-- [ ] `uv run python bookstore_graph.py "주문한 책 언제 와요?" "소설 추천해 줘"` 를 실행해, Solar 가 고른 질문 유형과 답 보기. 두 질문이 지나는 노드가 다릅니다
+- [ ] `uv run python bookstore_graph.py "주문한 책 언제 와요?" "소설 추천해 줘"` 를 실행해, Jev 가 고른 질문 유형과 Solar 가 쓴 답 보기. 두 질문이 지나는 노드가 다릅니다
 - [ ] 파일의 맨 아래에서, 모델과 그래프를 만드는 줄이 반복문 밖에 있는지 보기
 
 ## 02. Mock 모델
@@ -27,7 +27,7 @@ def build_graph(classifier: Runnable, llm: Runnable) -> Any:
 |---|---|---|
 | 1 | 정해 둔 답을 차례로 하는 모델 | 비용과 키 없이 그래프를 끝까지 실행할 때 |
 | 2 | 정해 둔 답을 나눠 보내는 모델 | 글이 이어서 나오는 화면을 확인할 때 |
-| 3 | 정해 둔 질문 유형을 고르는 분류기 | 맞는 노드로 가는지 확인할 때 |
+| 3 | 정해 둔 질문 유형을 고르는 가짜 분류기 | 맞는 노드로 가는지 확인할 때 |
 | 4 | 받은 글을 기록하는 모델 | 모델에 무엇을 보냈는지, 모델을 호출했는지 확인할 때 |
 | 5 | 오류를 내는 모델 | 모델이 답하지 못할 때 고객이 받는 답을 확인할 때 |
 
@@ -36,11 +36,11 @@ def build_graph(classifier: Runnable, llm: Runnable) -> Any:
 - [ ] `uv run python 01_mock_test.py` 를 실행해 예시 1~5 의 결과 보기. 예시 4 에서는 답 모델이 받은 주문 두 건이 보입니다
 - [ ] `uv run pytest 01_mock_test.py -v` 를 실행해 예시 테스트 네 개가 `PASSED` 인지 보기. 아직 쓰지 않은 TODO 세 개는 `FAILED` 입니다
 
-테스트 하나는 Mock 모델 정하기, 그래프 실행하기, 결과 확인하기로 이루어집니다.
+예시 테스트입니다. Mock 모델이 고를 질문 유형과 답을 정해 그래프를 실행하고, 지난 노드와 받은 답이 예상한 값과 같은지 확인합니다.
 
 ```python
 def test_delivery_route() -> None:
-    visited, answer = run_graph(fake_classifier("배송 문의"), FakeListChatModel(responses=["31일에 도착합니다."]))  # Mock 모델을 정해 그래프 실행하기
+    visited, answer = run_graph(fake_classifier("배송 문의"), FakeListChatModel(responses=["31일에 도착합니다."]))  # Mock 모델을 넣어 그래프 실행하기
     assert visited == ["classify_question", "find_orders", "write_answer"]  # 지난 노드 확인하기
     assert answer == "31일에 도착합니다."  # 고객이 받는 답 확인하기
 ```

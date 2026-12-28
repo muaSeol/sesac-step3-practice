@@ -10,7 +10,7 @@ import logging
 from collections.abc import AsyncIterable
 from typing import Annotated, Any
 
-from bookstore_graph import build_classifier, build_graph, get_llm, read_rows
+from bookstore_graph import build_graph, get_classifier, get_llm, read_rows
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from langchain_core.language_models import FakeListChatModel
@@ -103,8 +103,8 @@ async def stream_delivery(order: Annotated[dict[str, str], Depends(find_order)])
 
 # ---------- 예시 4: 상담 그래프와 노드마다 알릴 말 ----------
 def get_graph(llm: LLMDep) -> Any:
-    """앱이 켜질 때 1단계의 상담 그래프에 Solar 를 넣어 한 번 만듭니다."""
-    return build_graph(build_classifier(llm), llm)
+    """앱이 켜질 때 1단계의 상담 그래프에 Jev 와 Solar 를 넣어 한 번 만듭니다."""
+    return build_graph(get_classifier(), llm)
 
 
 GraphDep = Annotated[Any, Depends(get_graph, scope="lifespan")]

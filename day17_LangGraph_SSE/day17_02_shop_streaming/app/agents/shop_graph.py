@@ -8,7 +8,7 @@
 import logging
 import sqlite3
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
@@ -18,9 +18,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
-from pydantic import BaseModel
 
-from app.agents.prompts import ANSWER_PROMPT, CLASSIFY_PROMPT, STAFF_MESSAGE
+from app.agents.prompts import ANSWER_PROMPT, CLASSIFY_QUESTIONS, STAFF_MESSAGE
 from app.db import order_store, product_store
 
 logger = logging.getLogger(__name__)
@@ -51,25 +50,11 @@ class ShopContext:
     user_number: int
 
 
-# ---------- 예시 1: 질문 분류기 ----------
-class QuestionType(BaseModel):
-    """모델이 고른 질문 유형입니다. 상품 추천이면 상품 분류도 고릅니다."""
-
-    question_type: Literal["상품 추천", "주문 문의", "상담원 연결"]
-    category: Literal["의자", "소파", "조명", "화분"] | None = None
-
-
-def build_classifier(llm: BaseChatModel) -> Runnable:
-    """대화를 받아 QuestionType 을 돌려주는 분류기를 만듭니다."""
-    whole_llm = llm.model_copy(update={"disable_streaming": True})  # 분류 결과는 고객에게 보내는 글이 아니므로 한 번에 받습니다
-    return whole_llm.with_structured_output(QuestionType, method="json_schema")
-
-
 # ---------- 설명: async def 노드와 def 노드 ----------
 # 모델을 호출하는 노드는 async def 로 만들고 await 로 기다립니다. 기다리는 동안 서버가 다른 요청을 처리합니다
 # SQLite 를 읽는 노드는 def 로 만듭니다. LangGraph 가 다른 스레드에서 실행해 Event Loop 를 멈추지 않습니다
 
-# ---------- 예시 2: DB 를 읽는 노드 ----------
+# ---------- 예시 1: DB 를 읽는 노드 ----------
 def find_products(state: State, runtime: Runtime[ShopContext]) -> dict[str, Any]:
     """질문에 맞는 분류의 상품을 찾습니다. 분류를 모르면 네 분류를 모두 찾습니다."""
     logger.info("상품 찾기 노드: %s", state["category"] or "모든 분류")
@@ -92,7 +77,7 @@ def connect_staff(state: State) -> dict[str, Any]:
     return {"messages": [AIMessage(STAFF_MESSAGE)]}
 
 
-# ---------- 예시 3: 그래프 만들기 ----------
+# ---------- 예시 2: 그래프 만들기 ----------
 def read_question_type(state: State) -> str:
     """조건부 Edge 가 다음 노드를 고를 때 볼 질문 유형을 돌려줍니다."""
     return state["question_type"]
@@ -104,9 +89,11 @@ def build_graph(classifier: Runnable, llm: BaseChatModel, checkpointer: BaseChec
 
     async def classify_question(state: State) -> dict[str, Any]:
         """최근 대화를 읽고 질문 유형과 상품 분류를 고릅니다."""
-        result = await classifier.ainvoke([SystemMessage(CLASSIFY_PROMPT), *state["messages"][-RECENT:]])
-        logger.info("질문 분류 노드: %s", result.question_type)
-        return {"question_type": result.question_type, "category": result.category}
+        result = await classifier.ainvoke({"state": state["messages"][-RECENT:], "questions": CLASSIFY_QUESTIONS})
+        question_type = result.choices["question_type"].choice
+        category = result.choices["category"].choice
+        logger.info("질문 분류 노드: %s", question_type)
+        return {"question_type": question_type, "category": category if category in CATEGORIES else None}  # "모름" 이면 None
 
     async def write_answer(state: State) -> dict[str, Any]:
         """찾은 내용에 근거해 답을 씁니다."""

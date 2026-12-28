@@ -36,5 +36,6 @@ class Settings(BaseSettings):
     )
 
     upstage_api_key: SecretStr | None = None  # UPSTAGE_API_KEY. 출력하면 ********** 로 가려집니다
+    timely_api_key: SecretStr | None = None  # TIMELY_API_KEY. 질문 유형을 고르는 Jev 의 키
     answer_model: str = "solar-mini-4-5"  # ANSWER_MODEL. 답을 만드는 Solar 모델
     checkpoint_path: Path = SERVICE_DIR / "checkpoint.db"  # CHECKPOINT_PATH. 상담 대화를 저장하는 파일

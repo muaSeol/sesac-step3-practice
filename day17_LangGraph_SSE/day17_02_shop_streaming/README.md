@@ -12,7 +12,7 @@
 | API | `app/api/chat.py` | `POST /chat` 을 `async def` 로 바꿈 | TODO 2 `POST /chat/stream` |
 | 서비스 | `app/services/chat_service.py` | 상담 그래프를 실행함. 회원 번호와 대화 이름으로 대화를 구분함 | TODO 1 진행 상황과 답의 글 고르기 |
 | 에이전트 | `app/agents/shop_graph.py` | 어제의 `shop_agent.py`, `tools.py` 자리. 상담 그래프 | - |
-| 공용 | `app/core/deps.py` | 앱이 켜질 때 체크포인터와 그래프를 만듦 | - |
+| 공용 | `app/core/deps.py` | 앱이 켜질 때 분류기 Jev, 체크포인터, 그래프를 만듦 | - |
 
 회원, 상품, 주문, 관리자 기능은 어제와 같습니다. 어제 만든 주문 취소도 들어 있습니다. 대화는 서버를 켤 때 생기는 `checkpoint.db` 에 저장됩니다.
 
@@ -52,7 +52,7 @@ uv run uvicorn app.main:app    # 자동 문서는 http://127.0.0.1:8000/docs
 **목표:** `app/services/chat_service.py` 의 `stream` 에서 그래프의 진행 상황은 `status` 로, 고객에게 보낼 글은 `token` 으로 돌려주고, 끝나면 `done` 을 돌려줍니다.
 
 - [ ] `updates` 모드로 온 값에서 찾기 노드(`FIND_NODES`)가 끝난 것을 보고 `status` 돌려주기. 고객은 답이 나오기 전에 지금 하는 일을 봅니다
-- [ ] `messages` 모드로 온 값에서 답을 만드는 노드(`ANSWER_NODES`)의 글만 `token` 으로 돌려주기. 질문 분류 노드가 만든 글은 고객에게 보내지 않습니다
+- [ ] `messages` 모드로 온 값에서 답을 만드는 노드(`ANSWER_NODES`)의 글만 `token` 으로 돌려주기. 노드를 이름으로 정해 두면, 글을 만드는 노드가 추가되어도 그 글이 답에 섞이지 않습니다
 - [ ] 반복이 끝난 뒤 `yield` 로 `done` 을 질문 유형과 함께 돌려주기
 
 ### TODO 2 API 계층
