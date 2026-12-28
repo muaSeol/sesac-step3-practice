@@ -7,6 +7,7 @@
 | 일차 | 폴더 | 배우는 것 |
 |---|---|---|
 | 16일차 | `day16_FastAPI_Layered` | FastAPI 기초(엔드포인트, 경로 매개변수와 쿼리 스트링, SQLite 조회와 저장, 스키마와 422, 의존성과 lifespan). `routers/` 로 나눈 쇼핑몰 API(페이지네이션, 상품 사진). Layered 아키텍처로 나눈 쇼핑몰 서비스(API, 서비스, 에이전트, 데이터 접근 계층): 회원 가입과 로그인 토큰, 관리자 권한, 주문과 재고 트랜잭션, 상담 에이전트, 따로 실행하는 Streamlit 화면 |
+| 17일차 | `day17_LangGraph_SSE` | 온라인 서점의 상담으로 Mock 모델과 그래프 테스트, 비동기, SSE, SSE 를 받는 Streamlit 화면 익히기. 16일차 쇼핑몰의 상담을 LangGraph 상담 그래프로 바꾸고, 진행 상황과 답을 실시간으로 보내기 |
 
 ## 꼭 지킬 것
 
@@ -45,14 +46,14 @@ cp ../sesac-step2-practice/.env .env
 uv run 업데이트.py
 ```
 
-④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
+④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
 
 ```bash
 cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
 uv run uvicorn 01_first_app:app
 ```
 
-`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다.
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차의 명령은 실습 폴더의 `README.md`에 있습니다.
 
 - VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
 
@@ -102,6 +103,7 @@ pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
 .venv/                      uv sync 가 만드는 파이썬 환경
 업데이트.py                 새 자료 받기, 환경 맞추기, 내작업 복사
 day16_FastAPI_Layered/      16일차 원본(고치지 않음)
+day17_LangGraph_SSE/        17일차 원본(고치지 않음)
 내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
   .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
   day16_FastAPI_Layered/
@@ -109,4 +111,8 @@ day16_FastAPI_Layered/      16일차 원본(고치지 않음)
     day16_02_shop_routers/     실습 02 쇼핑몰 API(routers/, 페이지네이션, docs/ 교재)
     day16_03_layered_service/  실습 03 계층으로 나눈 쇼핑몰 서비스(app/, front/, shop.db)
     day16_hw_01_virtual_idol/  과제 01 바이브코딩 버추얼 아이돌 챗봇
+  day17_LangGraph_SSE/
+    day17_01_graph_async_sse/  실습 01 Mock 모델, 비동기, SSE(단계별 파일 01~04, docs/ 교재)
+    day17_02_shop_streaming/   실습 02 쇼핑몰 실시간 상담(app/, front/, shop.db)
+    day17_hw_01_idol_live/     과제 01 바이브코딩 버추얼 아이돌 실시간 대화
 ```

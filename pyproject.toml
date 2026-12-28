@@ -16,6 +16,9 @@ dependencies = [
     "pydantic-settings==2.16.4",
     "langchain==1.7.0",
     "langchain-upstage==0.7.7",
+    # day17: 상담 그래프와 대화 저장(langgraph 는 langchain 과 함께 설치됩니다)
+    "langgraph==1.3.6",
+    "langgraph-checkpoint-sqlite==3.2.0",
 ]
 
 [dependency-groups]
