@@ -27,7 +27,7 @@ app = FastAPI(title="온라인 서점")
 # ---------- 설명: SSE 와 이벤트 ----------
 # SSE(Server-Sent Events): 서버가 응답 하나를 열어 두고 이벤트를 차례로 보내는 방식입니다
 # 이벤트: 서버가 보내는 소식 한 건입니다. 종류(event)와 내용(data)으로 이루어집니다
-# EventSourceResponse: SSE 로 보내는 응답입니다. 데코레이터의 response_class 에 적습니다
+# EventSourceResponse: SSE 로 보내는 응답입니다. 데코레이터의 response_class 에 적으면 Content-Type: text/event-stream 헤더도 들어갑니다
 # ServerSentEvent: 이벤트 한 건을 만듭니다. event 에 종류를, raw_data 에 내용을 넣습니다
 # yield: 값을 하나 보내고 함수를 이어서 실행합니다. return 과 달리 여러 번 보낼 수 있습니다
 

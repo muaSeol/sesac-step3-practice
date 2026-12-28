@@ -28,7 +28,7 @@ GET {{host}}/recommend?question=프로그래밍을 처음 배워요
 GET {{host}}/recommend
 
 ### ========== 3단계: 03_sse.py ==========
-# Send Request 는 응답이 끝난 뒤 이벤트를 한꺼번에 보여 줍니다. 여기서는 상태 코드와 이벤트의 순서를 봅니다
+# Send Request 는 응답이 끝난 뒤 이벤트를 한꺼번에 보여 줍니다. 여기서는 상태 코드, 헤더, 이벤트의 순서를 봅니다
 # 이벤트가 하나씩 오는 것은 "하나씩 보기" 의 주소를 크롬 주소창에 넣거나, 다른 터미널에서 uv run python measure.py /count/stream 으로 봅니다
 
 ### 이벤트 여섯 건: 200, token 다섯 개 뒤에 done 하나

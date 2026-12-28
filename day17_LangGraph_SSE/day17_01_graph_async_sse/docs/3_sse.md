@@ -16,9 +16,15 @@
 | 이벤트 | 서버가 보내는 소식 한 건. 종류(`event`)와 내용(`data`)으로 이루어짐 |
 | 첫 토큰 시간(TTFT, Time To First Token) | 요청을 보낸 때부터 답의 첫 토큰을 받을 때까지 걸린 시간 |
 
-이벤트는 이런 글로 옵니다. 이벤트와 이벤트 사이에는 빈 줄이 있습니다.
+### SSE 응답의 규칙
+
+SSE 는 HTTP 응답으로 이벤트를 보내는 웹 표준입니다. 응답의 헤더와 본문을 이렇게 씁니다.
 
 ```text
+Content-Type: text/event-stream
+Cache-Control: no-cache
+X-Accel-Buffering: no
+
 event: token
 data: {"text": "1번째 글"}
 
@@ -26,7 +32,15 @@ event: done
 data: {}
 ```
 
-이벤트의 이름과 내용은 서버를 만드는 사람이 정합니다. 여기서는 글을 `token`, 끝을 `done` 으로 정했습니다.
+| 헤더 | 하는 일 |
+|---|---|
+| `Content-Type: text/event-stream` | SSE 응답이라고 알림. 꼭 있어야 함 |
+| `Cache-Control: no-cache` | 저장해 둔 옛 응답을 그대로 쓰지 않게 함 |
+| `X-Accel-Buffering: no` | 서버 앞에 둔 Nginx 에, 이벤트를 모으지 말고 바로 보내라고 알림 |
+
+- 본문은 `event:` 에 종류를, `data:` 에 내용을 적고, **빈 줄**로 이벤트 한 건을 끝냅니다. 종류는 생략할 수 있습니다
+- 종류의 이름과 내용은 서버를 만드는 사람이 정합니다. 여기서는 글을 `token`, 끝을 `done` 으로 정했습니다
+- `EventSourceResponse` 를 쓰면 FastAPI 가 세 헤더와 빈 줄을 넣어 주므로 직접 적지 않습니다
 
 ## 02. 예시 코드 읽기
 
@@ -50,7 +64,7 @@ async def stream_count() -> AsyncIterable[ServerSentEvent]:
 |---|---|---|
 | 크롬 주소창 | 오는 대로 | 이벤트의 형식을 볼 때 |
 | `measure.py` | 오는 대로, 걸린 시간과 함께 | 첫 글이 온 시간을 볼 때 |
-| `requests.http` | **응답이 끝난 뒤 한꺼번에** | 상태 코드와 이벤트의 순서를 볼 때 |
+| `requests.http` | **응답이 끝난 뒤 한꺼번에** | 상태 코드, 헤더, 이벤트의 순서를 볼 때 |
 
 - [ ] 크롬 주소창에 `http://127.0.0.1:8000/count/stream` 을 넣어, 0.5초마다 이벤트가 하나씩 늘어나는지 보기
 - [ ] 다른 터미널에서 `uv run python measure.py /count/stream` 을 실행해, 이벤트마다 받은 시간 보기
@@ -63,7 +77,7 @@ async def stream_count() -> AsyncIterable[ServerSentEvent]:
   요청 1: 상태 코드 200, 첫 글 0.51초, 끝 2.52초
   ```
 
-- [ ] `requests.http` 에서 같은 요청을 보내, 2.5초 뒤에 이벤트 여섯 개가 한꺼번에 나오는지 보기
+- [ ] `requests.http` 에서 같은 요청을 보내, 2.5초 뒤에 이벤트 여섯 개가 한꺼번에 나오는지 보기. 응답 위쪽에서 `content-type: text/event-stream` 헤더도 찾아봅니다
 - [ ] 크롬에서 `http://127.0.0.1:8000/books/12/intro` 를 열어, 답이 한꺼번에 나오는지 보기
 
 ## 04. 스트리밍을 시작하기 전에 404 로 답하기
