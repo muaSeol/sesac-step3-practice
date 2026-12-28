@@ -1,10 +1,10 @@
 # 1단계 Mock 모델로 상담 그래프 테스트하기
 
-코드 파일: `mock_models.py`, `01_mock_test.py`. 테스트할 그래프: `bookstore_graph.py`
+코드 파일: `00_mock_basics.py`, `01_mock_test.py`. 함께 쓰는 Mock 모델: `mock_models.py`. 테스트할 그래프: `bookstore_graph.py`
 
 이 단계를 마치면 진짜 모델을 호출하지 않고도 그래프가 맞는 노드로 가는지, 모델에 무엇을 보내는지, 모델이 오류를 낼 때 고객이 무엇을 받는지 테스트할 수 있습니다.
 
-1. `mock_models.py`: Mock 모델을 만들고, 모델을 한 번 호출하는 작은 함수를 테스트합니다
+1. `00_mock_basics.py`: Mock 모델을 하나씩 실행해 보고, 모델을 한 번 호출하는 작은 함수를 테스트합니다
 2. `01_mock_test.py`: 같은 Mock 모델을 상담 그래프에 넣어 테스트합니다
 
 ## 01. Mock 모델
@@ -19,7 +19,8 @@
 | 4 | 받은 글을 기록하는 모델 | 모델에 무엇을 보냈는지, 모델을 호출했는지 확인할 때 |
 | 5 | 오류를 내는 모델 | 모델이 답하지 못할 때 고객이 받는 답을 확인할 때 |
 
-- [ ] `uv run python mock_models.py` 를 실행해 예시 1~5 의 결과 보기
+- [ ] `uv run python 00_mock_basics.py` 를 실행해 예시 1~5 의 결과 보기
+- [ ] `mock_models.py` 를 열어, 예시 3~5 의 Mock 모델을 만든 코드 보기. 두 파일이 함께 쓰도록 따로 두었습니다
 
 ## 02. 작은 함수 테스트하기
 
@@ -31,7 +32,7 @@ def test_fixed_answer() -> None:
     assert introduce_book(llm, "겨울 여행") == "겨울에 읽기 좋은 여행 이야기입니다."  # 받은 답 확인하기
 ```
 
-- [ ] `uv run pytest mock_models.py -v` 를 실행해 예시 테스트 두 개가 `PASSED` 인지 보기. 아직 쓰지 않은 TODO 1 은 `FAILED` 입니다
+- [ ] `uv run pytest 00_mock_basics.py -v` 를 실행해 예시 테스트 두 개가 `PASSED` 인지 보기. 아직 쓰지 않은 TODO 1 은 `FAILED` 입니다
 - [ ] `test_fixed_answer` 의 기대값을 다른 글로 바꾸고 다시 실행해, 실패하면 무엇이 나오는지 보기. 본 뒤에 되돌립니다
 - [ ] TODO 1: 모델에 보낸 글에 책 제목이 있는지 확인하는 테스트 쓰기. 쓴 뒤 `assert False` 줄은 지웁니다
 - [ ] 다시 실행해 `3 passed` 보기

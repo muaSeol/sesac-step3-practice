@@ -20,7 +20,7 @@
 
 ```bash
 cd 내작업/day17_LangGraph_SSE/day17_01_graph_async_sse
-uv run python mock_models.py
+uv run python 00_mock_basics.py
 ```
 
 한 실습을 마치면 `Ctrl+C` 로 서버를 끄고 다음 폴더로 옮깁니다.

@@ -1,5 +1,5 @@
 # 단계마다 보낼 요청을 모아 둔 파일입니다. 서버를 켠 뒤 요청 위의 Send Request 를 누릅니다.
-# 1단계(mock_models.py, 01_mock_test.py)는 터미널에서, 4단계(04_screen.py)는 화면에서 확인하므로 보낼 요청이 없습니다.
+# 1단계(00_mock_basics.py, 01_mock_test.py)는 터미널에서, 4단계(04_screen.py)는 화면에서 확인하므로 보낼 요청이 없습니다.
 # {"detail": "Not Found"} 가 나오면 서버에 그 주소가 없는 것입니다. 실행 중인 서버의 파일과 TODO 의 데코레이터를 확인합니다.
 
 @host = http://127.0.0.1:8000
