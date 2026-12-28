@@ -6,8 +6,8 @@
 
 | 단계 | 코드 | 배우는 것 | 교재 | TODO |
 |---|---|---|---|---|
-| 1 | `01_mock_test.py` | 쓰임이 다른 Mock 모델 만들기, 상담 그래프 테스트하기 | [1단계](docs/1_mock.md) | 1~3 |
-| 2 | `02_async.py` | `def`, 동기 호출, `await` 의 차이. 요청 다섯 개를 동시에 처리하기 | [2단계](docs/2_async.md) | 4~5 |
+| 1 | `mock_models.py`, `01_mock_test.py` | Mock 모델을 만들어 작은 함수 테스트하기, 같은 Mock 모델로 상담 그래프 테스트하기 | [1단계](docs/1_mock.md) | 1~3 |
+| 2 | `02_async.py` | 동기 호출과 비동기 호출의 차이. 요청 다섯 개를 동시에 처리하기 | [2단계](docs/2_async.md) | 4~5 |
 | 3 | `03_sse.py` | SSE 이벤트, 그래프의 진행 상황과 답의 글 보내기, 첫 토큰 시간, 오류 알리기 | [3단계](docs/3_sse.md) | 6~8 |
 | 4 | `04_screen.py` | Streamlit 화면에서 이벤트를 받는 대로 보여 주기 | [4단계](docs/4_screen.md) | 실습 02 의 TODO 3 |
 
@@ -26,7 +26,7 @@ cd 내작업/day17_LangGraph_SSE/day17_01_graph_async_sse
 
 | 단계 | 명령 |
 |---|---|
-| 1 | 예시 `uv run python 01_mock_test.py`, 테스트 `uv run pytest 01_mock_test.py -v` |
+| 1 | 예시 `uv run python mock_models.py`, 테스트 `uv run pytest mock_models.py -v`. 마치면 `01_mock_test.py` 도 같은 방법으로 실행 |
 | 2 | `uv run uvicorn 02_async:app` |
 | 3 | `uv run uvicorn 03_sse:app` |
 | 4 | 3단계 서버를 켜 둔 채 다른 터미널에서 `uv run streamlit run 04_screen.py` |

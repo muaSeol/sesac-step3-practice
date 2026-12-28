@@ -1,10 +1,10 @@
 """2단계: 답을 기다리는 동안 다른 요청도 처리하는 비동기 서버를 만듭니다.
 
-배우는 것: 요청 다섯 개가 동시에 올 때 def, 동기 호출, await 에 따라 달라지는 처리 시간
+배우는 것: 요청 다섯 개가 동시에 올 때, 동기 호출과 비동기 호출의 처리 시간이 얼마나 다른지
 직접 하기: 다른 요청을 멈추는 코드를 await 로 고치기(TODO 4), Solar 의 답을 await 로 받는 책 추천 만들기(TODO 5)
 
 실행: uv run uvicorn 02_async:app
-측정: 다른 터미널에서 uv run python measure.py /def 5
+측정: 다른 터미널에서 uv run python measure.py /sync 5
 """
 
 import asyncio
@@ -23,34 +23,24 @@ app = FastAPI(title="온라인 서점")
 # 동기: 앞의 일이 끝날 때까지 기다렸다가 다음 일을 하는 방식입니다
 # 비동기: 한 일의 결과를 기다리는 동안 다른 일을 하는 방식입니다
 # Event Loop: 한 작업이 기다리는 동안 다른 작업을 실행하는 프로그램입니다. 한순간에 실행하는 작업은 하나입니다
-# 스레드: 프로그램 안에서 코드를 실행하는 흐름입니다. 여러 개를 두면 한 스레드가 기다리는 동안 다른 스레드가 일합니다
-# 아래 세 함수는 모델의 답을 기다리는 시간을 2초 쉬기로 대신합니다
+# 아래 두 함수는 모델의 답을 기다리는 시간을 2초 쉬기로 대신합니다. 기다리는 줄 하나만 다릅니다
 
-# ---------- 예시 1: def 와 동기 호출 ----------
-# FastAPI 는 def 함수를 Event Loop 가 아닌 다른 스레드에서 실행합니다. 스레드는 기본 40개까지 쓰고, 넘는 요청은 차례를 기다립니다
-@app.get("/def")
-def wait_in_def() -> dict[str, str]:
-    """다른 스레드에서 2초를 기다립니다."""
-    time.sleep(2)
-    return {"answer": "def"}
-
-
-# ---------- 예시 2: async def 와 동기 호출 (잘못된 예) ----------
+# ---------- 예시 1: 동기 호출로 기다리기 (잘못된 예) ----------
 # async def 함수는 Event Loop 에서 실행합니다. 동기 호출로 기다리면 Event Loop 가 멈춰 다른 요청도 기다립니다
-@app.get("/blocking")
-async def wait_in_blocking() -> dict[str, str]:
+@app.get("/sync")
+async def wait_sync() -> dict[str, str]:
     """Event Loop 를 멈춘 채 2초를 기다립니다."""
     time.sleep(2)
-    return {"answer": "blocking"}
+    return {"answer": "sync"}
 
 
-# ---------- 예시 3: async def 와 await ----------
+# ---------- 예시 2: 비동기 호출로 기다리기 ----------
 # await: 결과를 기다리는 동안 Event Loop 가 다른 작업을 실행하게 합니다. async def 함수 안에서만 씁니다
-@app.get("/await")
-async def wait_in_await() -> dict[str, str]:
+@app.get("/async")
+async def wait_async() -> dict[str, str]:
     """다른 요청을 처리하게 두고 2초를 기다립니다."""
     await asyncio.sleep(2)
-    return {"answer": "await"}
+    return {"answer": "async"}
 
 
 # ---------- 직접 하기: 다른 요청을 멈추는 코드 고치기 ----------
@@ -65,7 +55,7 @@ async def ask_delivery() -> dict[str, str]:
     return {"status": "배송 중"}
 
 
-# ---------- 예시 4: 모델은 앱이 켜질 때 한 번 ----------
+# ---------- 예시 3: 모델은 앱이 켜질 때 한 번 ----------
 # get_llm: Solar 모델을 만드는 함수입니다(bookstore_graph.py)
 # scope="lifespan": 앱이 켜질 때 모델을 한 번 만들고, 앱이 꺼질 때까지 모든 요청이 함께 씁니다
 LLMDep = Annotated[ChatUpstage, Depends(get_llm, scope="lifespan")]

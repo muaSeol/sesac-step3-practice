@@ -1,7 +1,7 @@
 """서버에 요청을 보내고 걸린 시간을 측정합니다(제공 파일, 고치지 않습니다).
 
 요청 하나:    uv run python measure.py /count/stream  (이벤트를 받는 대로 한 줄씩 보여 줍니다)
-요청 다섯 개: uv run python measure.py /def 5
+요청 다섯 개: uv run python measure.py /sync 5
 """
 
 import asyncio
