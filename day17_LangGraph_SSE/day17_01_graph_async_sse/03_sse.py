@@ -1,5 +1,8 @@
 """3단계: SSE 로 답을 만드는 대로 보냅니다.
 
+배우는 것: 이벤트를 하나씩 보내는 방법, 그래프의 진행 상황과 모델의 글을 나눠 받는 방법
+직접 하기: 그래프의 진행 상황 알리기(TODO 6), 책 소개를 쓰는 대로 보내기(TODO 7), 오류를 이벤트로 알리기(TODO 8)
+
 실행: uv run uvicorn 03_sse:app
 보기: 크롬 주소창에 http://127.0.0.1:8000/count/stream 을 넣거나, 다른 터미널에서 uv run python measure.py /count/stream
 """

@@ -1,4 +1,7 @@
-"""2단계: 요청 다섯 개가 동시에 올 때 def, 동기 호출, await 가 어떻게 다른지 비교합니다.
+"""2단계: 답을 기다리는 동안 다른 요청도 처리하는 비동기 서버를 만듭니다.
+
+배우는 것: 요청 다섯 개가 동시에 올 때 def, 동기 호출, await 에 따라 달라지는 처리 시간
+직접 하기: 다른 요청을 멈추는 코드를 await 로 고치기(TODO 4), Solar 의 답을 await 로 받는 책 추천 만들기(TODO 5)
 
 실행: uv run uvicorn 02_async:app
 측정: 다른 터미널에서 uv run python measure.py /def 5

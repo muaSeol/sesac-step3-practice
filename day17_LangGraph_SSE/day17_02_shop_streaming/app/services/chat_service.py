@@ -2,6 +2,8 @@
 
 answer: 답을 다 만든 뒤 한 번에 돌려줍니다(POST /chat)
 stream: 답을 만드는 대로 이벤트로 돌려줍니다(POST /chat/stream)
+
+직접 하기: stream 에서 고객에게 보낼 진행 상황과 답을 골라 돌려주기(TODO 1)
 """
 
 import logging
