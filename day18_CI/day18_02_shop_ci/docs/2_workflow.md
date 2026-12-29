@@ -6,7 +6,7 @@
 
 ## 01. CI 와 워크플로
 
-**CI**(지속적 통합)는 코드를 올릴 때마다 정해 둔 검사를 자동으로 실행하는 방법입니다. 내 컴퓨터에서 검사를 잊어도 GitHub 에서 한 번 더 확인합니다. 미니 프로젝트 1 의 AI 코드 리뷰도 GitHub Actions 의 워크플로였습니다. 오늘은 워크플로를 직접 채웁니다.
+**CI**(Continuous Integration, 지속적 통합)는 코드를 올릴 때마다 정해 둔 검사를 자동으로 실행하는 방법입니다. 내 컴퓨터에서 검사를 잊어도 GitHub 에서 한 번 더 확인합니다. 미니 프로젝트 1 의 AI 코드 리뷰도 GitHub Actions 의 워크플로였습니다. 오늘은 워크플로를 직접 채웁니다.
 
 | 말 | 뜻 | `ci.yml` 의 자리 |
 |---|---|---|
@@ -79,12 +79,12 @@ books:
 
 - [ ] `내작업` 폴더에서 commit 하고 push 하기
 
-```bash
-git status
-git add .
-git commit -m "CI 워크플로 더하기"
-git push
-```
+  ```bash
+  git status
+  git add .
+  git commit -m "CI 워크플로 더하기"
+  git push
+  ```
 
 ## 05. Actions 에서 결과 보기
 

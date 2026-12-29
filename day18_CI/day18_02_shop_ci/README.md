@@ -15,7 +15,7 @@
 | `ci/ci.yml` | GitHub Actions 가 읽을 워크플로 | TODO 3, 4 |
 | `ci/.pre-commit-config.yaml` | commit 하기 직전에 린트와 포맷을 실행하는 설정 | TODO 6 |
 
-`app/` 과 `front/` 는 어제 코드의 모양만 `ruff format` 으로 맞춘 것이고, `shop.db` 는 어제와 같습니다. 엔드포인트의 명세는 `docs/api-spec.html` 에 있습니다.
+`app/` 과 `front/` 는 어제 완성한 코드와 똑같이 동작하고, `shop.db` 도 어제와 같습니다. 엔드포인트의 명세는 `docs/api-spec.html` 에 있습니다.
 
 ## 02. 실습 순서
 
@@ -27,7 +27,7 @@
 | 4 | main 을 보호해 검사를 통과한 PR 만 병합하기 | [4단계](docs/4_rulesets.md) | - |
 | 5 | commit 할 때마다 린트와 포맷이 자동으로 실행되게 하기 | [5단계](docs/5_pre_commit.md) | 6 |
 
-1단계는 이 폴더에서, 2~5단계의 git 명령은 `내작업` 폴더에서 실행합니다.
+VS Code 에서 저장소 폴더 `sesac-step3-practice` 를 열고, 새 터미널에서 이 폴더로 옮깁니다. 1단계는 이 폴더에서, 2~5단계의 git 명령은 `내작업` 폴더에서 실행합니다.
 
 ```bash
 cd 내작업/day18_CI/day18_02_shop_ci

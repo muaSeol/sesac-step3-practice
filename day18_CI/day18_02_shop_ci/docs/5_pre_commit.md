@@ -22,26 +22,26 @@ CI 의 결과는 push 한 뒤에 나옵니다. **프리 커밋**(pre-commit)은 
 - [ ] `ci/.pre-commit-config.yaml` 의 주석을 읽고 TODO 6 채우기
 - [ ] 터미널에서 `내작업` 폴더로 옮겨, 최신 main 을 받고 새 브랜치 만들기
 
-```bash
-git switch main
-git pull
-git switch -c day18-pre-commit
-```
+  ```bash
+  git switch main
+  git pull
+  git switch -c day18-pre-commit
+  ```
 
 - [ ] 채운 `.pre-commit-config.yaml` 을 복사해 `내작업` 폴더의 맨 위에 붙여 넣기
 - [ ] 프리 커밋을 설치하고 내 저장소에 적용하기. `pre-commit installed at .git/hooks/pre-commit` 이 나오면 됩니다. `--allow-missing-config` 는 설정 파일이 없는 브랜치에서 훅을 건너뛰게 합니다
 
-```bash
-uv tool install pre-commit
-uvx pre-commit install --allow-missing-config
-```
+  ```bash
+  uv tool install pre-commit
+  uvx pre-commit install --allow-missing-config
+  ```
 
 - [ ] 설정 파일을 commit 하기. 이번 commit 에는 검사할 파이썬 파일이 없으므로 두 훅에 `Skipped` 가 나옵니다
 
-```bash
-git add .
-git commit -m "프리 커밋 설정 더하기"
-```
+  ```bash
+  git add .
+  git commit -m "프리 커밋 설정 더하기"
+  ```
 
 ## 03. commit 이 멈추는 것 보기
 
@@ -56,19 +56,19 @@ def test_second_page(client:TestClient)->None:
 
 - [ ] commit 하기
 
-```bash
-git add .
-git commit -m "상품 목록의 쪽 번호 테스트 더하기"
-```
+  ```bash
+  git add .
+  git commit -m "상품 목록의 쪽 번호 테스트 더하기"
+  ```
 
-```text
-ruff check...............................................................Passed
-ruff format..............................................................Failed
-- hook id: ruff-format
-- files were modified by this hook
+  ```text
+  ruff check...............................................................Passed
+  ruff format..............................................................Failed
+  - hook id: ruff-format
+  - files were modified by this hook
 
-1 file reformatted
-```
+  1 file reformatted
+  ```
 
 `Failed` 가 나오면 commit 은 만들어지지 않습니다. 파일은 `ruff format` 이 이미 고쳤습니다.
 

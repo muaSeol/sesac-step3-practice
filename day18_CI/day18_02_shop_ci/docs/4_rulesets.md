@@ -53,12 +53,4 @@ git push
 
 ## 04. 앞으로 코드를 올리는 순서
 
-이제 main 은 PR 로만 바뀝니다. 과제와 다음 수업의 코드도 이 순서로 올립니다.
-
-| 순서 | 하는 일 | 명령이나 화면 |
-|---|---|---|
-| 1 | 최신 main 받기 | `git switch main`, `git pull` |
-| 2 | 새 브랜치 만들기 | `git switch -c 브랜치이름` |
-| 3 | 고친 코드 올리기 | `git add .`, `git commit -m "..."`, `git push -u origin 브랜치이름` |
-| 4 | PR 을 열어 검사 결과 보기 | GitHub 의 **Compare & pull request** |
-| 5 | 통과하면 병합하기 | **Merge pull request** |
+이제 main 은 PR 로만 바뀝니다. 과제와 다음 수업의 코드도 브랜치에서 작업하고 PR 로 병합합니다. 명령은 실습 저장소 `sesac-step3-practice` 맨 위 `README.md` 의 "18일차부터 올리는 순서" 에 있습니다.

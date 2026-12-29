@@ -48,7 +48,7 @@ fixture 도 다른 fixture 를 인자로 받을 수 있습니다. 테스트가 `
 
 - [ ] `tests/test_products.py` 를 읽고 `uv run pytest tests/test_products.py` 를 실행해 `4 passed` 보기
 - [ ] `tests/conftest.py` 의 예시 1~3 을 위 표와 짝지어 읽기
-- [ ] `tests/test_orders.py` 를 읽고, 상태 코드와 함께 무엇을 더 확인하는지 찾기
+- [ ] `tests/test_orders.py` 와 `tests/test_chat.py` 의 예시를 읽고, 상태 코드와 함께 무엇을 더 확인하는지 찾기
 - [ ] `uv run pytest` 를 실행해 `5 passed, 11 errors` 보기. `fixture 'hong' not found` 는 로그인한 회원의 헤더를 아직 만들지 않아서 납니다
 
 ## 04. 직접 하기
