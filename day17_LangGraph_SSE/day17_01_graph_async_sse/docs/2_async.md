@@ -36,14 +36,14 @@ await asyncio.sleep(2)   # /async: 비동기 호출. 기다리는 동안 다른 
 
 ### `async def` 와 `def` 고르기
 
-API 는 대부분 DB, 모델, 다른 서비스의 응답을 기다립니다. 기다릴 때 쓰는 도구를 `await` 로 호출할 수 있는지 보고 고릅니다. `invoke` 와 `ainvoke` 처럼 둘 다 있으면 비동기 함수를 씁니다.
+API 는 대부분 DB, 모델, 다른 서비스의 응답을 기다립니다. 그 응답을 `await` 로 기다릴 수 있는지 보고 고릅니다. `invoke` 와 `ainvoke` 처럼 둘 다 있으면 비동기 함수를 씁니다.
 
-| 쓰는 도구 | 만드는 방법 |
+| 응답을 기다리는 방법 | 만드는 방법 |
 |---|---|
-| `await` 로 호출하는 도구: LangChain 의 `ainvoke`, PostgreSQL 의 `asyncpg` | `async def` 와 `await` |
-| 동기 함수만 있는 도구: `sqlite3` | `def`. FastAPI 가 다른 스레드에서 실행하므로 Event Loop 가 멈추지 않음 |
+| `await` 로 기다릴 수 있음: LangChain 의 `ainvoke`, PostgreSQL 의 `asyncpg` | `async def` 와 `await` |
+| 동기 호출만 할 수 있음: `sqlite3` | `def`. FastAPI 가 다른 스레드에서 실행하므로 Event Loop 가 멈추지 않음 |
 
-한 서비스에서 둘을 함께 써도 됩니다. 동시에 오는 요청이 많은 서비스는 DB 도 비동기 도구로 맞춰 `async def` 로 만드는 경우가 많습니다.
+한 서비스에서 둘을 함께 써도 됩니다. 동시에 오는 요청이 많은 서비스는 DB 도 비동기로 호출하는 라이브러리로 맞춰 `async def` 로 만드는 경우가 많습니다.
 
 ## 03. 예시 실행하기
 
