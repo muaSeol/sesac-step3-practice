@@ -26,7 +26,7 @@ def test_health(client: TestClient) -> None:
 
 ## 02. 테스트할 때 바꾸는 것
 
-| 서비스를 실행할 때 | 테스트할 때 | `conftest.py` 의 자리 |
+| 서비스를 실행할 때 | 테스트할 때 | `conftest.py` 의 함수 |
 |---|---|---|
 | `shop.db` | 임시 폴더에 복사한 DB | `shop_db` |
 | Jev 와 Solar | 가짜 분류기와, 정해 둔 답을 하는 Mock 모델 | `get_mock_graph` |
@@ -34,7 +34,7 @@ def test_health(client: TestClient) -> None:
 
 실제 DB 와 모델을 쓰면 테스트가 재고를 바꾸고 비용도 듭니다. 모델의 답도 실행할 때마다 달라질 수 있습니다.
 
-`conftest.py` 는 여러 테스트 파일이 함께 쓰는 fixture 를 두는 파일입니다. pytest 가 스스로 읽으므로 import 하지 않습니다.
+`conftest.py` 는 여러 테스트 파일이 함께 쓰는 fixture 를 두는 파일입니다. pytest 가 자동으로 읽으므로 import 하지 않습니다.
 
 ```python
 app.dependency_overrides[get_graph] = get_mock_graph
@@ -49,7 +49,7 @@ fixture 도 다른 fixture 를 인자로 받을 수 있습니다. 테스트가 `
 - [ ] `tests/test_products.py` 를 읽고 `uv run pytest tests/test_products.py` 를 실행해 `4 passed` 보기
 - [ ] `tests/conftest.py` 의 예시 1~3 을 위 표와 짝지어 읽기
 - [ ] `tests/test_orders.py` 와 `tests/test_chat.py` 의 예시를 읽고, 상태 코드와 함께 무엇을 더 확인하는지 찾기
-- [ ] `uv run pytest` 를 실행해 `5 passed, 11 errors` 보기. `fixture 'hong' not found` 는 로그인한 회원의 헤더를 아직 만들지 않아서 납니다
+- [ ] `uv run pytest` 를 실행해 `5 passed, 11 errors` 보기. `fixture 'hong' not found` 는 `hong` 을 아직 fixture 로 만들지 않아서 납니다
 
 ## 04. 직접 하기
 
@@ -70,7 +70,7 @@ uv run mypy app
 uv run pytest
 ```
 
-내 컴퓨터에서는 고치고, CI 에서는 고치지 않고 확인만 합니다. `--check` 를 붙이면 파일을 바꾸지 않고, 모양이 규칙과 다른 파일이 있으면 실패합니다.
+내 컴퓨터에서는 고치고, CI 에서는 고치지 않고 확인만 합니다. `--check` 를 붙이면 파일을 바꾸지 않고, 포맷이 규칙과 다른 파일이 있으면 실패합니다.
 
 | 검사 | 내 컴퓨터 | CI |
 |---|---|---|

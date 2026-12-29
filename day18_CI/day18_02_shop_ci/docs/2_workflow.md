@@ -8,7 +8,7 @@
 
 **CI**(Continuous Integration, 지속적 통합)는 코드를 올릴 때마다 정해 둔 검사를 자동으로 실행하는 방법입니다. 내 컴퓨터에서 검사를 잊어도 GitHub 에서 한 번 더 확인합니다. 미니 프로젝트 1 의 AI 코드 리뷰도 GitHub Actions 의 워크플로였습니다. 오늘은 워크플로를 직접 채웁니다.
 
-| 말 | 뜻 | `ci.yml` 의 자리 |
+| 용어 | 뜻 | `ci.yml` 에서 적는 곳 |
 |---|---|---|
 | 워크플로 | 언제, 어디서, 무엇을 실행할지 적은 파일 | 파일 전체 |
 | 이벤트 | 워크플로를 실행하게 하는 일. PR 열기, push | `on` |
@@ -53,12 +53,12 @@ books:
 
 | 쓰는 법 | 뜻 |
 |---|---|
-| `이름: 값` | 이름에 값을 적습니다. `:` 뒤에 빈칸을 하나 둡니다 |
-| 줄 앞의 빈칸 | 빈칸이 2칸 더 많은 줄은 위의 이름에 속합니다. `days` 는 `open` 에 속합니다 |
+| `키: 값` | 키에 값을 적습니다. `:` 뒤는 한 칸 띄웁니다 |
+| 들여쓰기 | 2칸 더 들여쓴 줄은 위의 키에 속합니다. `days` 는 `open` 에 속합니다 |
 | `- ` | 목록의 항목 하나가 시작됩니다. `books` 에는 책이 두 권 있습니다 |
 | `[토, 일]` | 목록을 한 줄로 적습니다 |
 
-줄 앞의 빈칸 수가 다르면 다른 뜻이 되거나 오류가 납니다. Tab 대신 빈칸을 씁니다.
+들여쓰기의 칸 수가 다르면 뜻이 달라지거나 오류가 납니다. 들여쓰기에는 탭 문자 대신 스페이스를 씁니다.
 
 ## 04. 직접 하기
 
@@ -66,7 +66,7 @@ books:
 - [ ] TODO 4: `steps` 의 맨 아래에 세 검사를 step 으로 더하기. 명령은 1단계 교재 05절 표의 CI 칸에 있습니다
 - [ ] `내작업` 폴더에 `.github/workflows` 폴더를 만들고, 채운 `ci.yml` 을 복사해 넣기
 
-복사한 뒤에는 `내작업/.github/workflows/ci.yml` 만 고칩니다. GitHub 는 이 파일만 읽습니다.
+복사한 뒤에는 `내작업/.github/workflows/ci.yml` 만 고칩니다. GitHub 는 `.github/workflows` 폴더의 워크플로만 읽으므로, 실습 폴더의 `ci/ci.yml` 을 고치면 적용되지 않습니다.
 
 ```text
 내작업/
@@ -98,8 +98,8 @@ books:
 | 보이는 것 | 확인할 곳 |
 |---|---|
 | push 가 `refusing to allow` 와 `workflow` 가 든 오류로 거절됨 | 저장된 GitHub 로그인에 워크플로 권한이 없음. 저장된 로그인을 지우고 브라우저로 다시 로그인 |
-| `ruff` 의 로그에 `File would be reformatted` | 모양이 규칙과 다른 파일. 내 컴퓨터에서 `uv run ruff format` 을 실행하고 다시 올리기 |
+| `ruff` 의 로그에 `File would be reformatted` | 포맷이 규칙과 다른 파일이 있음. 내 컴퓨터에서 `uv run ruff format` 을 실행하고 다시 올리기 |
 | Actions 탭에 실행이 없음 | `ci.yml` 이 `내작업/.github/workflows/` 에 있는지 |
-| `This run likely failed because of a workflow file issue` | TODO 3 의 `on`, 줄 앞 빈칸의 수 |
+| `This run likely failed because of a workflow file issue` | TODO 3 의 `on`, 들여쓰기의 칸 수 |
 | `No pyproject.toml found`, `Unable to find lockfile` | `내작업` 맨 위의 패키지 파일 셋 |
 | `working directory ... No such file or directory` | `working-directory` 의 폴더 이름 |

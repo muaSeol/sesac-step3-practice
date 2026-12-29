@@ -1,6 +1,6 @@
-"""2단계: 타입 검사로 값의 종류가 맞지 않는 곳을 찾아 고칩니다.
+"""2단계: 타입 검사로 타입이 맞지 않는 곳을 찾아 고칩니다.
 
-배우는 것: 타입 힌트 읽기, 타입과 다르게 쓴 값과 확인하지 않은 None 을 mypy 로 찾기
+배우는 것: 타입 힌트 읽기, 타입이 맞지 않는 값과 None 을 확인하지 않은 코드를 mypy 로 찾기
 직접 하기: 세 함수의 문제 고치기(TODO 3), 타입 힌트 적기(TODO 4)
 
 실행:      uv run python 02_types.py
@@ -13,13 +13,13 @@ from contextlib import closing
 from bookstore import find_price, open_connection, shipping_fee
 
 # ---------- 설명: 타입 힌트와 타입 검사 ----------
-# 타입: 값의 종류입니다. int 는 정수, str 은 문자열, list[str] 은 문자열의 목록, None 은 값이 없다는 뜻입니다
+# 타입: 값의 종류입니다. int 는 정수, str 은 문자열, list[str] 은 문자열의 리스트, None 은 값이 없다는 뜻입니다
 # 타입 힌트: 함수가 받는 값과 돌려주는 값의 타입을 적은 것입니다. 파이썬은 실행할 때 타입 힌트를 확인하지 않습니다
 # 타입 검사: 코드를 실행하지 않고 읽어서, 적어 둔 타입과 다르게 쓴 값을 찾는 검사입니다. 이 수업은 mypy 를 씁니다
 # 예시 1, 2 는 이미 고친 코드입니다. 주석의 "고치기 전" 과 비교합니다
 
 
-# ---------- 예시 1: 숫자 대신 문자열 ----------
+# ---------- 예시 1: 정수 대신 문자열을 넘긴 코드 ----------
 # 고치기 전: return shipping_fee(typed)
 # mypy 결과: Argument 1 to "shipping_fee" has incompatible type "str"; expected "int"
 # 화면에 입력한 값은 숫자를 적어도 문자열로 옵니다. int 로 바꿔 넘깁니다
@@ -28,7 +28,7 @@ def fee_from_input(typed: str) -> int:
     return shipping_fee(int(typed))
 
 
-# ---------- 예시 2: 확인하지 않은 None ----------
+# ---------- 예시 2: None 을 확인하지 않은 코드 ----------
 # 고치기 전: return shipping_fee(find_price(connection, title))
 # mypy 결과: Argument 1 to "shipping_fee" has incompatible type "int | None"; expected "int"
 # int | None: 정수이거나 None 이라는 뜻입니다. find_price 는 없는 책이면 None 을 돌려줍니다
@@ -43,7 +43,7 @@ def fee_for_book(connection: sqlite3.Connection, title: str) -> int | None:
 # ---------- 직접 하기: 타입 검사로 찾아 고치기 ----------
 # TODO 3: 타입 검사를 실행해 아래 세 함수의 문제를 고칩니다. 문제가 드러나는 호출이 아직 없어, 파일을 실행하면 오류 없이 끝납니다
 # 없는 책이면 fee_for_book 처럼 None 을 돌려줍니다
-# 목록을 문자열 하나로 잇는 형식: ", ".join(목록)
+# 리스트의 문자열을 하나로 잇는 형식: ", ".join(리스트)
 def left_for_free_shipping(typed: str) -> int:
     """무료 배송까지 남은 금액을 계산합니다. typed 는 화면에 입력한 주문 금액입니다."""
     return 50000 - typed

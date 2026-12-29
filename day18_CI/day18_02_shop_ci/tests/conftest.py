@@ -1,4 +1,4 @@
-"""여러 테스트 파일이 함께 쓰는 fixture 를 두는 파일입니다. pytest 가 스스로 읽으므로 import 하지 않습니다.
+"""여러 테스트 파일이 함께 쓰는 fixture 를 두는 파일입니다. pytest 가 자동으로 읽으므로 import 하지 않습니다.
 
 배우는 것: 임시 DB, Mock 모델, 요청을 보내는 client 를 fixture 로 준비하기
 직접 하기: 로그인한 회원의 헤더를 fixture 로 만들기(TODO 1)

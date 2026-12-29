@@ -17,12 +17,12 @@ git switch -c day18-cancel-test
   ```text
   tests/test_orders.py 의 맨 아래에 주문 취소 테스트를 하나 더해 줘.
   hong 으로 1번 상품을 1개 주문하고, 그 주문을 취소하면 200 이고 재고가 4개로 돌아오는지 확인해 줘.
-  취소하는 API 는 docs/api-spec.md 에 있고, 준비는 tests/conftest.py 의 fixture 를 써 줘.
+  취소하는 API 는 docs/api-spec.md 에 있고, 임시 DB 와 로그인은 tests/conftest.py 의 fixture 를 써 줘.
   app 폴더의 코드는 고치지 마.
   ```
 
 - [ ] 더해진 테스트를 읽기. 상태 코드뿐 아니라 재고도 확인하는지 봅니다
-- [ ] `day18_02_shop_ci` 폴더에서 1단계 교재 05절의 네 명령을 실행해 모두 통과하는지 보기. Codex 가 쓴 코드의 모양도 `ruff format` 이 맞춥니다
+- [ ] `day18_02_shop_ci` 폴더에서 1단계 교재 05절의 네 명령을 실행해 모두 통과하는지 보기. Codex 가 쓴 코드의 포맷도 `ruff format` 이 맞춥니다
 
 ## 02. PR 열기
 
@@ -35,7 +35,7 @@ git push -u origin day18-cancel-test
 - [ ] GitHub 의 내 저장소에서 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
 - [ ] PR 화면 아래에서 `CI / check` 가 통과하는지 보기. 아직 병합하지 않습니다. 병합은 4단계에서 합니다
 
-## 03. 일부러 깨뜨리고 고치기
+## 03. CI 를 일부러 실패시키고 고치기
 
 같은 브랜치에 잘못된 변경을 올려 CI 가 찾아내는지 봅니다. **하나씩** 올리고 고칩니다.
 

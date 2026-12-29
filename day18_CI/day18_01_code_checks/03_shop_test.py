@@ -1,6 +1,6 @@
 """3단계: 테스트로 계산과 저장이 맞는지 확인합니다. 테스트할 코드는 bookstore.py 입니다.
 
-배우는 것: 테스트 하나를 여러 값으로 실행하기(parametrize), 테스트마다 준비를 새로 하기(fixture)
+배우는 것: 테스트 하나를 여러 값으로 실행하기(parametrize), 테스트마다 필요한 데이터를 새로 준비하기(fixture)
 직접 하기: 재고의 경계값 테스트하기(TODO 5), 장바구니 fixture 만들기(TODO 6)
 
 실행: uv run pytest 03_shop_test.py -v
@@ -39,12 +39,12 @@ def test_free_shipping() -> None:
 # ---------- 예시 2: 배송비의 경계값 ----------
 @pytest.mark.parametrize(("order_total", "fee"), [(49999, 3000), (50000, 0), (50001, 0)])
 def test_shipping_fee(order_total: int, fee: int) -> None:
-    """목록의 괄호 하나마다 테스트를 한 번 실행합니다. 값이 차례로 order_total 과 fee 에 들어갑니다."""
+    """입력과 기대값을 묶은 괄호 하나마다 테스트를 한 번 실행합니다. 값은 차례로 order_total 과 fee 에 들어갑니다."""
     assert shipping_fee(order_total) == fee
 
 
 # ---------- 설명: fixture ----------
-# fixture: 테스트에 필요한 준비를 한 곳에 적어 두면, 테스트마다 새로 만들어 넘겨주는 pytest 의 기능입니다
+# fixture: 테스트에 필요한 데이터나 DB 연결을 만들어 넘겨주는 pytest 의 기능입니다. 기본으로 테스트마다 새로 만듭니다
 # 테스트 함수의 인자에 fixture 의 이름을 적으면 pytest 가 준비한 값을 넣어 줍니다
 # yield 앞은 테스트 전의 준비, yield 뒤는 테스트 후의 정리입니다. FastAPI 의존성의 yield 와 같습니다
 # 정리할 것이 없으면 return 으로 돌려줍니다
@@ -84,7 +84,7 @@ def test_buy_stock(connection: sqlite3.Connection, quantity: int, bought: bool, 
 
 
 # ---------- 직접 하기: 장바구니 fixture ----------
-# TODO 6: cart 를 fixture 로 만들고, "쉽게 배우는 AI" 와 "처음 만나는 파이썬" 이 든 목록을 돌려줍니다
+# TODO 6: cart 를 fixture 로 만들고, "쉽게 배우는 AI" 와 "처음 만나는 파이썬" 이 든 리스트를 돌려줍니다
 # 형식: 함수 위에 @pytest.fixture 를 적습니다
 def cart() -> list[str]:
     """책 두 권이 든 장바구니입니다."""

@@ -8,7 +8,7 @@
 
 | 파일 | 하는 일 | TODO |
 |---|---|---|
-| `tests/conftest.py` | 테스트가 함께 쓰는 준비. 임시 DB, Mock 모델을 넣은 상담 그래프, 로그인 | TODO 1 |
+| `tests/conftest.py` | 여러 테스트 파일이 함께 쓰는 fixture. 임시 DB, Mock 모델을 넣은 상담 그래프, 로그인 | TODO 1 |
 | `tests/test_products.py` | 상품과 상태 확인 API 의 테스트 | - |
 | `tests/test_chat.py` | 상담 API 의 테스트. 질문 유형과 SSE 이벤트의 순서 | TODO 2 |
 | `tests/test_orders.py` | 주문 API 의 테스트. 막아야 할 주문과 재고의 경계값 | TODO 5 |
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | 1 | 키 없이 실행되는 서비스 테스트 만들기 | [1단계](docs/1_service_test.md) | 1~2 |
 | 2 | 워크플로를 채워 main 에 올리고 Actions 에서 결과 보기 | [2단계](docs/2_workflow.md) | 3~4 |
-| 3 | PR 을 열고, 일부러 깨뜨린 코드의 실패 로그를 읽어 고치기 | [3단계](docs/3_pull_request.md) | 5 |
+| 3 | PR 을 열고, 일부러 잘못 고친 코드의 실패 로그를 읽어 바로잡기 | [3단계](docs/3_pull_request.md) | 5 |
 | 4 | main 을 보호해 검사를 통과한 PR 만 병합하기 | [4단계](docs/4_rulesets.md) | - |
 | 5 | commit 할 때마다 린트와 포맷이 자동으로 실행되게 하기 | [5단계](docs/5_pre_commit.md) | 6 |
 
@@ -42,4 +42,4 @@ cd 내작업/day18_CI/day18_02_shop_ci
 
 ## 데이터 출처
 
-상품과 사진은 어제와 같은 [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html)(Amazon.com 제공, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))입니다. 상품 이름은 짧은 한국어로 고쳤고, 재고와 회원, 주문은 연습용으로 지어낸 값입니다.
+상품과 사진은 어제와 같은 [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html)(Amazon.com 제공, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))입니다. 상품 이름은 짧은 한국어로 고쳤고, 재고와 회원, 주문은 연습용 샘플 데이터입니다.

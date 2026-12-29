@@ -29,7 +29,7 @@ def stock_message(title: str, stock: int) -> str:
     return f"{title}: {stock}권 남았습니다"
 
 
-# ---------- 예시 2: 중괄호를 빠뜨린 문자열 ----------
+# ---------- 예시 2: 중괄호를 빠뜨린 f-string ----------
 # 고치기 전: return f"배송비는 fee원입니다"
 # ruff 결과: F541 f-string without any placeholders
 # 오류 없이 실행되지만, 고객은 "배송비는 fee원입니다" 를 봅니다
@@ -38,10 +38,10 @@ def fee_message(fee: int) -> str:
     return f"배송비는 {fee}원입니다"
 
 
-# ---------- 예시 3: 계산하고 쓰지 않은 값 ----------
+# ---------- 예시 3: 값을 넣고 쓰지 않은 변수 ----------
 # 고치기 전: total = price * quantity 를 계산해 놓고 return f"합계는 {price}원입니다"
 # ruff 결과: F841 Local variable `total` is assigned to but never used
-# 계산한 값을 쓰지 않았다면 다른 값을 잘못 쓴 것일 수 있습니다
+# 계산한 값을 쓰지 않았다면 다른 변수를 잘못 쓴 것일 수 있습니다
 def total_message(price: int, quantity: int) -> str:
     """책값의 합계를 알려 줍니다."""
     total = price * quantity
@@ -51,7 +51,7 @@ def total_message(price: int, quantity: int) -> str:
 # ---------- 예시 4: 이름이 같은 함수 ----------
 # 고치기 전: 아래 두 함수의 이름이 모두 cart_notice 였습니다
 # ruff 결과: F811 Redefinition of unused `cart_notice`
-# 뒤의 함수만 남습니다. 책을 담아도 고객은 "장바구니에서 뺐습니다" 를 봅니다
+# 나중에 만든 함수가 앞의 함수를 덮어씁니다. 책을 담아도 고객은 "장바구니에서 뺐습니다" 를 봅니다
 def cart_add_notice(title: str) -> str:
     """책을 담았다고 알립니다."""
     return f"{title}: 장바구니에 담았습니다"
@@ -63,7 +63,7 @@ def cart_remove_notice(title: str) -> str:
 
 
 # ---------- 직접 하기: 린트로 찾아 고치기 ----------
-# TODO 1: 파일을 실행해 출력에서 이상한 곳을 찾고, 린트를 실행해 아래 함수들의 문제 넷을 고칩니다
+# TODO 1: 파일을 실행해 출력에서 잘못된 곳을 찾고, 린트를 실행해 아래 함수들의 문제 넷을 고칩니다
 # F821 은 예시 1, F541 은 예시 2, F841 은 예시 3, F811 은 예시 4 와 같은 문제입니다
 # 이름이 같은 두 함수 가운데 배송 알림 함수의 이름을 delivery_notice 로 바꿉니다
 def order_message(title: str, stock: int, quantity: int) -> str:
@@ -96,7 +96,7 @@ def order_notice(order_number: int) -> str:
 
 # TODO 2: uv run ruff check 01_lint.py --fix 를 실행해 파일 맨 위의 import 를 정리합니다
 # 규칙 번호: F401 쓰지 않는 import, I001 import 의 순서
-# --fix: ruff 가 스스로 고칠 수 있는 문제를 고치는 옵션입니다. TODO 1 을 마친 뒤에 씁니다
+# --fix: ruff 가 자동으로 고칠 수 있는 문제를 고치는 옵션입니다. TODO 1 을 마친 뒤에 씁니다
 
 
 if __name__ == "__main__":

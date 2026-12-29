@@ -23,11 +23,11 @@ def test_shipping_fee(order_total: int, fee: int) -> None:
     assert shipping_fee(order_total) == fee
 ```
 
-`(49999, 3000)` 처럼 값이 든 괄호 하나가 테스트 한 번입니다. 첫 번째 실행에서는 `order_total` 이 49999, `fee` 가 3000 입니다.
+`(49999, 3000)` 처럼 입력과 기대값을 묶은 괄호 하나마다 테스트를 한 번 실행합니다. 첫 번째 실행에서는 `order_total` 이 49999, `fee` 가 3000 입니다.
 
-## 03. 준비를 맡는 fixture
+## 03. fixture 로 데이터와 DB 준비하기
 
-**fixture** 는 테스트에 필요한 준비를 맡는 함수입니다. 테스트 함수의 인자에 fixture 의 이름을 적으면, pytest 가 그 함수를 실행해 돌려준 값을 넣어 줍니다.
+**fixture** 는 테스트에 필요한 데이터나 DB 연결을 만들어 넘겨주는 함수입니다. 테스트 함수의 인자에 fixture 의 이름을 적으면, pytest 가 그 함수를 실행해 돌려준 값을 넣어 줍니다.
 
 ```python
 @pytest.fixture
@@ -50,17 +50,17 @@ DB 연결처럼 테스트 뒤에 정리할 것이 있으면 `return` 대신 `yie
 
 맨 아래 요약에서 통과하지 못한 테스트의 이름을 찾고, 위로 올라가 그 테스트의 `E` 로 시작하는 줄을 봅니다.
 
-| 요약에 나온 말 | 뜻 | `E` 줄의 예 |
+| 요약에 나온 결과 | 뜻 | `E` 줄의 예 |
 |---|---|---|
 | `FAILED` | 테스트 함수를 실행했지만 통과하지 못함 | `assert 3000 == 0`: 실제값은 3000, 기대값은 0 |
-| `ERROR` | 테스트 함수 밖에서 오류가 남. 주로 fixture 를 준비하다 남 | `fixture 'cart' not found`: `cart` 라는 fixture 가 없음 |
+| `ERROR` | 테스트 함수 밖에서 오류가 남. 주로 fixture 를 실행하다 남 | `fixture 'cart' not found`: `cart` 라는 fixture 가 없음 |
 
 `FAILED` 이면 코드와 기대값 가운데 어느 쪽이 틀렸는지 봅니다. `fixture '...' not found` 이면 fixture 의 이름과 함수 위의 `@pytest.fixture`, parametrize 에 적은 인자 이름을 봅니다.
 
 ## 05. 예시 실행하기
 
 - [ ] `uv run pytest 03_shop_test.py -v` 를 실행해 `6 passed, 3 errors` 보기. 오류 셋은 TODO 5, 6 을 아직 채우지 않아서 납니다
-- [ ] `test_shipping_fee` 하나가 세 줄로 나오는지 보기. 대괄호 안이 넣은 값입니다
+- [ ] `test_shipping_fee` 하나가 세 줄로 나오는지 보기. 대괄호 안은 그 테스트에 넣은 입력과 기대값입니다
 
 ## 06. 직접 하기
 
@@ -68,7 +68,7 @@ DB 연결처럼 테스트 뒤에 정리할 것이 있으면 `return` 대신 `yie
 - [ ] TODO 6: 책 두 권이 든 장바구니를 fixture 로 만들기
 - [ ] 다시 실행해 `11 passed` 보기
 
-테스트가 잘못을 찾는지도 확인합니다.
+코드가 틀렸을 때 테스트가 실패하는지도 확인합니다.
 
 - [ ] `bookstore.py` 의 `shipping_fee` 에서 `>=` 를 `>` 로 바꾸고 테스트를 실행해, 5만 원을 넣은 테스트 둘만 `FAILED` 인지 보기. `E` 줄에서 실제값과 기대값을 찾습니다
 - [ ] 바꾼 곳을 되돌리고 다시 `11 passed` 보기

@@ -27,7 +27,7 @@ def test_question_type(client: TestClient, hong: dict[str, str], question: str, 
 
 # ---------- 예시 2: SSE 이벤트의 순서 ----------
 def read_events(client: TestClient, headers: dict[str, str], question: str) -> list[tuple[str, dict[str, Any]]]:
-    """실시간 상담에 질문을 보내고, 받은 이벤트를 (이름, 내용) 의 목록으로 돌려줍니다."""
+    """실시간 상담에 질문을 보내고, 받은 이벤트를 (이벤트 이름, 내용) 의 리스트로 돌려줍니다."""
     text = client.post("/chat/stream", json={"question": question, "conversation_id": "test"}, headers=headers).text
     names = [line.removeprefix("event: ") for line in text.splitlines() if line.startswith("event: ")]
     contents = [json.loads(line.removeprefix("data: ")) for line in text.splitlines() if line.startswith("data: ")]
@@ -44,7 +44,7 @@ def test_stream_order(client: TestClient, hong: dict[str, str]) -> None:
 
 # ---------- 직접 하기: 질문 유형마다 고객이 보는 안내 ----------
 # TODO 2: 함수 위에 parametrize 를 적어, 예시 1 의 질문 셋을 보낼 때 차례로 오는 안내를 테스트합니다
-# 인자 이름은 question(질문), status_texts(안내의 목록) 입니다. 결과에 보일 이름은 예시 1 처럼 ids 에 적습니다
+# 인자 이름은 question(질문), status_texts(안내 문구의 리스트) 입니다. 결과에 보일 이름은 예시 1 처럼 ids 에 적습니다
 # 상품 추천: ["상품을 찾고 있습니다", "답을 쓰고 있습니다"]
 # 주문 문의: ["주문을 확인하고 있습니다", "답을 쓰고 있습니다"]
 # 상담원 연결: ["상담원에게 연결하고 있습니다"]
