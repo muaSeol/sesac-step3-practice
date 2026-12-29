@@ -33,7 +33,7 @@ git push -u origin day18-cancel-test
 ```
 
 - [ ] GitHub 의 내 저장소에서 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
-- [ ] PR 화면 아래에서 `CI / check` 가 통과하는지 보기. 아직 병합하지 않습니다. 병합은 4단계에서 합니다
+- [ ] PR 화면 아래에서 `CI / check` 가 통과하는지 보기. `CI` 는 워크플로의 이름, `check` 는 job 의 이름입니다. 아직 병합하지 않습니다. 병합은 4단계에서 합니다
 
 ## 03. CI 를 일부러 실패시키고 고치기
 
@@ -58,7 +58,7 @@ git push -u origin day18-cancel-test
 
 | step | 로그에서 볼 줄 | 뜻 |
 |---|---|---|
-| `pytest` | `FAILED tests/test_orders.py::test_order_stock[4-200-0] - assert 409 == 200` | 재고가 4개일 때 4개를 주문하면 200 이어야 하는데 409 가 옴 |
+| `pytest` | `FAILED tests/test_orders.py::test_order_stock[4-200-0] - assert 409 == 200` | 재고가 4개일 때 4개를 주문하면 200 이어야 하는데 409 가 옴. 대괄호 안은 주문 수량 4, 기대하는 상태 코드 200, 기대하는 남은 재고 0 |
 | `mypy` | `app/services/order_service.py:42: error: Value of type "dict[str, Any] \| None" is not indexable` | 42번째 줄에서 None 일 수 있는 값을 확인하지 않고 씀 |
 
 두 번째 변경은 내 컴퓨터에서 `uv run pytest` 를 실행하면 19개가 모두 통과합니다. 없는 주문을 취소하는 테스트가 없기 때문입니다. 타입 검사가 테스트하지 않은 경우를 찾아 줍니다.

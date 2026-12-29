@@ -69,7 +69,7 @@
 
 화면은 배송비 계산을 잘못 고친 다른 PR 의 예입니다. PR 의 제목은 다르지만 병합이 막힌 모습은 같습니다.
 
-- [ ] 로그에서 `F401` 을 찾고, 더한 줄을 지워 다시 push 하기
+- [ ] 로그에서 `F401`(import 하고 쓰지 않음)을 찾고, 더한 줄을 지워 다시 push 하기
 - [ ] 통과하면 **Merge pull request**, **Confirm merge** 를 차례로 눌러 병합하기
 - [ ] **Actions** 탭에서 워크플로가 main 에서 새로 실행됐는지, `check` 가 통과하는지 보기
 
@@ -84,7 +84,7 @@ git commit --allow-empty -m "main 에 바로 push 해 보기"
 git push
 ```
 
-- [ ] `GH013: Repository rule violations found` 와 함께 거절되는지 보기
+- [ ] `GH013: Repository rule violations found` 와 함께 거절되는지 보기. 저장소의 규칙을 어겼다는 뜻입니다
 - [ ] `git reset --soft HEAD~1` 로 방금 만든 commit 지우기. 지우지 않으면 다음에 만드는 브랜치에도 이 commit 이 들어갑니다
 
 ## 04. 앞으로 코드를 올리는 순서
