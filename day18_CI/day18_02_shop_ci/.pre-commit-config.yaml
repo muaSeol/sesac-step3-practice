@@ -1,8 +1,7 @@
 # 프리 커밋 설정: commit 하기 직전에, 그 commit 에 들어가는 파이썬 파일의 린트와 포맷을 실행합니다
-# 내 작업 저장소(sesac-step3-work) 맨 위에 두고 uvx pre-commit install --allow-missing-config 를 한 번 실행하면 적용됩니다
+# 저장소 맨 위에 두고 uvx pre-commit install 을 한 번 실행하면 적용됩니다
 # 배우는 것: commit 하기 직전에 실행할 훅 설정하기
 # 직접 하기: 포맷을 맞추는 훅 더하기(TODO 6)
-files: ^day18_CI/(day18_02_shop_ci|day18_hw_01_idol_ci)/  # 검사할 폴더. 쇼핑몰과 과제의 폴더입니다
 
 repos:
   - repo: local  # 이 저장소에 설치한 도구를 씁니다. 그래서 ruff 의 버전과 규칙이 CI 와 같습니다

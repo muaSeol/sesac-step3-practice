@@ -1,6 +1,6 @@
 # 5단계 프리 커밋
 
-코드 파일: `ci/.pre-commit-config.yaml`
+코드 파일: `.pre-commit-config.yaml`
 
 이 단계를 마치면 commit 할 때마다 린트와 포맷이 자동으로 실행됩니다.
 
@@ -19,8 +19,7 @@ CI 의 결과는 push 한 뒤에 나옵니다. **프리 커밋**(pre-commit)은 
 
 ## 02. 설치하기
 
-- [ ] `ci/.pre-commit-config.yaml` 의 주석을 읽고 TODO 6 채우기
-- [ ] 터미널에서 `내작업` 폴더로 옮겨, 최신 main 을 받고 새 브랜치 만들기
+- [ ] 터미널의 `shop-ci` 폴더에서 최신 main 을 받고 새 브랜치 만들기
 
   ```bash
   git switch main
@@ -28,16 +27,12 @@ CI 의 결과는 push 한 뒤에 나옵니다. **프리 커밋**(pre-commit)은 
   git switch -c day18-pre-commit
   ```
 
-- [ ] 채운 `.pre-commit-config.yaml` 을 복사해 `내작업` 폴더의 맨 위에 붙여 넣기. 터미널의 `내작업` 폴더에서 아래 명령을 실행해도 됩니다
-
-  ```bash
-  cp day18_CI/day18_02_shop_ci/ci/.pre-commit-config.yaml .
-  ```
-- [ ] 프리 커밋을 설치하고 내 저장소에 적용하기. `pre-commit installed at .git/hooks/pre-commit` 이 나오면 됩니다. `--allow-missing-config` 는 설정 파일이 없는 브랜치에서 훅을 건너뛰게 합니다
+- [ ] `.pre-commit-config.yaml` 의 주석을 읽고 TODO 6 채우기
+- [ ] 프리 커밋을 설치하고 내 저장소에 적용하기. `pre-commit installed at .git/hooks/pre-commit` 이 나오면 됩니다
 
   ```bash
   uv tool install pre-commit
-  uvx pre-commit install --allow-missing-config
+  uvx pre-commit install
   ```
 
 - [ ] 설정 파일을 commit 하기. 이번 commit 에는 검사할 파이썬 파일이 없으므로 두 훅에 `Skipped` 가 나옵니다

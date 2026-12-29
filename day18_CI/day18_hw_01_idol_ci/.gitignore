@@ -4,6 +4,12 @@ __pycache__/
 idol.db*
 # 키
 .env
+.env.*
+# 가상환경
+.venv/
+# 로그와 Mac 이 만드는 파일
+*.log
+.DS_Store
 
 # 팬에게 보낸 사진
 photos/

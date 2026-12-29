@@ -71,7 +71,6 @@ uv run 업데이트.py
 | 1 | 서버의 새 자료를 받습니다(git pull). 원본을 고쳐 받기가 막히면 고친 파일을 `.백업/`에 보관하고 원본으로 되돌립니다 |
 | 2 | `uv sync`로 맨 위 파이썬 환경을 새 자료에 맞춥니다 |
 | 3 | `내작업/`에 없는 일차 폴더를 복사합니다. 이미 있는 일차 폴더는 건드리지 않습니다 |
-| 4 | 18일차에 `내작업/`에 복사한 패키지 파일 셋(`pyproject.toml`, `uv.lock`, `.python-version`)을 새 자료에 맞춥니다. 복사하기 전이면 건너뜁니다 |
 
 새 일차 폴더에는 그날 실습의 시작 코드가 들어 있습니다. 전날 내가 짠 코드는 전날 폴더에 그대로 남습니다.
 
@@ -92,23 +91,9 @@ git push -u origin main
 
 다음부터는 `내작업` 폴더에서 `git add .`, `git commit -m "..."`, `git push`로 올리고, 과제는 플로우업에 과제를 한 폴더의 주소(예: `https://github.com/사용자이름/sesac-step3-work/tree/main/day16_FastAPI_Layered/day16_hw_01_virtual_idol`)를 냅니다. `git config core.quotepath false`는 `git status`가 한글 폴더 이름을 숫자 대신 글자로 보여 주게 합니다. `.env`, `.venv`, 대화 기록 파일(`checkpoint.db`), 로그 파일은 `업데이트.py`가 만든 `내작업/.gitignore`가 막아 올라가지 않습니다.
 
-### 18일차부터 올리는 순서
+### 18일차의 새 저장소
 
-18일차 실습 02 에서 main 브랜치를 보호하면 main 에 바로 push 할 수 없습니다. 브랜치에서 작업하고 PR 로 병합합니다. 새 일차 폴더를 받았을 때도 같습니다. `브랜치이름` 은 `day18-idol-ci` 처럼 할 일을 영어로 적습니다.
-
-```bash
-git switch main
-git pull
-git switch -c 브랜치이름
-```
-
-작업한 뒤 commit 하고 브랜치를 올립니다. GitHub 에서 PR 을 열고, 검사를 통과하면 병합합니다. 과제는 병합한 뒤 main 의 폴더 주소를 냅니다.
-
-```bash
-git add .
-git commit -m "고친 내용"
-git push -u origin 브랜치이름
-```
+18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다.
 
 ## 꼬였을 때
 
@@ -126,9 +111,6 @@ day17_LangGraph_SSE/        17일차 원본(고치지 않음)
 day18_CI/                   18일차 원본(고치지 않음)
 내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
   .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
-  pyproject.toml, uv.lock, .python-version   18일차에 맨 위에서 복사(CI 가 읽음)
-  .github/workflows/ci.yml  18일차에 만드는 CI 워크플로
-  .pre-commit-config.yaml   18일차에 만드는 프리 커밋 설정
   day16_FastAPI_Layered/
     day16_01_fastapi_basics/   실습 01 FastAPI 기초(단계별 파일 01~03)
     day16_02_shop_routers/     실습 02 쇼핑몰 API(routers/, 페이지네이션, docs/ 교재)
@@ -140,6 +122,6 @@ day18_CI/                   18일차 원본(고치지 않음)
     day17_hw_01_idol_live/     과제 01 바이브코딩 버추얼 아이돌 실시간 대화
   day18_CI/
     day18_01_code_checks/      실습 01 린트, 타입 검사, 테스트(단계별 파일 01~03, docs/ 교재)
-    day18_02_shop_ci/          실습 02 쇼핑몰의 테스트와 CI(tests/, ci/ci.yml, docs/ 교재)
+    day18_02_shop_ci/          실습 02 쇼핑몰의 테스트와 CI(tests/, .github/workflows/ci.yml, docs/ 교재)
     day18_hw_01_idol_ci/       과제 01 바이브코딩 버추얼 아이돌 챗봇의 테스트와 CI
 ```

@@ -1,6 +1,6 @@
 # 2단계 CI 워크플로
 
-코드 파일: `ci/ci.yml`
+코드 파일: `.github/workflows/ci.yml`
 
 이 단계를 마치면 PR 을 열 때와 main 에 코드가 올라갈 때마다 GitHub Actions 가 세 검사를 실행합니다.
 
@@ -28,22 +28,7 @@
 
 내 PR 이 검사를 통과한 뒤에 다른 사람의 PR 이 먼저 병합될 수 있습니다. 이때 두 변경을 합친 코드는 검사하지 않았을 수 있으므로 main 에서 한 번 더 확인합니다.
 
-## 02. 패키지 파일 복사하기
-
-러너는 `내작업` 저장소만 받습니다. 패키지 목록은 실습 저장소의 맨 위에 있으므로 `내작업` 에도 둡니다.
-
-- [ ] 터미널에서 `내작업` 폴더로 옮기고 `git remote -v` 로 내 `sesac-step3-work` 저장소의 주소가 나오는지 보기. `muaSeol/sesac-step3-practice` 가 나오면 아직 내 저장소와 잇지 않은 것이므로, 실습 저장소 맨 위 `README.md` 의 "내작업을 내 GitHub 저장소로" 를 먼저 합니다
-- [ ] VS Code 탐색기에서 저장소 맨 위의 `pyproject.toml`, `uv.lock`, `.python-version` 을 복사해 `내작업` 폴더에 붙여 넣기. 터미널의 `내작업` 폴더에서 아래 명령을 실행해도 됩니다
-
-  ```bash
-  cp ../pyproject.toml .
-  cp ../uv.lock .
-  cp ../.python-version .
-  ```
-
-이제 `내작업` 안에서 `uv run` 을 실행하면 `내작업/.venv` 를 씁니다. 처음 한 번은 패키지를 설치하느라 시간이 걸립니다. `VIRTUAL_ENV` 로 시작하는 경고가 보여도 그대로 진행합니다.
-
-## 03. YAML 읽기
+## 02. YAML 읽기
 
 워크플로는 YAML 형식으로 적습니다. 아래는 서점의 정보를 적은 예입니다.
 
@@ -67,41 +52,36 @@ books:
 
 들여쓰기의 칸 수가 다르면 뜻이 달라지거나 오류가 납니다. 들여쓰기에는 탭 문자 대신 스페이스를 씁니다.
 
-## 04. 직접 하기
+## 03. 직접 하기
 
-- [ ] TODO 3: `ci/ci.yml` 의 `on` 에 워크플로를 실행할 이벤트 적기
+- [ ] TODO 3: `.github/workflows/ci.yml` 의 `on` 에 워크플로를 실행할 이벤트 적기
 - [ ] TODO 4: `steps` 의 맨 아래에 세 검사를 step 으로 더하기. 명령은 1단계 교재 05절 표의 CI 칸에 있습니다
-- [ ] `내작업` 폴더에 `.github/workflows` 폴더를 만들고, 채운 `ci.yml` 을 복사해 넣기. 터미널의 `내작업` 폴더에서 아래 명령을 실행해도 됩니다
+
+## 04. 새 GitHub 저장소에 올리기
+
+러너는 GitHub 저장소에 있는 파일만 받습니다. 그래서 패키지 파일 `pyproject.toml`, `uv.lock`, `.python-version` 도 함께 올립니다.
+
+- [ ] GitHub 에서 `shop-ci` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
+- [ ] 터미널의 `shop-ci` 폴더에서 새 저장소와 잇고 올릴 파일 고르기. `사용자이름` 은 내 GitHub 사용자 이름입니다
 
   ```bash
-  mkdir .github
-  mkdir .github/workflows
-  cp day18_CI/day18_02_shop_ci/ci/ci.yml .github/workflows
+  git init
+  git branch -M main
+  git remote add origin https://github.com/사용자이름/shop-ci.git
+  git add .
+  git status
   ```
 
-복사한 뒤에는 `내작업/.github/workflows/ci.yml` 만 고칩니다. GitHub 는 `.github/workflows` 폴더의 워크플로만 읽으므로, 실습 폴더의 `ci/ci.yml` 을 고치면 적용되지 않습니다.
-
-```text
-내작업/
-├── .github/workflows/ci.yml
-├── .python-version
-├── pyproject.toml
-├── uv.lock
-└── day18_CI/
-```
-
-- [ ] `내작업` 폴더에서 commit 하고 push 하기
+- [ ] 목록에 `.github/workflows/ci.yml` 과 패키지 파일 셋이 있고 `.env` 가 없는지 본 뒤 올리기
 
   ```bash
-  git status
-  git add .
-  git commit -m "CI 워크플로 더하기"
-  git push
+  git commit -m "쇼핑몰 서비스와 CI 워크플로"
+  git push -u origin main
   ```
 
 ## 05. Actions 에서 결과 보기
 
-- [ ] GitHub 의 내 저장소에서 **Actions** 탭을 열고, 방금 올린 commit 의 실행을 눌러 `check` 를 열기
+- [ ] GitHub 의 `shop-ci` 저장소에서 **Actions** 탭을 열고, 방금 올린 commit 의 실행을 눌러 `check` 를 열기
 - [ ] 여섯 step 이 차례로 통과하는지 보기. 1분쯤 걸립니다
 
 <img src="images/actions_run.webp" width="720" alt="GitHub Actions 의 실행 화면. check job 에서 저장소 받기, uv 설치, 의존성 설치, ruff, mypy, pytest 가 모두 통과함">
@@ -112,7 +92,6 @@ books:
 |---|---|
 | push 가 `refusing to allow` 와 `workflow` 가 든 오류로 거절됨 | 저장된 GitHub 로그인에 워크플로 권한이 없음. 저장된 로그인을 지우고 브라우저로 다시 로그인 |
 | `ruff` 의 로그에 `File would be reformatted` | 포맷이 규칙과 다른 파일이 있음. 내 컴퓨터에서 `uv run ruff format` 을 실행하고 다시 올리기 |
-| Actions 탭에 실행이 없음 | `ci.yml` 이 `내작업/.github/workflows/` 에 있는지 |
+| Actions 탭에 실행이 없음 | GitHub 저장소의 맨 위에 `.github/workflows/ci.yml` 이 있는지. `day18_02_shop_ci` 폴더 안에 있으면 저장소를 잘못된 폴더에서 만든 것임 |
 | `This run likely failed because of a workflow file issue` | TODO 3 의 `on`, 들여쓰기의 칸 수 |
-| `No pyproject.toml found`, `Unable to find lockfile` | `내작업` 맨 위의 패키지 파일 셋 |
-| `working directory ... No such file or directory` | `working-directory` 의 폴더 이름 |
+| `No pyproject.toml found`, `Unable to find lockfile` | 저장소 맨 위의 패키지 파일 셋 |

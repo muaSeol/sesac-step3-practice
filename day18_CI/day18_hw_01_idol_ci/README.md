@@ -1,6 +1,6 @@
 # 18일차 과제 01 바이브코딩 버추얼 아이돌 챗봇의 테스트와 CI
 
-어제 완성한 버추얼 아이돌 챗봇에 테스트를 붙이고, PR 을 올릴 때마다 GitHub Actions 가 검사하게 합니다. 챗봇의 기능은 그대로 두고 테스트와 CI 만 더합니다.
+어제 완성한 버추얼 아이돌 챗봇을 새 GitHub 저장소로 옮겨 테스트를 붙이고, PR 을 올릴 때마다 GitHub Actions 가 검사하게 합니다. 챗봇의 기능은 그대로 두고 테스트와 CI 만 더합니다.
 
 <img src="images/test_doubles.webp" width="720" alt="테스트할 때 바꿔 넣는 것. Solar 는 Mock 모델로, idol.db 는 임시 DB 로, Codex 로 사진 만들기는 가짜 사진 저장으로, 지금 시각은 정해 둔 시각으로 바꾸고 API 와 서비스 코드는 그대로 실행함">
 
@@ -30,39 +30,55 @@
 
 ## 02. 파일 구조
 
+챗봇만 올리는 새 저장소 `idol-chatbot` 을 만들어 작업합니다. 준비를 마치면 아래와 같습니다.
+
 ```text
-day18_hw_01_idol_ci/
+idol-chatbot/
 ├── README.md             # 과제 안내, 기술적 의사결정
 ├── AGENTS.md             # Codex 가 지킬 규칙
 ├── .gitignore            # GitHub 에 올리지 않을 파일
+├── pyproject.toml        # 패키지 목록과 검사 규칙
+├── uv.lock               # 설치할 패키지의 버전
+├── .python-version       # 파이썬 버전
 ├── images/               # 이 안내의 그림
 ├── outputs/              # 화면 캡처
-├── start_code/           # 어제 과제를 마치지 못했을 때 쓰는 시작 코드
 ├── app/                  # 어제 과제에서 복사
 ├── front/                # 어제 과제에서 복사
 ├── data/                 # 어제 과제에서 복사
 ├── docs/                 # 어제 과제에서 복사. 1단계에서 test-plan.md 를 더함
 ├── requests.http         # 어제 과제에서 복사
-└── tests/                # 2단계에서 만듦
+├── tests/                # 2단계에서 만듦
+└── .github/workflows/    # 3단계에서 만듦
 ```
-
-CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. GitHub 는 저장소 맨 위의 이 폴더에 있는 워크플로만 실행합니다.
 
 ## 03. 준비
 
-실습 02 의 4단계까지 마친 뒤 시작합니다. main 은 PR 로만 바뀌므로 새 브랜치에서 작업합니다.
+### 새 폴더 만들기
 
-- [ ] 터미널에서 `내작업` 폴더로 옮겨, 최신 main 을 받고 새 브랜치 만들기
+아래 명령은 터미널의 `내작업` 폴더에서 실행합니다. `idol-chatbot` 폴더는 실습 저장소 `sesac-step3-practice` 와 나란히 만들어집니다. `내작업` 안에 만들면 두 저장소가 겹칩니다.
+
+- [ ] 과제 폴더와 패키지 파일 복사하기
 
   ```bash
-  git switch main
-  git pull
-  git switch -c day18-idol-ci
+  cp -r day18_CI/day18_hw_01_idol_ci ../../idol-chatbot
+  cp ../pyproject.toml ../../idol-chatbot
+  cp ../uv.lock ../../idol-chatbot
+  cp ../.python-version ../../idol-chatbot
   ```
 
-- [ ] VS Code 탐색기에서 `내작업/day17_LangGraph_SSE/day17_hw_01_idol_live` 의 `app`, `front`, `data`, `docs`, `requests.http` 를 복사해 `내작업/day18_CI/day18_hw_01_idol_ci` 에 붙여 넣기. `idol.db` 와 `photos` 는 복사하지 않습니다
-- [ ] 어제 과제의 3단계까지 마치지 못했으면, 위 항목 대신 `start_code` 폴더 안의 파일과 폴더를 모두 복사해 붙여 넣기
-- [ ] VS Code 의 **File > Open Folder** 로 `내작업/day18_CI/day18_hw_01_idol_ci` 폴더를 열고, Codex 에서 새 대화 시작하기. 이 폴더를 열어야 Codex 가 과제의 `AGENTS.md` 를 읽습니다
+- [ ] 어제 만든 챗봇 복사하기. `idol.db` 와 `photos` 는 복사하지 않습니다
+
+  ```bash
+  cp -r day17_LangGraph_SSE/day17_hw_01_idol_live/app ../../idol-chatbot
+  cp -r day17_LangGraph_SSE/day17_hw_01_idol_live/front ../../idol-chatbot
+  cp -r day17_LangGraph_SSE/day17_hw_01_idol_live/data ../../idol-chatbot
+  cp -r day17_LangGraph_SSE/day17_hw_01_idol_live/docs ../../idol-chatbot
+  cp day17_LangGraph_SSE/day17_hw_01_idol_live/requests.http ../../idol-chatbot
+  ```
+
+- [ ] 어제 과제의 3단계까지 마치지 못했으면, 어제 만든 챗봇 대신 `idol-chatbot/start_code` 폴더 안의 파일과 폴더를 모두 복사해 `idol-chatbot` 폴더에 붙여 넣기
+- [ ] VS Code 의 **File > Open Folder** 로 `idol-chatbot` 폴더를 열고, Codex 에서 새 대화 시작하기. 이제부터 이 폴더에서 작업하고, 이 폴더의 `README.md` 에 기록합니다
+- [ ] `idol-chatbot` 의 `start_code` 폴더 지우기
 - [ ] 새 터미널에서 지금 코드의 린트와 포맷, 타입 검사 실행하기. 남은 문제는 출력을 Codex 에게 보내 고치고, 무엇이 문제였는지 읽어 봅니다
 
   ```bash
@@ -71,9 +87,28 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   uv run mypy app
   ```
 
-- [ ] commit
+### 새 GitHub 저장소에 올리기
 
-실습 02 의 5단계를 마쳤으면 commit 할 때 린트와 포맷이 자동으로 실행됩니다. `Failed` 가 나오면 고쳐진 파일을 확인하고, `git add` 와 `git commit` 을 다시 실행합니다.
+- [ ] GitHub 에서 `idol-chatbot` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다. 무료 요금제에서는 Public 저장소에만 main 보호 규칙이 적용됩니다
+- [ ] 터미널의 `idol-chatbot` 폴더에서 저장소를 잇고 파일 고르기. `사용자이름` 은 내 GitHub 사용자 이름입니다
+
+  ```bash
+  git init
+  git branch -M main
+  git remote add origin https://github.com/사용자이름/idol-chatbot.git
+  git add .
+  git status
+  ```
+
+- [ ] 목록에 `.env`, `idol.db`, `photos/` 가 없는지 본 뒤 올리고, 작업할 새 브랜치 만들기
+
+  ```bash
+  git commit -m "버추얼 아이돌 챗봇 시작"
+  git push -u origin main
+  git switch -c test-ci
+  ```
+
+테스트에는 API 키가 필요하지 않습니다. 서버를 켜 볼 때만 실습 저장소 맨 위의 `.env` 를 `idol-chatbot` 폴더에 복사합니다.
 
 ## 04. TODO 정리
 
@@ -137,7 +172,7 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   docs/test-plan.md 의 모든 항목을 tests 폴더에 테스트로 만드는 구현 계획을 보여 줘. 여러 테스트가 함께 쓰는 DB 와 모델은 fixture 로 만들고, 입력만 다른 테스트는 parametrize 로 묶고 싶어
   ```
 - [ ] 계획이 내가 정한 것과 같은지 읽어 보고, 승인한 뒤 구현하기
-- [ ] 터미널의 과제 폴더에서 아래 네 명령을 직접 실행해 모두 통과하는지 보기
+- [ ] 터미널의 `idol-chatbot` 폴더에서 아래 네 명령을 직접 실행해 모두 통과하는지 보기
 
   ```bash
   uv run ruff check --fix
@@ -167,30 +202,38 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   | 검토할 것 | 스스로 답할 질문 |
   |---|---|
   | 보완할 점 | Codex 가 알려 준 것이 이 과제에 꼭 필요한가? |
-  | 실행하는 때 | 챗봇을 고치지 않은 PR 에서도 실행되는가? 필수 검사가 실행되지 않으면 병합할 수 없습니다 |
+  | 실행하는 때 | `README.md` 만 고친 PR 에서도 실행되는가? 필수 검사가 실행되지 않으면 병합할 수 없습니다 |
   | 준비 | 저장소의 코드를 받고 의존성을 설치한 뒤에 검사하는가? API 키 없이 실행되는가? |
-  | 검사 | 챗봇 폴더에서 실행하는가? 파일을 고치지 않고 확인만 하는가? |
+  | 검사 | 네 검사가 모두 있는가? 파일을 고치지 않고 확인만 하는가? |
 
 - [ ] 보완할 점 가운데 반영할 항목을 스스로 고르고, 이유를 "기술적 의사결정"에 적기
 - [ ] Codex 에게 워크플로 만들기 요청하기. 반영할 항목이 없으면 첫 문장을 "내 설계대로 할게" 로 바꿉니다
   ```text
-  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. 저장소 맨 위의 .github/workflows 폴더에 챗봇만 검사하는 워크플로를 새 파일로 만들고 싶어. 만들 내용을 먼저 보여 주고, 내가 승인하면 파일을 만들어 줘
+  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. .github/workflows 폴더에 만들 워크플로를 먼저 보여 주고, 내가 승인하면 파일을 만들어 줘
   ```
 - [ ] 만들 내용이 내가 정한 설계와 같은지 읽어 보고 승인하기
-- [ ] Codex 가 과제 폴더 밖에 파일을 만들어도 되는지 물으면, 만들 곳이 `내작업/.github/workflows` 인지 보고 허락하기
-- [ ] 터미널에서 `내작업` 폴더로 옮겨 `git status` 로 새 워크플로 파일이 있는지 본 뒤, commit 하고 push 하기
+- [ ] `git status` 로 새 워크플로 파일이 있는지 본 뒤, commit 하고 push 하기
 
   ```bash
   git status
   git add .
-  git commit -m "버추얼 아이돌 챗봇의 테스트와 CI 더하기"
-  git push -u origin day18-idol-ci
+  git commit -m "챗봇의 테스트와 CI 더하기"
+  git push -u origin test-ci
   ```
 
-- [ ] GitHub 의 내 저장소에 접속해 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
-- [ ] PR 화면 아래에서 새로 만든 챗봇 검사를 포함해 모든 검사가 통과하는지 보기
-- [ ] 챗봇 검사를 눌러 로그를 열고, `uv run pytest` 를 실행한 step 에서 통과한 테스트 수가 내 컴퓨터에서 실행했을 때와 같은지 보기
-- [ ] 저장소의 **Settings > Rulesets** 에서 `main 보호` 를 열고, **Require status checks to pass** 의 **Add checks** 로 챗봇 검사를 더한 뒤 저장하기. 목록에는 Codex 가 정한 job 의 이름이 나옵니다
+- [ ] GitHub 의 `idol-chatbot` 저장소에 접속해 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
+- [ ] PR 화면 아래에서 검사가 통과하는지 보기
+- [ ] 검사를 눌러 로그를 열고, `uv run pytest` 를 실행한 step 에서 통과한 테스트 수가 내 컴퓨터에서 실행했을 때와 같은지 보기
+- [ ] 저장소의 **Settings** 를 열고 왼쪽 메뉴의 **Rulesets** 에서 **New ruleset**, **New branch ruleset** 을 차례로 눌러, 아래처럼 정한 뒤 **Create** 누르기
+
+  | 항목 | 정할 값 |
+  |---|---|
+  | **Ruleset Name** | `main 보호` |
+  | **Enforcement status** | **Active** |
+  | **Add target** | **Include default branch** |
+  | **Require a pull request before merging** | 켜기. **Required approvals** 는 0 |
+  | **Require status checks to pass** | 켜고 **Add checks** 에서 방금 PR 에서 실행된 검사 고르기. 목록에는 Codex 가 정한 job 의 이름이 나옵니다 |
+
 - [ ] 2단계에서 틀리게 바꿔 본 코드를 다시 똑같이 바꾸고 commit 해 push 하기
 
   ```bash
@@ -199,13 +242,11 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   git push
   ```
 
-- [ ] PR 에서 챗봇 검사가 실패하고 병합할 수 없는 화면을 캡처해 `outputs/` 에 저장하기
-- [ ] 실패한 로그를 읽고, 내 컴퓨터의 과제 폴더에서 같은 실패를 확인한 뒤, 틀리게 바꾼 코드를 되돌리고 commit 해 push 하기
-- [ ] 모든 검사가 통과한 화면을 캡처해 `outputs/` 에 저장하고, 05절의 기록과 06절의 확인까지 commit 해 push 하기
-- [ ] PR 을 병합하고, 저장소의 **Actions** 탭에서 main 에서 새로 실행된 검사도 모두 통과하는지 보기
+- [ ] PR 에서 검사가 실패하고 병합할 수 없는 화면을 캡처해 `outputs/` 에 저장하기
+- [ ] 실패한 로그를 읽고, 내 컴퓨터에서 `uv run pytest` 로 같은 실패를 확인한 뒤, 틀리게 바꾼 코드를 되돌리고 commit 해 push 하기
+- [ ] 검사가 통과한 화면을 캡처해 `outputs/` 에 저장하고, 05절의 기록과 06절의 확인까지 commit 해 push 하기
+- [ ] PR 을 병합하고, 저장소의 **Actions** 탭에서 main 에서 새로 실행된 검사도 통과하는지 보기
 - [ ] 터미널에서 `git switch main`, `git pull` 로 병합된 main 받기
-
-챗봇 검사를 필수 검사로 더하면, 이 PR 을 병합하기 전에는 다른 PR 도 챗봇 검사를 기다리느라 병합되지 않습니다. 과제를 마치지 못한 채 다음 수업의 PR 을 올릴 때는 Rulesets 에서 챗봇 검사를 잠시 빼고, 과제를 이어서 할 때 다시 더합니다.
 
 ### 심화 1 개인정보가 든 메시지 막기
 
@@ -225,7 +266,7 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   ```
 - [ ] 계획을 읽고 승인해 구현한 뒤, `uv run pytest` 가 모두 통과하는지 보기
 - [ ] `app/` 에서 개인정보를 확인하는 코드를 잠시 지우고 테스트를 다시 실행해, 새 테스트가 실패하는지 본 뒤 되돌리기
-- [ ] 05절의 "심화에서 한 것"을 적어 commit 하고, PR 을 열어 모든 검사가 통과하면 병합하기
+- [ ] 05절의 "심화에서 한 것"을 적어 commit 하고, PR 을 열어 검사가 통과하면 병합하기
 
 ### 심화 2 하루 사진 수의 경계값
 
@@ -239,7 +280,7 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
   ```
 - [ ] 추천을 알아보고 확인할 것을 정한 뒤, 구현 계획을 받아 승인하고 구현하기
 - [ ] 네 번째 사진도 보내도록 한도를 비교하는 조건을 바꾸고(예: `<` 를 `<=` 로), 테스트가 실패하는지 본 뒤 되돌리기
-- [ ] 05절의 "심화에서 한 것"을 적어 commit 하고, PR 을 열어 모든 검사가 통과하면 병합하기
+- [ ] 05절의 "심화에서 한 것"을 적어 commit 하고, PR 을 열어 검사가 통과하면 병합하기
 
 ## 05. 기술적 의사결정
 
@@ -280,7 +321,7 @@ CI 워크플로는 `내작업/.github/workflows` 폴더에 새로 만듭니다. 
 - [ ] 테스트 설계가 `docs/test-plan.md` 에 있고, 표의 항목마다 테스트가 있습니다
 - [ ] 1~3단계의 기술적 의사결정과 틀린 코드를 찾은 결과를 내 말로 적었습니다
 - [ ] 테스트가 API 키와 Codex 없이 통과하고, `idol.db` 를 만들지 않습니다
-- [ ] PR 의 모든 검사가 통과했고, 챗봇 검사가 실패한 화면과 통과한 화면의 캡처가 `outputs/` 에 있습니다
+- [ ] PR 의 검사가 통과했고, 실패한 화면과 통과한 화면의 캡처가 `outputs/` 에 있습니다
 - [ ] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
 
-PR 을 병합한 뒤 GitHub 의 main 에서 과제 폴더를 열고, 그 주소를 플로우업 22차 과제에 제출합니다.
+PR 을 병합한 뒤 내 `idol-chatbot` 저장소의 주소(예: `https://github.com/사용자이름/idol-chatbot`)를 플로우업 22차 과제에 제출합니다.
