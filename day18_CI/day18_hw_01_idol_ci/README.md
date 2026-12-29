@@ -185,7 +185,9 @@ CI 워크플로는 실습 02 에서 만든 `내작업/.github/workflows/ci.yml` 
   git push -u origin day18-idol-ci
   ```
 
-- [ ] GitHub 에서 PR 을 열고, `CI / check` 와 `CI / check-idol` 이 모두 통과하는지 보기
+- [ ] GitHub 의 내 저장소에 접속해 **Compare & pull request** 를 누르고 **Create pull request** 를 눌러 PR 열기
+- [ ] PR 화면 아래에서 `CI / check` 와 `CI / check-idol` 이 모두 통과하는지 보기
+- [ ] `CI / check-idol` 을 눌러 로그를 열고, `uv run pytest` 를 실행한 step 에서 통과한 테스트 수가 내 컴퓨터에서 실행했을 때와 같은지 보기
 - [ ] 저장소의 **Settings > Rulesets** 에서 `main 보호` 를 열고, **Require status checks to pass** 의 **Add checks** 로 `check-idol` 을 더한 뒤 저장하기
 - [ ] 2단계에서 바꿔 본 곳을 다시 틀리게 바꾸고 commit 해 push 하기
 
@@ -198,7 +200,8 @@ CI 워크플로는 실습 02 에서 만든 `내작업/.github/workflows/ci.yml` 
 - [ ] PR 에서 `check-idol` 이 실패하고 병합할 수 없는 화면을 캡처해 `outputs/` 에 저장하기
 - [ ] 실패한 로그를 읽고, 내 컴퓨터의 과제 폴더에서 같은 실패를 확인한 뒤, 고치고 commit 해 push 하기
 - [ ] 두 검사가 통과한 화면을 캡처해 `outputs/` 에 저장하고, 05절의 기록과 06절의 확인까지 commit 해 push 하기
-- [ ] PR 을 병합하고 `git switch main`, `git pull` 로 병합된 main 받기
+- [ ] PR 을 병합하고, 저장소의 **Actions** 탭에서 main 에서 새로 실행된 두 검사도 통과하는지 보기
+- [ ] 터미널에서 `git switch main`, `git pull` 로 병합된 main 받기
 
 `check-idol` 을 필수 검사로 더하면, 이 PR 을 병합하기 전에는 다른 PR 도 `check-idol` 을 기다리느라 병합되지 않습니다. 과제를 마치지 못한 채 다음 수업의 PR 을 올릴 때는 Rulesets 에서 `check-idol` 을 잠시 빼고, 과제 PR 을 올릴 때 다시 더합니다.
 
