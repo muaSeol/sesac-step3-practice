@@ -15,48 +15,49 @@ from bookstore import shipping_fee, find_price
 # ---------- 설명: 린트 ----------
 # 린트: 코드를 실행하지 않고 읽어서, 정해 둔 규칙에 어긋난 곳을 찾는 검사입니다. 이 수업은 ruff 를 씁니다
 # 결과에는 규칙 번호와 문제의 내용이 나오고, 그 아래에 파일 이름과 줄 번호가 나옵니다
-# 예시 1~4 는 이미 고친 코드입니다. 주석의 "고치기 전" 과 비교합니다
+# 예시 1~4 는 이미 고친 코드입니다. "고치기 전 잘못된 코드" 주석과 바로 아래 코드를 비교합니다
 
 
 # ---------- 예시 1: 만든 적 없는 변수 사용 ----------
-# 고치기 전: return f"{titel}: 품절입니다"
 # ruff 결과: F821 Undefined name `titel`
-# 파이썬은 이 줄을 실행할 때에야 오류를 냅니다. 품절된 책이 없는 동안에는 문제가 있는지 알 수 없습니다
+# 파이썬은 잘못된 줄을 실행할 때에야 오류를 냅니다. 품절된 책이 없는 동안에는 문제가 있는지 알 수 없습니다
 def stock_message(title: str, stock: int) -> str:
     """책의 재고를 알려 줍니다."""
     if stock == 0:
+        # 고치기 전 잘못된 코드: return f"{titel}: 품절입니다"
         return f"{title}: 품절입니다"
     return f"{title}: {stock}권 남았습니다"
 
 
 # ---------- 예시 2: 중괄호를 빠뜨린 f-string ----------
-# 고치기 전: return f"배송비는 fee원입니다"
 # ruff 결과: F541 f-string without any placeholders
-# 오류 없이 실행되지만, 고객은 "배송비는 fee원입니다" 를 봅니다
+# 고치기 전 코드도 오류 없이 실행되지만, 고객은 "배송비는 fee원입니다" 를 봅니다
 def fee_message(fee: int) -> str:
     """배송비를 알려 줍니다."""
+    # 고치기 전 잘못된 코드: return f"배송비는 fee원입니다"
     return f"배송비는 {fee}원입니다"
 
 
 # ---------- 예시 3: 값을 넣고 쓰지 않은 변수 ----------
-# 고치기 전: total = price * quantity 를 계산해 놓고 return f"합계는 {price}원입니다"
 # ruff 결과: F841 Local variable `total` is assigned to but never used
 # 계산한 값을 쓰지 않았다면 다른 변수를 잘못 쓴 것일 수 있습니다
 def total_message(price: int, quantity: int) -> str:
     """책값의 합계를 알려 줍니다."""
     total = price * quantity
+    # 고치기 전 잘못된 코드: return f"합계는 {price}원입니다"
     return f"합계는 {total}원입니다"
 
 
 # ---------- 예시 4: 이름이 같은 함수 ----------
-# 고치기 전: 아래 두 함수의 이름이 모두 cart_notice 였습니다
 # ruff 결과: F811 Redefinition of unused `cart_notice`
-# 나중에 만든 함수가 앞의 함수를 덮어씁니다. 책을 담아도 고객은 "장바구니에서 뺐습니다" 를 봅니다
+# 이름이 같으면 나중에 만든 함수가 앞의 함수를 덮어씁니다. 책을 담아도 고객은 "장바구니에서 뺐습니다" 를 봅니다
+# 고치기 전 잘못된 코드: def cart_notice(title: str) -> str:
 def cart_add_notice(title: str) -> str:
     """책을 담았다고 알립니다."""
     return f"{title}: 장바구니에 담았습니다"
 
 
+# 고치기 전 잘못된 코드: def cart_notice(title: str) -> str:
 def cart_remove_notice(title: str) -> str:
     """책을 뺐다고 알립니다."""
     return f"{title}: 장바구니에서 뺐습니다"

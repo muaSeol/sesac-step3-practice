@@ -6,7 +6,8 @@
 - 에이전트 계층(app/agents/): 상담 그래프가 질문 유형에 맞는 노드를 지나며 답을 만듭니다
 - 데이터 접근 계층(app/db/): SQL 을 실행합니다. SQL 은 이 폴더에만 있습니다
 
-실행: 이 폴더(app/ 이 보이는 곳)에서 uv run uvicorn app.main:app
+실행: 이 폴더(app/ 이 보이는 곳)에서 uv run uvicorn app.main:app --reload
+      --reload: 코드를 고쳐 저장하면 서버를 다시 시작합니다
 자동 문서: http://127.0.0.1:8000/docs
 """
 

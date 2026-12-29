@@ -16,24 +16,24 @@ from bookstore import find_price, open_connection, shipping_fee
 # 타입: 값의 종류입니다. int 는 정수, str 은 문자열, list[str] 은 문자열의 리스트, None 은 값이 없다는 뜻입니다
 # 타입 힌트: 함수가 받는 값과 돌려주는 값의 타입을 적은 것입니다. 파이썬은 실행할 때 타입 힌트를 확인하지 않습니다
 # 타입 검사: 코드를 실행하지 않고 읽어서, 적어 둔 타입과 다르게 쓴 값을 찾는 검사입니다. 이 수업은 mypy 를 씁니다
-# 예시 1, 2 는 이미 고친 코드입니다. 주석의 "고치기 전" 과 비교합니다
+# 예시 1, 2 는 이미 고친 코드입니다. "고치기 전 잘못된 코드" 주석과 바로 아래 코드를 비교합니다
 
 
 # ---------- 예시 1: 정수 대신 문자열을 넘긴 코드 ----------
-# 고치기 전: return shipping_fee(typed)
 # mypy 결과: Argument 1 to "shipping_fee" has incompatible type "str"; expected "int"
 # 화면에 입력한 값은 숫자를 적어도 문자열로 옵니다. int 로 바꿔 넘깁니다
 def fee_from_input(typed: str) -> int:
     """화면에 입력한 주문 금액으로 배송비를 계산합니다."""
+    # 고치기 전 잘못된 코드: return shipping_fee(typed)
     return shipping_fee(int(typed))
 
 
 # ---------- 예시 2: None 을 확인하지 않은 코드 ----------
-# 고치기 전: return shipping_fee(find_price(connection, title))
 # mypy 결과: Argument 1 to "shipping_fee" has incompatible type "int | None"; expected "int"
 # int | None: 정수이거나 None 이라는 뜻입니다. find_price 는 없는 책이면 None 을 돌려줍니다
 def fee_for_book(connection: sqlite3.Connection, title: str) -> int | None:
     """책 한 권을 살 때의 배송비를 계산합니다. 없는 책이면 None 을 돌려줍니다."""
+    # 고치기 전 잘못된 코드: return shipping_fee(find_price(connection, title))
     price = find_price(connection, title)
     if price is None:
         return None

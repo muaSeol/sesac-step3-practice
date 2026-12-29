@@ -30,7 +30,7 @@ def find_price(connection: sqlite3.Connection, title: str) -> int | None:
 ## 03. 예시 실행하기
 
 - [ ] `uv run python 02_types.py` 를 실행해 오류 없이 끝나는지 보기
-- [ ] 예시 1, 2 의 주석에서 고치기 전의 코드와 mypy 의 결과를 짝지어 보기
+- [ ] 예시 1, 2 에서 "고치기 전 잘못된 코드" 주석과 바로 아래 코드를 비교하고, mypy 의 결과와 짝지어 보기
 
 ## 04. 직접 하기
 

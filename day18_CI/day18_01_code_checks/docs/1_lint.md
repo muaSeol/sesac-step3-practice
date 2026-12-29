@@ -18,7 +18,7 @@
 
 ```text
 F821 Undefined name `stok`
-  --> 01_lint.py:72:32
+  --> 01_lint.py:73:32
 ```
 
 첫 줄은 규칙 번호와 문제의 내용이고, 둘째 줄은 파일 이름, 줄 번호, 열 번호(그 줄의 몇 번째 글자인지)입니다. 터미널에서 `Ctrl`(Mac 은 `Cmd`)을 누른 채 둘째 줄을 클릭하면 코드의 그 줄로 이동합니다.
@@ -52,12 +52,13 @@ help: Remove unused import: `os`
 ## 03. 예시 실행하기
 
 - [ ] `uv run python 01_lint.py` 를 실행해, 오류 없이 끝나지만 내용이 잘못된 출력 세 줄 찾기
-- [ ] 예시 1~4 의 주석에서 고치기 전의 코드와 ruff 의 결과를 짝지어 보기
+- [ ] 예시 1~4 에서 "고치기 전 잘못된 코드" 주석과 바로 아래 코드를 비교하고, ruff 의 결과와 짝지어 보기
 
 ## 04. 직접 하기
 
 - [ ] `uv run ruff check 01_lint.py` 를 실행해 `Found 8 errors.` 보기. 넷은 import 에, 넷은 함수에 있습니다
 - [ ] TODO 1: 함수의 문제 넷을 고치기. `F821` 은 재고가 모자랄 때에야 실행되는 줄이라, 파일을 실행했을 때는 드러나지 않았습니다
+- [ ] `uv run ruff check 01_lint.py --diff` 를 실행해 `--fix` 로 바뀔 줄을 먼저 보기. 파일은 바뀌지 않습니다
 - [ ] TODO 2: `uv run ruff check 01_lint.py --fix` 로 import 정리하기
 - [ ] 검사를 다시 실행해 `All checks passed!` 를 보고, 파일을 실행해 잘못됐던 출력 세 줄이 맞게 나오는지 보기
 
@@ -89,7 +90,7 @@ total = price * quantity  # 고친 뒤
 | `quote-style` | `[tool.ruff.format]` | 따옴표의 종류 | 큰따옴표 (기본값) |
 | `indent-style` | `[tool.ruff.format]` | 들여쓰기에 쓸 문자 | 스페이스 (기본값) |
 
-- [ ] `uv run ruff format 01_lint.py --line-length 60 --diff` 를 실행해, 한 줄의 너비를 60 으로 정하면 어느 줄이 나뉘는지 보기. `--diff` 를 붙이면 파일을 바꾸지 않고 바뀔 곳만 보여 줍니다
+- [ ] `uv run ruff format 01_lint.py --line-length 60 --diff` 를 실행해, 한 줄의 너비를 60 으로 정하면 어느 줄이 나뉘는지 보기. 여기서도 `--diff` 는 파일을 바꾸지 않습니다
 
 팀원이 모두 같은 포맷 규칙을 쓰면 띄어쓰기나 줄바꿈만 바뀐 줄이 줄어 PR 을 읽기 쉽습니다. 실습 02 의 CI 는 포맷이 규칙에 맞는지도 확인합니다.
 
