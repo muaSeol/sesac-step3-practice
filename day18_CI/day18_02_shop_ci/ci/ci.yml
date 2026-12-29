@@ -1,5 +1,6 @@
 # CI 워크플로: PR 을 열거나 main 에 push 할 때마다 쇼핑몰 서비스를 키 없이 검사합니다
 # 내 작업 저장소(sesac-step3-work) 맨 위의 .github/workflows 폴더에 두면 GitHub 가 읽어 실행합니다
+# 배우는 것: 언제 실행할지(on), 어떤 작업(jobs)을 어떤 단계(steps)로 실행할지 YAML 로 적기
 # 직접 하기: 실행할 때 적기(TODO 3), 세 검사를 step 으로 더하기(TODO 4)
 name: CI
 
