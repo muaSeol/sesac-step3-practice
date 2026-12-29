@@ -33,7 +33,13 @@
 러너는 `내작업` 저장소만 받습니다. 패키지 목록은 실습 저장소의 맨 위에 있으므로 `내작업` 에도 둡니다.
 
 - [ ] 터미널에서 `내작업` 폴더로 옮기고 `git remote -v` 로 내 `sesac-step3-work` 저장소의 주소가 나오는지 보기. `muaSeol/sesac-step3-practice` 가 나오면 아직 내 저장소와 잇지 않은 것이므로, 실습 저장소 맨 위 `README.md` 의 "내작업을 내 GitHub 저장소로" 를 먼저 합니다
-- [ ] VS Code 탐색기에서 저장소 맨 위의 `pyproject.toml`, `uv.lock`, `.python-version` 을 복사해 `내작업` 폴더에 붙여 넣기
+- [ ] VS Code 탐색기에서 저장소 맨 위의 `pyproject.toml`, `uv.lock`, `.python-version` 을 복사해 `내작업` 폴더에 붙여 넣기. 터미널의 `내작업` 폴더에서 아래 명령을 실행해도 됩니다
+
+  ```bash
+  cp ../pyproject.toml .
+  cp ../uv.lock .
+  cp ../.python-version .
+  ```
 
 이제 `내작업` 안에서 `uv run` 을 실행하면 `내작업/.venv` 를 씁니다. 처음 한 번은 패키지를 설치하느라 시간이 걸립니다. `VIRTUAL_ENV` 로 시작하는 경고가 보여도 그대로 진행합니다.
 
@@ -65,7 +71,13 @@ books:
 
 - [ ] TODO 3: `ci/ci.yml` 의 `on` 에 워크플로를 실행할 이벤트 적기
 - [ ] TODO 4: `steps` 의 맨 아래에 세 검사를 step 으로 더하기. 명령은 1단계 교재 05절 표의 CI 칸에 있습니다
-- [ ] `내작업` 폴더에 `.github/workflows` 폴더를 만들고, 채운 `ci.yml` 을 복사해 넣기
+- [ ] `내작업` 폴더에 `.github/workflows` 폴더를 만들고, 채운 `ci.yml` 을 복사해 넣기. 터미널의 `내작업` 폴더에서 아래 명령을 실행해도 됩니다
+
+  ```bash
+  mkdir .github
+  mkdir .github/workflows
+  cp day18_CI/day18_02_shop_ci/ci/ci.yml .github/workflows
+  ```
 
 복사한 뒤에는 `내작업/.github/workflows/ci.yml` 만 고칩니다. GitHub 는 `.github/workflows` 폴더의 워크플로만 읽으므로, 실습 폴더의 `ci/ci.yml` 을 고치면 적용되지 않습니다.
 
