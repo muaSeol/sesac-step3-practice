@@ -19,7 +19,9 @@
 3. 내작업/ 폴더를 만들고, 아직 내작업/ 에 없는 일차 폴더를 복사합니다.
    .env 와 .venv 는 복사하지 않습니다. 서비스는 위로 올라가 저장소 맨 위 .env 를 읽습니다.
 
-내작업/ 폴더 안의 파일은 바꾸거나 지우지 않습니다.
+4. 내작업/ 맨 위에 pyproject.toml 이 있으면(18일차 CI 실습에서 복사) 패키지 파일 셋을 원본과 똑같이 맞춥니다.
+
+내작업/ 의 일차 폴더 안 파일은 바꾸거나 지우지 않습니다.
 (위의 script 블록 덕분에 pyproject.toml 이 꼬여 있어도 uv run 으로 이 파일을 실행할 수 있습니다.)
 """
 import os
@@ -38,6 +40,8 @@ BACKUP_ROOT = Path(".백업")
 DAY_FOLDER = re.compile(r"^day\d\d_")
 # 내작업/ 을 내 GitHub 저장소로 올릴 때 빼는 파일(키, 가상환경, 대화 기록 파일, 로그)
 WORK_IGNORE = ".env\n.env.*\n.venv/\n__pycache__/\ncheckpoint.db*\n*.log\n.DS_Store\n"
+# CI 의 러너가 패키지를 설치할 때 읽는 파일. 18일차에 내작업/ 맨 위로 복사합니다
+PACKAGE_FILES = ("pyproject.toml", "uv.lock", ".python-version")
 # 일차 폴더를 복사할 때 빼는 것(원본 폴더에서 실행해 생긴 파일 포함)
 COPY_SKIP = (".env", ".env.*", ".venv", "__pycache__", "checkpoint.db*", "*.log",
              ".pytest_cache", ".mypy_cache", ".ruff_cache")
@@ -169,6 +173,18 @@ def copy_days():
         print("   저장소 맨 위에 .env 가 없습니다. README 시작하기 ②를 따라 키를 적습니다")
 
 
+def refresh_package_files():
+    """내작업/ 맨 위에 복사해 둔 패키지 파일 셋을 원본과 똑같이 맞춥니다. 복사해 두지 않았으면 아무것도 하지 않습니다."""
+    if not (WORK / "pyproject.toml").exists():
+        return
+    changed = [name for name in PACKAGE_FILES
+               if not (WORK / name).exists() or (WORK / name).read_bytes() != Path(name).read_bytes()]
+    for name in changed:
+        shutil.copy2(name, WORK / name)
+    if changed:
+        print(f"\n4. 내작업/ 의 패키지 파일을 새로 맞췄습니다({', '.join(changed)}). 새 브랜치에서 commit 하고 PR 로 올립니다")
+
+
 def has_my_posting(day):
     """일차 폴더나 그 안의 실습 폴더에 내 공고 파일이 있는지 봅니다."""
     return any(any(day.glob(pattern)) for pattern in ("data/my_posting.json", "*/data/my_posting.json"))
@@ -188,6 +204,7 @@ def main():
     pull()
     sync()
     copy_days()
+    refresh_package_files()
     print("-" * 40)
     print("업데이트를 마쳤습니다. 실습은 내작업/ 안의 일차 폴더에서 합니다.")
 

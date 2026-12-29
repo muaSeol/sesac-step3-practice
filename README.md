@@ -8,6 +8,7 @@
 |---|---|---|
 | 16일차 | `day16_FastAPI_Layered` | FastAPI 기초(엔드포인트, 경로 매개변수와 쿼리 스트링, SQLite 조회와 저장, 스키마와 422, 의존성과 lifespan). `routers/` 로 나눈 쇼핑몰 API(페이지네이션, 상품 사진). Layered 아키텍처로 나눈 쇼핑몰 서비스(API, 서비스, 에이전트, 데이터 접근 계층): 회원 가입과 로그인 토큰, 관리자 권한, 주문과 재고 트랜잭션, 상담 에이전트, 따로 실행하는 Streamlit 화면 |
 | 17일차 | `day17_LangGraph_SSE` | 온라인 서점의 상담으로 Mock 모델과 그래프 테스트, 비동기, SSE, SSE 를 받는 Streamlit 화면 익히기. 16일차 쇼핑몰의 상담을 LangGraph 상담 그래프로 바꾸고, 진행 상황과 답을 실시간으로 보내기 |
+| 18일차 | `day18_CI` | 온라인 서점의 코드로 린트(ruff), 타입 검사(mypy), 테스트(pytest) 익히기. 쇼핑몰 서비스에 테스트를 붙이고, PR 마다 GitHub Actions 로 세 검사를 실행해 통과한 코드만 main 에 병합하기. 프리 커밋으로 commit 하기 직전에 린트와 포맷 실행하기 |
 
 ## 꼭 지킬 것
 
@@ -46,14 +47,14 @@ cp ../sesac-step2-practice/.env .env
 uv run 업데이트.py
 ```
 
-④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
+④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터, 18일차는 `day18_CI` 안의 `day18_01_code_checks`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
 
 ```bash
 cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
 uv run uvicorn 01_first_app:app
 ```
 
-`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차의 명령은 실습 폴더의 `README.md`에 있습니다.
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차와 18일차의 명령은 실습 폴더의 `README.md`에 있습니다.
 
 - VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
 
@@ -70,6 +71,7 @@ uv run 업데이트.py
 | 1 | 서버의 새 자료를 받습니다(git pull). 원본을 고쳐 받기가 막히면 고친 파일을 `.백업/`에 보관하고 원본으로 되돌립니다 |
 | 2 | `uv sync`로 맨 위 파이썬 환경을 새 자료에 맞춥니다 |
 | 3 | `내작업/`에 없는 일차 폴더를 복사합니다. 이미 있는 일차 폴더는 건드리지 않습니다 |
+| 4 | 18일차에 `내작업/`에 복사한 패키지 파일 셋(`pyproject.toml`, `uv.lock`, `.python-version`)을 새 자료에 맞춥니다. 복사하기 전이면 건너뜁니다 |
 
 새 일차 폴더에는 그날 실습의 시작 코드가 들어 있습니다. 전날 내가 짠 코드는 전날 폴더에 그대로 남습니다.
 
@@ -90,6 +92,23 @@ git push -u origin main
 
 다음부터는 `내작업` 폴더에서 `git add .`, `git commit -m "..."`, `git push`로 올리고, 과제는 플로우업에 과제를 한 폴더의 주소(예: `https://github.com/사용자이름/sesac-step3-work/tree/main/day16_FastAPI_Layered/day16_hw_01_virtual_idol`)를 냅니다. `git config core.quotepath false`는 `git status`가 한글 폴더 이름을 숫자 대신 글자로 보여 주게 합니다. `.env`, `.venv`, 대화 기록 파일(`checkpoint.db`), 로그 파일은 `업데이트.py`가 만든 `내작업/.gitignore`가 막아 올라가지 않습니다.
 
+### 18일차부터 올리는 순서
+
+18일차 실습 02 에서 main 브랜치를 보호하면 main 에 바로 push 할 수 없습니다. 브랜치에서 작업하고 PR 로 병합합니다. 새 일차 폴더를 받았을 때도 같습니다. `브랜치이름` 은 `day18-idol-ci` 처럼 할 일을 영어로 적습니다.
+
+```bash
+git switch main
+git pull
+git switch -c 브랜치이름
+```
+
+작업한 뒤 commit 하고 브랜치를 올립니다. GitHub 에서 PR 을 열고, 검사를 통과하면 병합합니다. 과제는 병합한 뒤 main 의 폴더 주소를 냅니다.
+
+```bash
+git add .
+git commit -m "고친 내용"
+git push -u origin 브랜치이름
+```
 
 ## 꼬였을 때
 
@@ -104,8 +123,12 @@ pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
 업데이트.py                 새 자료 받기, 환경 맞추기, 내작업 복사
 day16_FastAPI_Layered/      16일차 원본(고치지 않음)
 day17_LangGraph_SSE/        17일차 원본(고치지 않음)
+day18_CI/                   18일차 원본(고치지 않음)
 내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
   .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
+  pyproject.toml, uv.lock, .python-version   18일차에 맨 위에서 복사(CI 가 읽음)
+  .github/workflows/ci.yml  18일차에 만드는 CI 워크플로
+  .pre-commit-config.yaml   18일차에 만드는 프리 커밋 설정
   day16_FastAPI_Layered/
     day16_01_fastapi_basics/   실습 01 FastAPI 기초(단계별 파일 01~03)
     day16_02_shop_routers/     실습 02 쇼핑몰 API(routers/, 페이지네이션, docs/ 교재)
@@ -115,4 +138,8 @@ day17_LangGraph_SSE/        17일차 원본(고치지 않음)
     day17_01_graph_async_sse/  실습 01 Mock 모델, 비동기, SSE(단계별 파일 01~04, docs/ 교재)
     day17_02_shop_streaming/   실습 02 쇼핑몰 실시간 상담(app/, front/, shop.db)
     day17_hw_01_idol_live/     과제 01 바이브코딩 버추얼 아이돌 실시간 대화
+  day18_CI/
+    day18_01_code_checks/      실습 01 린트, 타입 검사, 테스트(단계별 파일 01~03, docs/ 교재)
+    day18_02_shop_ci/          실습 02 쇼핑몰의 테스트와 CI(tests/, ci/ci.yml, docs/ 교재)
+    day18_hw_01_idol_ci/       과제 01 바이브코딩 버추얼 아이돌 챗봇의 테스트와 CI
 ```
