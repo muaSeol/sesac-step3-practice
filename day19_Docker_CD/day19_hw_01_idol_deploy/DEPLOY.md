@@ -88,6 +88,28 @@ idol-front/               # 5단계에서 새로 만드는 저장소
 - [ ] VS Code 의 **File > Open Folder** 로 `idol-chatbot` 폴더를 열고, Codex 에서 새 대화 시작하기. 이제부터 이 폴더의 `DEPLOY.md` 에 기록합니다
 
 <details>
+<summary>내 컴퓨터에서 쓰는 명령의 뜻</summary>
+
+| 명령 | 하는 일 |
+|---|---|
+| `git switch main`, `git pull` | main 브랜치로 옮기고, GitHub 의 새 코드를 받음 |
+| `git switch -c 브랜치` | 새 브랜치를 만들어 옮김 |
+| `git status` | 바뀐 파일과 commit 에 담긴 파일을 봄 |
+| `git add .`, `git commit -m "설명"` | 바뀐 파일을 모두 담고, 설명을 붙여 기록 |
+| `git push -u origin 브랜치` | 브랜치를 GitHub 에 올림. `-u` 를 한 번 쓴 브랜치는 다음부터 `git push` 만 입력 |
+| `git log -1 --format=%H` | 마지막 commit 의 번호만 출력 |
+| `uv run ruff check --fix`, `uv run ruff format` | 코드 규칙을 검사해 고치고, 코드 스타일을 통일 |
+| `uv run mypy app`, `uv run pytest -v` | 타입을 검사하고, 테스트를 실행 |
+| `uv run uvicorn app.main:app --port 8001` | 챗봇 서버를 8001 포트로 실행 |
+| `ssh -i 개인키 student@주소` | VM 에 접속. `-i` 뒤에 개인키 파일을 적음 |
+| `scp -i 개인키 파일 student@주소:위치` | 내 컴퓨터의 파일을 VM 의 정한 위치로 복사 |
+| `npx --yes create-next-app@16 이름 --yes --empty` | 이 이름의 폴더를 만들고, 예시 화면이 없는 Next.js 16 프로젝트를 만듦 |
+| `npm run dev` | Next.js 개발 서버를 실행 |
+| `git rm -r front`, `uv remove streamlit` | 폴더를 지워 다음 commit 에 담고, 패키지를 제거 |
+
+</details>
+
+<details>
 <summary>어제 과제를 마치지 못했으면</summary>
 
 `start_code` 폴더에는 어제 과제를 마친 상태의 챗봇이 들어 있습니다. 내 상태에 맞는 순서를 고릅니다.
@@ -219,8 +241,16 @@ git switch -c deploy
 
   ```bash
   ssh -i $HOME/.ssh/shop-vm student@고정외부IP
+  ```
+
+  접속한 뒤 VM 에서 실행합니다.
+
+  ```bash
+  # 홈 폴더로 이동합니다
   cd ~
+  # GitHub 의 저장소를 받습니다
   git clone https://github.com/사용자이름/idol-chatbot.git
+  # 받은 폴더로 이동합니다
   cd idol-chatbot
   ```
 
@@ -233,8 +263,11 @@ git switch -c deploy
 - [ ] VM 의 `~/idol-chatbot` 폴더에서 컨테이너를 만들고 확인하기. `compose.yaml` 의 이미지 이름은 `ghcr.io/사용자이름/idol-chatbot:latest` 이고 `사용자이름` 은 모두 소문자여야 합니다. 두 컨테이너의 상태가 `Up` 이고 마지막 명령에 `{"status":"ok"}` 가 나오면 됩니다. 나오지 않으면 몇 초 뒤 마지막 명령을 다시 실행하고, 그래도 안 되면 `docker compose logs --tail 50` 의 출력을 읽습니다. 지금 `/version` 의 두 값은 `unknown` 이어도 됩니다. 4단계의 자동 배포부터 값이 나옵니다
 
   ```bash
+  # 이미지를 빌드하고 두 컨테이너를 실행합니다. -d: 뒤에서 실행
   docker compose up -d --build
+  # 컨테이너의 상태를 봅니다
   docker compose ps
+  # VM 안에서 /health 주소에 요청을 보내 답을 출력합니다
   curl http://localhost:8001/health
   ```
 
@@ -294,8 +327,11 @@ git switch -c deploy
 - [ ] 배포에만 쓰는 새 SSH 키를 VM 에서 만들기. 쇼핑몰의 개인키는 VM 에서 지웠고, GitHub Secrets 에 넣은 값은 다시 볼 수 없으므로 새로 만듭니다
 
   ```bash
+  # SSH 키 한 쌍을 만듭니다. -f: 저장할 파일   -C: 키에 붙이는 이름   -N "": 암호 없음
   ssh-keygen -t ed25519 -f ~/.ssh/idol_deploy_key -C github-actions-idol -N ""
+  # 공개키를 authorized_keys 파일의 끝에 더합니다
   cat ~/.ssh/idol_deploy_key.pub >> ~/.ssh/authorized_keys
+  # 개인키의 내용을 출력합니다
   cat ~/.ssh/idol_deploy_key
   ```
 
@@ -319,6 +355,7 @@ git switch -c deploy
 - [ ] 배포에 성공했으면 VM 의 개인키 지우기
 
   ```bash
+  # 개인키 파일을 지웁니다
   rm ~/.ssh/idol_deploy_key
   ```
 

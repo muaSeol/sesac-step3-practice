@@ -37,6 +37,8 @@ Docker 는 명령마다 결과를 저장해 두고, 다시 빌드할 때는 명�
   git push -u origin container
   ```
 
+  Git 명령의 뜻은 `README.md` 02절의 표에 있습니다.
+
 PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이미지가 만들어지는지 확인합니다.
 
 ## 03. VM 에서 코드 받기
@@ -46,8 +48,11 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   **VM**
 
   ```bash
+  # 홈 폴더로 이동합니다
   cd ~
+  # GitHub 의 저장소를 받습니다. -b container: 받을 브랜치
   git clone -b container https://github.com/사용자이름/shop-backend.git
+  # 받은 폴더로 이동합니다
   cd shop-backend
   ```
 
@@ -73,6 +78,7 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   ```bash
   # 컨테이너를 실행해, 이미지의 CMD 대신 끝에 적은 명령을 실행합니다. --rm: 명령이 끝나면 컨테이너를 지웁니다
   docker run --rm shop python --version
+  # ls -a: 폴더의 파일을 모두 봅니다. 점(.)으로 시작하는 파일도 나옵니다
   docker run --rm shop ls -a
   ```
 
@@ -96,6 +102,7 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   **VM**
 
   ```bash
+  # app/main.py 의 끝에 주석 한 줄을 더합니다
   echo "# 빌드 캐시 확인" >> app/main.py
   # 바뀐 코드로 이미지를 다시 만듭니다
   docker build -t shop .
@@ -112,7 +119,9 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
 **VM**
 
 ```bash
+# GitHub 의 새 코드를 받습니다
 git pull
+# 이미지를 다시 만듭니다
 docker build -t shop .
 ```
 

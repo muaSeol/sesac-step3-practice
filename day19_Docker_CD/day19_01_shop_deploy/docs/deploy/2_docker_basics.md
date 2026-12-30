@@ -87,10 +87,14 @@ VM 에 nginx 를 설치하지 않고, nginx 가 담긴 이미지를 받아 컨�
   **VM**
 
   ```bash
+  # 컨테이너 web 을 지웁니다
   docker rm -f web
+  # 홈 폴더에 web 폴더를 만들고 그 폴더로 이동합니다
   mkdir ~/web
   cd ~/web
+  # 따옴표 안의 글을 index.html 파일에 저장합니다
   echo '<meta charset="utf-8"><h1>홍길동의 웹 페이지</h1>' > index.html
+  # 편집기 nano 로 Dockerfile 을 엽니다
   nano Dockerfile
   ```
 
@@ -126,7 +130,9 @@ VM 에 nginx 를 설치하지 않고, nginx 가 담긴 이미지를 받아 컨�
   **VM**
 
   ```bash
+  # 컨테이너 web 을 지웁니다
   docker rm -f web
+  # 편집기 nano 로 compose.yaml 을 엽니다
   nano compose.yaml
   ```
 
@@ -163,6 +169,7 @@ VM 에 nginx 를 설치하지 않고, nginx 가 담긴 이미지를 받아 컨�
   **VM**
 
   ```bash
+  # index.html 의 내용을 새 글로 바꿉니다
   echo '<meta charset="utf-8"><h1>Compose 로 다시 실행했습니다</h1>' > index.html
   # --build: 이미지를 다시 빌드한 뒤 실행합니다. 적지 않으면 전에 만든 이미지를 그대로 씁니다
   docker compose up -d --build

@@ -34,7 +34,7 @@
   uv run 복사.py shop-backend
   ```
 
-  `sesac` 폴더 안에 `shop-backend` 폴더가 생깁니다. 패키지 목록과 `.env` 도 들어 있습니다. `.env` 에는 실습 저장소의 `.env` 에 있는 API 키가 복사돼 있고, `.gitignore` 에 적혀 있어 GitHub 에 올라가지 않습니다.
+  `업데이트.py` 는 새 자료를 받고, `복사.py` 는 실습 폴더를 `shop-backend` 라는 이름으로 복사합니다. 새 폴더는 `sesac` 폴더 안에 생깁니다. 패키지 목록과 `.env` 도 들어 있습니다. `.env` 에는 실습 저장소의 `.env` 에 있는 API 키가 복사돼 있고, `.gitignore` 에 적혀 있어 GitHub 에 올라가지 않습니다.
 
   Windows 에서는 PowerShell 터미널을 씁니다. 줄 앞이 `PS` 로 시작하지 않으면, 터미널 오른쪽 위의 `+` 옆 화살표를 눌러 **PowerShell** 을 고릅니다.
 
@@ -43,6 +43,8 @@
   ```bash
   uv sync
   ```
+
+  `uv sync` 는 `uv.lock` 에 적힌 패키지를 이 폴더의 `.venv` 에 설치합니다.
 
 - [ ] GitHub 에서 `shop-backend` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
 - [ ] 코드 올리기. `사용자이름` 은 내 GitHub 사용자 이름입니다
@@ -56,6 +58,16 @@
   git push -u origin main
   ```
 
+  | Git 명령 | 하는 일 |
+  |---|---|
+  | `git init` | 이 폴더에서 Git 기록을 시작 |
+  | `git branch -M main` | 브랜치 이름을 `main` 으로 정함 |
+  | `git remote add origin 주소` | GitHub 저장소의 주소를 `origin` 이라는 이름으로 등록 |
+  | `git add .`, `git commit -m "설명"` | 바뀐 파일을 모두 담고, 설명을 붙여 기록 |
+  | `git push -u origin 브랜치` | 브랜치를 GitHub 에 올림. `-u` 를 한 번 쓴 브랜치는 다음부터 `git push` 만 입력 |
+  | `git switch main`, `git pull` | main 브랜치로 옮기고, GitHub 의 새 코드를 받음 |
+  | `git switch -c 브랜치` | 새 브랜치를 만들어 옮김 |
+
 - [ ] 저장소의 **Actions** 탭에서 `check` 가 통과하는지 보기. `image` 와 `deploy` 는 5단계에서 완성하므로 아직 실행되지 않습니다
 - [ ] 프리 커밋을 적용하고, 오늘 쓸 브랜치 만들기
 
@@ -63,6 +75,8 @@
   uvx pre-commit install
   git switch -c container
   ```
+
+  `uvx pre-commit install` 을 한 번 실행하면 commit 할 때마다 검사가 자동으로 실행됩니다.
 
 - [ ] (선택) 어제처럼 main 보호 규칙 만들기(실습 저장소의 `내작업/day18_CI/day18_02_shop_ci/docs/4_rulesets.md` 01절)
 

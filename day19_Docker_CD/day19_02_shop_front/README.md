@@ -50,6 +50,8 @@
   npm --version
   ```
 
+  두 명령은 버전을 출력합니다. `node` 는 자바스크립트를 실행하고, `npm` 은 패키지를 설치합니다.
+
 - [ ] 이 폴더를 복사해 `shop-front` 폴더 만들기. `shop-backend` 와 같은 `sesac` 폴더 안에 생깁니다
 
   ```bash
@@ -81,6 +83,8 @@
   git commit -m "쇼핑몰 화면"
   git push -u origin main
   ```
+
+  Git 명령의 뜻은 `shop-backend` 의 `README.md` 02절 표에 있습니다.
 
 화면을 `shop-backend` 와 다른 저장소에 두면, 화면만 고쳤을 때 백엔드를 다시 배포하지 않습니다.
 

@@ -35,7 +35,7 @@
 
 ## 03. 접속해서 확인하기
 
-- [ ] VS Code 에서 터미널을 하나 더 열고(터미널 창 오른쪽 위의 `+`) VM 에 접속하기. `고정외부IP` 자리에 `shop-ip` 의 주소를 넣습니다
+- [ ] VS Code 에서 터미널을 하나 더 열고(터미널 창 오른쪽 위의 `+`) VM 에 접속하기. `고정외부IP` 자리에 `shop-ip` 의 주소를 넣습니다. `-i` 뒤에는 개인키 파일을 적습니다
 
   **내 컴퓨터**
 
@@ -49,6 +49,7 @@
   **VM**
 
   ```bash
+  # 내 사용자($USER)를 docker 그룹에 더합니다. sudo: 관리자 권한으로 실행
   sudo usermod -aG docker $USER
   ```
 
@@ -57,8 +58,11 @@
   **VM**
 
   ```bash
+  # Docker Compose 의 버전을 봅니다
   docker compose version
+  # 시험용 이미지 hello-world 를 받아 실행합니다. --rm: 끝나면 컨테이너를 지웁니다
   docker run --rm hello-world
+  # VM 에 설치된 파이썬의 버전을 봅니다
   python3 --version
   ```
 

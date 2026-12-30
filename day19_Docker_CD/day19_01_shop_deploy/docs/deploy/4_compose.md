@@ -77,6 +77,8 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   uv run python -c "import secrets; print(secrets.token_hex(16)); print(secrets.token_hex(16))"
   ```
 
+  `token_hex(16)` 은 짐작하기 어려운 32자리 값을 만듭니다.
+
 - [ ] VS Code 에서 `shop-backend` 폴더의 `.env` 를 열고, 표를 보며 `SERVICE_API_KEY`, `DB_PASSWORD`, `API_URL` 의 값을 채워 저장하기
 
 - [ ] `.env` 를 VM 의 `~/shop-backend` 폴더로 복사하기. Mac 과 Windows(PowerShell)에서 명령이 같습니다
@@ -87,12 +89,16 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   scp -i $HOME/.ssh/shop-vm .env student@고정외부IP:shop-backend/.env
   ```
 
+  `-i` 뒤는 개인키 파일, `.env` 는 보낼 파일, 콜론(`:`) 뒤는 VM 에 저장할 위치입니다.
+
 - [ ] 값은 빼고 환경 변수 이름만 출력해 표의 다섯 이름이 모두 있는지 보기
 
   **VM**
 
   ```bash
+  # 저장소 폴더로 이동합니다
   cd ~/shop-backend
+  # .env 에서 줄마다 맨 앞의 이름만 출력합니다. -o: 찾은 부분만 출력
   grep -o '^[A-Z_]*' .env
   ```
 
@@ -105,6 +111,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
+  # GitHub 의 새 코드를 받습니다
   git pull
   # 이미지를 다시 빌드하고 nginx, app, db 컨테이너를 실행합니다
   docker compose up -d --build
@@ -186,6 +193,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
+  # main 브랜치로 옮기고 새 코드를 받습니다
   git switch main
   git pull
   ```

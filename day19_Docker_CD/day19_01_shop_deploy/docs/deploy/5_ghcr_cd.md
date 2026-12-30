@@ -60,7 +60,9 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
   **VM**
 
   ```bash
+  # SSH 키 한 쌍을 만듭니다. -f: 저장할 파일   -N "": 암호 없음   -C: 키에 붙이는 이름
   ssh-keygen -t ed25519 -f ~/.ssh/shop_deploy_key -N "" -C github-actions-shop
+  # 공개키를 authorized_keys 파일의 끝에 더합니다
   cat ~/.ssh/shop_deploy_key.pub >> ~/.ssh/authorized_keys
   ```
 
@@ -69,6 +71,7 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
   **VM**
 
   ```bash
+  # 개인키의 내용을 출력합니다
   cat ~/.ssh/shop_deploy_key
   ```
 
@@ -117,7 +120,9 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
   **VM**
 
   ```bash
+  # 개인키 파일을 지웁니다
   rm ~/.ssh/shop_deploy_key
+  # 터미널 화면을 비웁니다
   clear
   ```
 
@@ -165,6 +170,8 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
   git commit -am "가게 이름 바꾸기"
   git push -u origin shop-title
   ```
+
+  `git commit -am` 은 전에 commit 한 파일의 바뀐 내용을 담아 한 번에 기록합니다. 새로 만든 파일은 담지 않습니다.
 
 - [ ] 병합한 PR 의 화면에서 **Revert** 를 누르고 **Create pull request** 로 되돌리는 PR 을 만들어 병합하기. 배포가 끝나면 가게 이름이 원래대로 돌아옵니다
 
