@@ -9,6 +9,7 @@
 | 16일차 | `day16_FastAPI_Layered` | FastAPI 기초(엔드포인트, 경로 매개변수와 쿼리 스트링, SQLite 조회와 저장, 스키마와 422, 의존성과 lifespan). `routers/` 로 나눈 쇼핑몰 API(페이지네이션, 상품 사진). Layered 아키텍처로 나눈 쇼핑몰 서비스(API, 서비스, 에이전트, 데이터 접근 계층): 회원 가입과 로그인 토큰, 관리자 권한, 주문과 재고 트랜잭션, 상담 에이전트, 따로 실행하는 Streamlit 화면 |
 | 17일차 | `day17_LangGraph_SSE` | 온라인 서점의 상담으로 Mock 모델과 그래프 테스트, 비동기, SSE, SSE 를 받는 Streamlit 화면 익히기. 16일차 쇼핑몰의 상담을 LangGraph 상담 그래프로 바꾸고, 진행 상황과 답을 실시간으로 보내기 |
 | 18일차 | `day18_CI` | 온라인 서점의 코드로 린트(ruff), 타입 검사(mypy), 테스트(pytest) 익히기. 쇼핑몰 서비스에 테스트를 붙이고, PR 마다 GitHub Actions 로 세 검사를 실행해 통과한 코드만 main 에 병합하기. 프리 커밋으로 commit 하기 직전에 린트와 포맷 실행하기 |
+| 19일차 | `day19_Docker_CD` | Docker 와 Compose 기초. 쇼핑몰 서비스를 이미지로 만들어 구글 클라우드의 VM 에서 nginx, 앱, PostgreSQL 세 컨테이너로 실행하기. main 에 병합하면 GitHub Actions 가 검사하고, 이미지를 GHCR 에 올려 VM 에 자동으로 배포하기 |
 
 ## 꼭 지킬 것
 
@@ -54,7 +55,7 @@ cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
 uv run uvicorn 01_first_app:app
 ```
 
-`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차와 18일차의 명령은 실습 폴더의 `README.md`에 있습니다.
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차부터의 명령은 실습 폴더의 `README.md`에 있습니다. 19일차는 18일차에 만든 저장소에서 합니다. 실습 파일은 `shop-ci`로, 과제 안내 파일은 `idol-chatbot`으로 복사합니다.
 
 - VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
 
@@ -93,7 +94,7 @@ git push -u origin main
 
 ### 18일차의 새 저장소
 
-18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다.
+18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 실습과 과제도 이 두 저장소에서 이어서 합니다.
 
 ## 꼬였을 때
 
@@ -109,6 +110,7 @@ pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
 day16_FastAPI_Layered/      16일차 원본(고치지 않음)
 day17_LangGraph_SSE/        17일차 원본(고치지 않음)
 day18_CI/                   18일차 원본(고치지 않음)
+day19_Docker_CD/            19일차 원본(고치지 않음)
 내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
   .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
   day16_FastAPI_Layered/
@@ -124,4 +126,7 @@ day18_CI/                   18일차 원본(고치지 않음)
     day18_01_code_checks/      실습 01 린트, 타입 검사, 테스트(단계별 파일 01~03, docs/ 교재)
     day18_02_shop_ci/          실습 02 쇼핑몰의 테스트와 CI(tests/, .github/workflows/ci.yml, docs/ 교재)
     day18_hw_01_idol_ci/       과제 01 바이브코딩 버추얼 아이돌 챗봇의 테스트와 CI
+  day19_Docker_CD/
+    day19_01_shop_deploy/      실습 01 쇼핑몰 배포와 CD(shop-ci 로 복사해 씀, docs/deploy/ 교재)
+    day19_hw_01_idol_deploy/   과제 01 바이브코딩 버추얼 아이돌 챗봇 배포와 CD(idol-chatbot 으로 복사해 씀)
 ```

@@ -21,6 +21,8 @@ dependencies = [
     "langgraph-checkpoint-sqlite==3.2.0",
     # day17: 질문 유형을 고르는 Jev
     "langchain-typesafe==0.1.0",
+    # day19: PostgreSQL 연결과 연결 풀
+    "psycopg[binary,pool]==3.3.11",
 ]
 
 [dependency-groups]

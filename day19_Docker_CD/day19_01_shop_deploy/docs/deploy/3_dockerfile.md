@@ -1,0 +1,105 @@
+# 3단계 쇼핑몰 이미지 만들기
+
+파일: `Dockerfile`, `.dockerignore`
+
+이 단계를 마치면 쇼핑몰의 코드와 파이썬, 패키지를 담은 이미지를 VM 에서 만들 수 있습니다.
+
+## 01. 쇼핑몰의 Dockerfile
+
+2단계에서는 nginx 이미지에 웹 페이지만 더했습니다. 쇼핑몰은 파이썬 이미지에서 시작해 패키지를 설치하고 코드를 더합니다.
+
+| 순서 | 쇼핑몰의 `Dockerfile` 이 하는 일 | 명령 |
+|---|---|---|
+| 1 | 파이썬 3.12 가 설치된 이미지에서 시작하고 uv 가져오기 | `FROM`, `COPY --from` |
+| 2 | 패키지 목록 `pyproject.toml`, `uv.lock` 복사 | `COPY` |
+| 3 | 패키지 설치 | `RUN`(TODO 1-1) |
+| 4 | 코드 복사 | `COPY`(TODO 1-2) |
+| 5 | 이미지를 만든 commit 번호 담기 | `ARG`, `ENV` |
+| 6 | 컨테이너를 시작할 때 실행할 명령 적기 | `CMD`(TODO 1-3) |
+
+Docker 는 명령마다 결과를 저장해 두고, 다시 빌드할 때는 명령이나 복사할 파일이 바뀐 곳부터 아래의 명령을 모두 새로 실행합니다. 이렇게 저장해 둔 결과를 **빌드 캐시**라고 합니다. 패키지 목록을 코드보다 먼저 복사하면, 코드만 고쳤을 때 패키지를 다시 설치하지 않습니다.
+
+`.dockerignore` 에 적은 파일은 이미지에 들어가지 않습니다. API 키가 든 `.env` 와 실행에 필요 없는 `tests`, `docs` 가 적혀 있습니다.
+
+## 02. 직접 하기
+
+- [ ] TODO 1-1 ~ 1-3: `Dockerfile` 에 패키지 설치, 코드 복사, 실행 명령 적기
+- [ ] 브랜치 `container` 에 commit 하고 push 하기
+
+  **내 컴퓨터**
+
+  ```bash
+  git add Dockerfile
+  git commit -m "Dockerfile 작성"
+  git push -u origin container
+  ```
+
+PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이미지가 만들어지는지 확인합니다.
+
+## 03. VM 에서 코드 받기
+
+- [ ] 브랜치 `container` 의 코드 받기. `사용자이름` 은 내 GitHub 사용자 이름입니다
+
+  **VM**
+
+  ```bash
+  cd ~
+  git clone -b container https://github.com/사용자이름/shop-ci.git
+  cd shop-ci
+  ```
+
+이제부터 **VM** 의 명령은 `~/shop-ci` 폴더에서 실행합니다. VM 에 다시 접속했으면 `cd ~/shop-ci` 를 먼저 실행합니다.
+
+## 04. 이미지 빌드하고 살펴보기
+
+- [ ] 이미지를 빌드하고 크기 보기. 처음 빌드는 1분쯤 걸립니다
+
+  **VM**
+
+  ```bash
+  docker build -t shop .
+  docker images shop
+  ```
+
+- [ ] 이미지 안의 파이썬 버전과 `/app` 폴더의 파일 보기. 파이썬은 3.12 이고, `.env`, `tests`, `docs` 는 없어야 합니다. `--rm` 은 명령이 끝나면 컨테이너를 지우는 옵션입니다
+
+  **VM**
+
+  ```bash
+  docker run --rm shop python --version
+  docker run --rm shop ls -a
+  ```
+
+쇼핑몰은 PostgreSQL 이 있어야 켜집니다. 4단계에서 PostgreSQL 과 nginx 컨테이너를 더해 함께 실행합니다.
+
+## 05. 코드만 바꿔 다시 빌드하기
+
+- [ ] 코드에 한 줄을 더하고 다시 빌드한 뒤, 코드를 되돌리기
+
+  **VM**
+
+  ```bash
+  echo "# 빌드 캐시 확인" >> app/main.py
+  docker build -t shop .
+  git restore app/main.py
+  ```
+
+- [ ] 패키지를 설치하는 `RUN` 줄 앞에 `CACHED` 가 붙었는지 보기. 저장해 둔 결과를 써서 몇 초 만에 끝납니다
+
+## 06. 안 될 때
+
+`Dockerfile` 이 틀렸으면 내 컴퓨터에서 고쳐 commit 하고 push 한 뒤, VM 에서 다시 받아 빌드합니다.
+
+**VM**
+
+```bash
+git pull
+docker build -t shop .
+```
+
+| 보이는 것 | 확인할 곳 |
+|---|---|
+| `docker build` 가 `uv sync` 줄에서 멈추고 `The lockfile at` 이 보임 | `shop-ci` 의 `pyproject.toml` 과 `uv.lock` 을 README 02절대로 다시 복사했는지 |
+| `ls -a` 결과에 `app` 폴더가 없음 | TODO 1-2 의 코드 복사 |
+| `ls -a` 결과에 `.venv` 가 없음 | TODO 1-1 의 패키지 설치 |
+| `docker run --rm shop python --version` 이 다른 버전을 출력함 | `FROM` 줄 |
