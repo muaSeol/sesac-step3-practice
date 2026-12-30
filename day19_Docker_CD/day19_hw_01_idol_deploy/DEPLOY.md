@@ -97,15 +97,9 @@ idol-front/               # 5단계에서 새로 만드는 저장소
 | `git status` | 바뀐 파일과 commit 에 담긴 파일을 봄 |
 | `git add .`, `git commit -m "설명"` | 바뀐 파일을 모두 담고, 설명을 붙여 기록 |
 | `git push -u origin 브랜치` | 브랜치를 GitHub 에 올림. `-u` 를 한 번 쓴 브랜치는 다음부터 `git push` 만 입력 |
-| `git log -1 --format=%H` | 마지막 commit 의 번호만 출력 |
-| `uv run ruff check --fix`, `uv run ruff format` | 코드 규칙을 검사해 고치고, 코드 스타일을 통일 |
-| `uv run mypy app`, `uv run pytest -v` | 타입을 검사하고, 테스트를 실행 |
 | `uv run uvicorn app.main:app --port 8001` | 챗봇 서버를 8001 포트로 실행 |
-| `ssh -i 개인키 student@주소` | VM 에 접속. `-i` 뒤에 개인키 파일을 적음 |
-| `scp -i 개인키 파일 student@주소:위치` | 내 컴퓨터의 파일을 VM 의 정한 위치로 복사 |
 | `npx --yes create-next-app@16 이름 --yes --empty` | 이 이름의 폴더를 만들고, 예시 화면이 없는 Next.js 16 프로젝트를 만듦 |
 | `npm run dev` | Next.js 개발 서버를 실행 |
-| `git rm -r front`, `uv remove streamlit` | 폴더를 지워 다음 commit 에 담고, 패키지를 제거 |
 
 </details>
 
@@ -157,9 +151,16 @@ git switch -c deploy
 
 ## 04. TODO 정리
 
-1~5단계는 필수입니다. 심화는 선택입니다. 코드 블록 안은 Codex 에게 보낼 말의 예입니다. 복사한 뒤 괄호 부분을 내가 정한 것으로 바꿉니다. 모르는 용어나 근거가 없는 선택이 보이면 정하기 전에 Codex 에게 되묻습니다.
+1~5단계는 필수입니다. 심화는 선택입니다. 코드 블록 안은 Codex 에게 보낼 말의 예입니다. 복사한 뒤 괄호 부분을 내가 정한 것으로, `사용자이름` 을 내 GitHub 사용자 이름으로 바꿉니다. 모르는 용어나 근거가 없는 선택이 보이면 정하기 전에 Codex 에게 되묻습니다.
 
-**Codex 모델:** 설계와 구현 계획을 받을 때는 모델 버튼에서 **GPT-6.1 Terra High** 로 바꿉니다. 구현과 결과 확인은 평소의 **GPT-6 Luna High** 로 해도 됩니다.
+실습에서 명령을 하나씩 입력해 한 배포를 과제에서는 Codex 에게 맡깁니다.
+
+| 맡는 쪽 | 하는 일 |
+|---|---|
+| Codex | 코드와 설정 파일 작성, commit 과 push, SSH 로 VM 에 접속해 배포하기, CD 워크플로와 배포용 SSH 키 만들기, Vercel 연결과 배포 확인 |
+| 나 | 설계 정하기, 계획과 명령을 읽고 승인하기, PR 만들고 병합하기, 비밀 값과 방화벽 규칙을 화면에서 등록하기, 배포한 서비스 확인하기 |
+
+Codex 의 모델은 평소처럼 **GPT-6 Luna High**, 권한은 3일차에 정한 **Full access** 로 둡니다. Full access 여야 Codex 가 VM 에 접속할 수 있습니다.
 
 ### 1단계 배포 설계
 
@@ -167,8 +168,9 @@ git switch -c deploy
 
 - [ ] Codex 에게 내 설계를 설명하고 보완할 점 묻기
   ```text
-  이 챗봇을 내 VM 에 nginx 와 챗봇 앱 두 컨테이너로 배포하고, 외부에는 8001 포트의 nginx 만 열려고 해. 대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 코드에 적힌 매니저 비밀번호는 .env 의 MANAGER_PASSWORD 에서 읽게 바꿀 거야. 다시 배포해도 회원과 대화가 남게 (데이터를 저장할 방법)으로 할게.
-  DEPLOY.md 01절의 챗봇 서버 확인 항목과 app 폴더, docs/api-spec.md 를 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 고치지 마
+  이 버추얼 아이돌 챗봇을 Docker Compose 로 내 VM 에 배포하고 싶어. nginx 와 챗봇 앱 두 컨테이너로 실행하고, 인터넷에서는 8001 포트의 nginx 에만 접속하게 하려고 해.
+  대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 코드에 적힌 매니저 비밀번호는 .env 의 MANAGER_PASSWORD 에서 읽게 바꿀게. 회원과 대화는 다시 배포해도 남도록 (데이터를 저장할 방법)으로 저장할게.
+  DEPLOY.md 01절의 "필수 확인 항목: 챗봇 서버" 표와 docs/api-spec.md, app 폴더의 코드를 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 아래 질문으로 직접 검토하기
 
@@ -178,7 +180,8 @@ git switch -c deploy
   | 매니저 비밀번호 | 이미 만들어진 DB 의 매니저 계정도 새 비밀번호로만 로그인되는가? |
   | 저장 | 컨테이너를 지우고 새로 만들어도 남아야 하는 파일을 모두 컨테이너 밖에 저장하는가? |
   | 이미지 | 이미지에 들어가면 안 되는 파일이 빠져 있는가? |
-  | 컨테이너 | 밖에서 바로 접속할 수 있는 것은 8001 포트의 nginx 뿐인가? |
+  | 포트 | 밖에서 바로 접속할 수 있는 것은 8001 포트의 nginx 뿐인가? |
+  | 앱을 실행하는 사용자 | 관리자 `root` 가 아닌 사용자로 실행하는가? 그 사용자가 데이터와 사진을 저장할 수 있는가? |
   | VM | Codex 가 없는 VM 에서 챗봇에게 사진을 부탁하면 어떻게 되는가? |
   | 보완할 점 | Codex 가 알려 준 보완할 점이 이 과제에 꼭 필요한가? |
 
@@ -186,92 +189,42 @@ git switch -c deploy
 
 ### 2단계 배포할 수 있게 고치기
 
-**목표:** 서비스 API 키 확인, `/health`, `/version` 을 더하고 매니저 비밀번호와 데이터를 저장하는 위치를 바꾼 뒤, Dockerfile, compose.yaml, nginx.conf 를 만들어 테스트합니다.
+**목표:** 1단계의 설계대로 챗봇의 코드를 고치고, Dockerfile, compose.yaml, nginx.conf 를 만들어 테스트합니다.
 
-- [ ] Codex 에게 구현 계획 요청하기. `사용자이름` 자리에는 내 GitHub 사용자 이름을 모두 소문자로 적어 보냅니다
+- [ ] Codex 에게 배포에 필요한 코드와 설정 파일 요청하기. 이미지 이름의 `사용자이름` 은 모두 소문자로 적습니다
   ```text
-  DEPLOY.md 05절의 1단계를 다시 읽고, 거기 적은 대로 배포에 필요한 코드와 Dockerfile, compose.yaml, nginx.conf 를 만들고 docs/api-spec.md 와 requests.http 도 맞춰 고치려고 해. requests.http 는 API 주소, 서비스 API 키, 매니저 비밀번호를 .env 에서 읽게 하고, 서비스 API 키 없이 보내는 요청도 더해 줘.
-  tests 폴더에는 서비스 API 키가 없는 대화와 매니저 요청이 401 인지, 예전 매니저 비밀번호로 로그인되지 않는지, 앱을 다시 켠 뒤에도 회원과 대화가 남는지, codex 명령이 없을 때 사진을 부탁해도 답하는지 확인하는 테스트를 더해 줘. front 폴더는 5단계에서 Next.js 로 새로 만들 거라 고치지 마. 챗봇 이미지 이름은 ghcr.io/사용자이름/idol-chatbot:latest 로 할게.
-  구현 계획을 먼저 보여 줘
+  DEPLOY.md 05절 "1단계"에 적은 내 설계대로 챗봇을 배포할 수 있게 고치고 싶어. 01절의 "필수 확인 항목: 챗봇 서버" 표에 맞게 app 폴더의 코드를 고치고, Dockerfile, .dockerignore, compose.yaml, nginx.conf 를 만들어 줘. 챗봇 이미지의 이름은 ghcr.io/사용자이름/idol-chatbot 으로 할게.
+  docs/api-spec.md 와 requests.http 도 바뀐 코드에 맞게 고치고, requests.http 에는 로그인했지만 서비스 API 키가 없는 대화 요청도 더해 줘.
+  구현 계획을 먼저 보여 주고, 내가 승인하면 파일을 고쳐 줘
   ```
-- [ ] 계획이 내가 정한 것과 같은지 읽어 보고, 승인한 뒤 구현하기
-- [ ] 터미널의 `idol-chatbot` 폴더에서 서비스 API 키 값 만들기
-
-  ```bash
-  uv run python -c "import secrets; print(secrets.token_hex(16))"
-  ```
-
-- [ ] `idol-chatbot` 의 `.env` 에 아래 세 줄을 더하기. `.env` 가 없었으면 03절의 복사 명령이 실습 저장소의 `.env` 를 복사해 두었습니다. 같은 이름의 줄이 이미 있으면 값만 바꿉니다. 매니저 비밀번호는 평소에 쓰지 않는 영문과 숫자 12자 이상으로 정합니다
-
+- [ ] 계획이 내 설계와 같은지 읽어 보고, 승인해 구현하기
+- [ ] Codex 에게 테스트 코드 요청하기
   ```text
-  SERVICE_API_KEY=방금 만든 값
-  MANAGER_PASSWORD=새로 정한 매니저 비밀번호
-  API_URL=http://127.0.0.1:8001
+  방금 고친 기능을 pytest 로 테스트하고 싶어. 서비스 API 키 없이 보낸 대화 요청과 매니저 요청은 401 로 거절되고, 어제 코드에 적혀 있던 매니저 비밀번호로는 로그인되지 않아야 해. 앱을 껐다 켜도 회원과 대화가 남고, codex 명령이 없는 컴퓨터에서 사진을 부탁해도 챗봇이 답해야 해.
+  tests 폴더에 이 테스트를 만드는 구현 계획을 보여 줘
   ```
-
-- [ ] 네 명령을 직접 실행해 모두 통과하는지 보기
-
-  ```bash
-  uv run ruff check --fix
-  uv run ruff format
-  uv run mypy app
-  uv run pytest -v
+- [ ] 계획을 읽고 승인해 테스트를 만든 뒤, Codex 가 실행한 린트, 포맷, 타입 검사, 테스트가 모두 통과했는지 보기
+- [ ] Codex 에게 `.env` 에 새 값 더하기 요청하기
+  ```text
+  .env 에 SERVICE_API_KEY, MANAGER_PASSWORD, API_URL 을 더해 줘. 앞의 두 값은 추측하기 어려운 값으로 새로 만들어, 화면에 출력하지 말고 .env 에 바로 저장해 줘. API_URL 은 http://127.0.0.1:8001 이야
   ```
-
-- [ ] 서버를 켜고, `requests.http` 에서 가입, 로그인, 대화, 매니저 로그인이 되는지 보기. 오류가 나오면 터미널의 오류 전체를 Codex 에게 보냅니다. 어제의 Streamlit 화면은 이제 쓰지 않습니다
+- [ ] 터미널에서 서버를 켜고, `requests.http` 에서 가입, 로그인, 대화, 매니저 로그인이 되는지 보기. 오류가 나오면 터미널의 오류 전체를 Codex 에게 보냅니다. 어제의 Streamlit 화면은 이제 쓰지 않습니다
 
   ```bash
   uv run uvicorn app.main:app --port 8001
   ```
 
-- [ ] `git status` 로 바뀐 파일을 보고 commit 한 뒤, push 해 PR 열기. 검사가 통과하면 병합합니다
-
-  ```bash
-  git add .
-  git status
-  git commit -m "챗봇을 배포할 수 있게 고치기"
-  git push -u origin deploy
+- [ ] Codex 에게 commit 과 push 요청하기
+  ```text
+  바뀐 파일의 목록을 먼저 보여 줘. 내가 승인하면 commit 하고 deploy 브랜치를 push 해 줘
   ```
+- [ ] GitHub 에서 PR 을 열고 검사가 통과하는지 보기. PR 은 3단계에서 이 브랜치의 코드가 VM 에서 실행되는지 확인한 뒤 병합합니다
 
 ### 3단계 VM 에 첫 배포
 
-**목표:** VM 에서 직접 명령을 실행해 챗봇을 배포하고, 배포 주소로 확인합니다.
+**목표:** Codex 가 VM 에 챗봇을 배포하게 하고, 배포 주소로 확인합니다.
 
-- [ ] VM 이 중지돼 있으면 시작하고, VS Code 의 새 터미널에서 VM 에 접속해 저장소 받기. VM 이 없으면 [VM 준비](https://sookmyung-sesac-ai-classroom.vercel.app/docs/guide-vm-setup)를 먼저 합니다. `고정외부IP` 는 `shop-ip` 의 주소, `사용자이름` 은 내 GitHub 사용자 이름입니다
-
-  ```bash
-  ssh -i $HOME/.ssh/shop-vm student@고정외부IP
-  ```
-
-  접속한 뒤 VM 에서 실행합니다.
-
-  ```bash
-  # 홈 폴더로 이동합니다
-  cd ~
-  # GitHub 의 저장소를 받습니다
-  git clone https://github.com/사용자이름/idol-chatbot.git
-  # 받은 폴더로 이동합니다
-  cd idol-chatbot
-  ```
-
-- [ ] 내 컴퓨터의 `idol-chatbot` 폴더에서 `.env` 를 VM 으로 복사하기. VM 에 접속하지 않은 터미널에서 실행합니다
-
-  ```bash
-  scp -i $HOME/.ssh/shop-vm .env student@고정외부IP:idol-chatbot/.env
-  ```
-
-- [ ] VM 의 `~/idol-chatbot` 폴더에서 컨테이너를 만들고 확인하기. `compose.yaml` 의 이미지 이름은 `ghcr.io/사용자이름/idol-chatbot:latest` 이고 `사용자이름` 은 모두 소문자여야 합니다. 두 컨테이너의 상태가 `Up` 이고 마지막 명령에 `{"status":"ok"}` 가 나오면 됩니다. 나오지 않으면 몇 초 뒤 마지막 명령을 다시 실행하고, 그래도 안 되면 `docker compose logs --tail 50` 의 출력을 읽습니다. 지금 `/version` 의 두 값은 `unknown` 이어도 됩니다. 4단계의 자동 배포부터 값이 나옵니다
-
-  ```bash
-  # 이미지를 빌드하고 두 컨테이너를 실행합니다. -d: 뒤에서 실행
-  docker compose up -d --build
-  # 컨테이너의 상태를 봅니다
-  docker compose ps
-  # VM 안에서 /health 주소에 요청을 보내 답을 출력합니다
-  curl http://localhost:8001/health
-  ```
-
-- [ ] 방화벽 규칙 만들기. 순서는 사이트 문서 [VM 준비](https://sookmyung-sesac-ai-classroom.vercel.app/docs/guide-vm-setup)의 04절과 같고, 값만 아래처럼 정합니다
+- [ ] VM 이 중지돼 있으면 시작하고, 방화벽 규칙 만들기. 순서는 사이트 문서 [VM 준비](https://sookmyung-sesac-ai-classroom.vercel.app/docs/guide-vm-setup)의 04절과 같고, 값만 아래처럼 정합니다
 
   | 항목 | 정할 값 |
   |---|---|
@@ -280,95 +233,95 @@ git switch -c deploy
   | 소스 IPv4 범위 | `0.0.0.0/0` |
   | 프로토콜과 포트 | TCP `8001` |
 
-- [ ] 내 컴퓨터의 `.env` 에서 `API_URL` 을 `http://고정외부IP:8001` 로 바꾸고, `requests.http` 로 확인하기. 배포 주소는 HTTP 라서 비밀번호와 서비스 API 키가 암호화되지 않습니다. 평소에 쓰는 비밀번호로 가입하지 않습니다. 서비스 API 키 없는 요청을 확인할 때는 먼저 로그인한 뒤, 대화 요청에서 `X-API-Key` 줄만 지우고 보냅니다. 확인하면 지운 줄을 되돌립니다
+- [ ] Codex 에게 VM 배포 요청하기. `고정외부IP` 는 `shop-ip` 의 주소입니다
+  ```text
+  deploy 브랜치의 챗봇을 내 VM 에 배포하고 싶어. VM 에는 ssh -i $HOME/.ssh/shop-vm student@고정외부IP 로 접속하면 돼.
+  VM 의 ~/idol-chatbot 폴더에 이 저장소의 deploy 브랜치를 받고, 내 컴퓨터의 .env 를 scp 로 그 폴더에 복사한 뒤, Docker Compose 로 이미지를 빌드해 실행해 줘.
+  실행할 명령과 명령마다의 뜻을 먼저 보여 줘. 내가 승인하면 실행하고, 두 컨테이너의 상태와 http://고정외부IP:8001/health 의 응답을 알려 줘. 응답이 오면 내 컴퓨터의 .env 에 있는 API_URL 을 http://고정외부IP:8001 로 바꿔 줘
+  ```
+- [ ] 명령을 읽고 승인하기. 실습 4단계에서 입력한 명령과 비교해 보고, 쇼핑몰의 컨테이너나 폴더를 바꾸는 명령이 있으면 이유를 묻습니다
+- [ ] `requests.http` 로 배포 주소 확인하기. 배포 주소는 HTTP 라서 비밀번호와 서비스 API 키가 암호화되지 않습니다. 평소에 쓰는 비밀번호로 가입하지 않습니다
 
   | 확인할 것 | 기대하는 결과 |
   |---|---|
   | `/health` | 200 |
+  | `/version` | 200. 두 값은 `unknown` 이어도 됨. 4단계의 자동 배포부터 값이 나옴 |
   | 로그인한 뒤 서비스 API 키 없이 보낸 대화 요청 | 401, `detail` 은 서비스 API 키 안내 |
   | 로그인한 뒤 서비스 API 키를 넣어 보낸 대화 요청 | 200, 아이돌의 답 |
   | 사진을 부탁하는 대화 요청 | 200, 사진 없이 답이 옴(`image_url` 은 `null`) |
   | `MANAGER_PASSWORD` 로 매니저 로그인 | 200 |
 
-### 4단계 자동 배포(CD)
-
-**목표:** main 에 병합하면 검사를 통과한 코드의 이미지가 GHCR 에 올라가고 VM 에서 실행되게 합니다.
-
-- [ ] 내 컴퓨터에서 새 브랜치 만들기
-
-  ```bash
-  git switch main
-  git pull
-  git switch -c idol-cd
-  ```
-
-- [ ] 05절의 2단계와 3단계 기록 적기
-
-- [ ] Codex 에게 자동 배포 설계를 설명하고 보완할 점 묻기
+- [ ] 기대와 다르면 응답을 Codex 에게 보내 VM 의 로그에서 원인을 찾고, 고친 코드를 push 해 VM 에 다시 배포하게 하기
+- [ ] 모두 맞으면 GitHub 에서 PR 을 병합하고, Codex 에게 main 으로 바꾸기 요청하기
   ```text
-  이 챗봇의 CI 워크플로에 자동 배포를 더하고 싶어.
-  main 에 병합한 코드가 검사를 통과하면 배포하고, PR 에서는 배포하지 않으려고 해. 검사를 통과하면 이미지를 빌드해 GHCR 에 올리고, GitHub Actions 가 SSH 로 VM 에 접속해 ~/idol-chatbot 의 compose.yaml 과 nginx.conf 를 main 과 맞춘 뒤 올린 이미지를 받아 다시 실행하게 할 거야. 접속 정보는 GitHub Secrets 의 VM_HOST, VM_USER, VM_SSH_KEY 를 쓸게.
-  .github/workflows 폴더와 compose.yaml 을 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 고치지 마
+  PR 을 병합했어. VM 의 ~/idol-chatbot 을 main 브랜치의 최신 코드로 바꿔 줘. 내 컴퓨터에서도 main 의 최신 코드를 받고, 새 브랜치 idol-cd 를 만들어 줘
+  ```
+- [ ] 05절의 "2단계"와 "3단계" 적기
+
+### 4단계 CD 워크플로 만들기
+
+**목표:** 언제, 무엇을, 어떤 순서로 배포할지 직접 설계하고, main 에 병합하면 자동으로 배포하는 CD 워크플로를 Codex 와 만듭니다.
+
+- [ ] 아래 질문에 답해 내 CD 설계를 05절의 "4단계"에 적기
+
+  | 정할 것 | 스스로 답할 질문 |
+  |---|---|
+  | 실행하는 때 | PR 을 열 때와 main 에 병합할 때 각각 어디까지 실행하는가? 검사가 실패하면 어떻게 되는가? |
+  | 이미지 | 어디서 빌드해 어디에 올리는가? 이미지의 태그로 어느 commit 의 코드인지 알 수 있는가? |
+  | VM 에서 할 일 | 무엇을 어떤 순서로 실행하는가? `compose.yaml` 이나 `nginx.conf` 가 바뀌면 어떻게 반영하는가? |
+  | 확인 | 새 코드가 잘 배포됐는지 무엇으로 확인하는가? |
+  | 실패 | 새 컨테이너가 응답하지 않으면 어떻게 하는가? |
+
+- [ ] Codex 에게 내 CD 설계를 설명하고 보완할 점 묻기
+  ```text
+  이 버추얼 아이돌 챗봇을 GitHub Actions 로 내 VM 에 자동 배포하는 CD 워크플로를 만들고 싶어.
+  PR 에서는 검사만 하고, main 에 병합한 코드가 검사를 통과했을 때만 배포하려고 해. 이미지는 GitHub Actions 에서 빌드해 GHCR 에 올리고, SSH 로 VM 에 접속해 (VM 에서 할 일)을 차례로 실행하게 할게. 배포한 뒤에는 (확인할 방법)으로 확인하고, 실패하면 (실패했을 때 할 일)을 하게 하려고 해.
+  .github/workflows 폴더와 compose.yaml, nginx.conf 를 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 아래 질문으로 직접 검토하기
 
   | 검토할 것 | 스스로 답할 질문 |
   |---|---|
-  | 조건 | PR 에서는 배포하지 않는가? 검사가 실패하면 배포하지 않는가? |
-  | 이미지 | GHCR 에 올린 이미지가 방금 병합한 commit 으로 만든 것인가? |
-  | VM | `compose.yaml` 과 `nginx.conf` 가 main 과 같은가? `.env` 와 데이터는 그대로인가? |
-  | 확인 | 새 컨테이너가 응답하지 않으면 job 이 실패하는가? |
-  | 버전 | `/version` 에 배포한 commit 이 나오는가? |
+  | 보완할 점 | Codex 가 알려 준 것이 이 과제에 꼭 필요한가? |
+  | 권한과 비밀 값 | 워크플로에 필요한 권한만 주는가? 접속 정보는 GitHub Secrets 에서만 읽는가? |
+  | 데이터 | 다시 배포해도 VM 의 `.env` 와 회원, 대화가 그대로 남는가? |
 
-- [ ] 반영할 항목을 고르고 05절의 "4단계"에 적은 뒤, Codex 에게 자동 배포 만들기 요청하기. 반영할 항목이 없으면 첫 문장을 "내 설계대로 할게" 로 바꿉니다
+- [ ] 반영할 항목을 고르고 이유를 05절의 "4단계"에 적은 뒤, Codex 에게 CD 워크플로 만들기 요청하기. 반영할 항목이 없으면 첫 문장을 "내 설계대로 할게" 로 바꿉니다
   ```text
-  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. 워크플로에 더할 내용을 먼저 보여 주고, 내가 승인하면 파일을 고쳐 줘
+  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. VM 의 챗봇 폴더는 ~/idol-chatbot 이고, SSH 접속 정보는 GitHub Secrets 의 VM_HOST, VM_USER, VM_SSH_KEY 에서 읽게 해 줘. 워크플로에 더할 내용을 먼저 보여 주고, 내가 승인하면 파일을 고쳐 줘
   ```
-- [ ] 배포에만 쓰는 새 SSH 키를 VM 에서 만들기. 쇼핑몰의 개인키는 VM 에서 지웠고, GitHub Secrets 에 넣은 값은 다시 볼 수 없으므로 새로 만듭니다
+- [ ] 워크플로가 내 설계와 같은 조건과 순서로 실행되는지 읽어 보고 승인하기
+- [ ] Codex 에게 배포용 SSH 키 만들기 요청하기. 쇼핑몰의 개인키는 VM 에서 지웠고, GitHub Secrets 에 넣은 값은 다시 볼 수 없으므로 새로 만듭니다
+  ```text
+  GitHub Actions 가 VM 에 접속할 때만 쓸 SSH 키를 새로 만들고 싶어. VM 의 ~/.ssh/idol_deploy_key 에 암호 없이 만들고, 공개키는 VM 의 ~/.ssh/authorized_keys 끝에 더해 줘. 개인키의 내용은 출력하지 마.
+  실행할 명령과 명령마다의 뜻을 먼저 보여 주고, 내가 승인하면 실행해 줘
+  ```
+- [ ] 명령을 읽고 승인한 뒤, VS Code 의 터미널에서 개인키의 내용 보기. `ssh` 명령 뒤에 큰따옴표로 적은 명령은 VM 에서 실행됩니다
 
   ```bash
-  # SSH 키 한 쌍을 만듭니다. -f: 저장할 파일   -C: 키에 붙이는 이름   -N "": 암호 없음
-  ssh-keygen -t ed25519 -f ~/.ssh/idol_deploy_key -C github-actions-idol -N ""
-  # 공개키를 authorized_keys 파일의 끝에 더합니다
-  cat ~/.ssh/idol_deploy_key.pub >> ~/.ssh/authorized_keys
-  # 개인키의 내용을 출력합니다
-  cat ~/.ssh/idol_deploy_key
+  ssh -i $HOME/.ssh/shop-vm student@고정외부IP "cat ~/.ssh/idol_deploy_key"
   ```
 
-- [ ] `idol-chatbot` 저장소의 **Settings > Secrets and variables > Actions** 에서 **New repository secret** 으로 셋 등록하기
+- [ ] `idol-chatbot` 저장소의 **Settings > Secrets and variables > Actions** 에서 **New repository secret** 으로 셋 등록하기. 개인키는 Codex 의 대화에 붙여 넣지 않습니다
 
   | 이름 | 넣을 값 |
   |---|---|
   | `VM_HOST` | VM 의 고정 외부 IP |
   | `VM_USER` | `student` |
-  | `VM_SSH_KEY` | `cat ~/.ssh/idol_deploy_key` 의 출력 전체(`BEGIN` 줄부터 `END` 줄까지) |
+  | `VM_SSH_KEY` | 터미널에 나온 개인키 전체(`BEGIN` 줄부터 `END` 줄까지) |
 
-- [ ] 내 컴퓨터에서 commit 하고 push 해 PR 열기. Codex 가 이미 commit 했고 더 바꾼 것이 없으면 `git commit` 은 건너뜁니다. PR 화면에서 이미지를 올리는 job 과 배포 job 이 실행되지 않고 건너뛰는지 보기
-
-  ```bash
-  git add .
-  git commit -m "챗봇 자동 배포 더하기"
-  git push -u origin idol-cd
+- [ ] Codex 에게 commit 과 push 요청하기
+  ```text
+  바뀐 파일의 목록을 먼저 보여 줘. 내가 승인하면 commit 하고 idol-cd 브랜치를 push 해 줘
   ```
-
-- [ ] 검사가 통과하면 병합하고, **Actions** 탭에서 이미지를 올리는 job 과 배포 job 이 성공하는지 보기. 실패하면 로그의 오류를 Codex 에게 보내 고칩니다. Secrets 만 고쳤으면 실패한 실행의 화면에서 **Re-run jobs > Re-run failed jobs** 를 누릅니다
-- [ ] 배포에 성공했으면 VM 의 개인키 지우기
-
-  ```bash
-  # 개인키 파일을 지웁니다
-  rm ~/.ssh/idol_deploy_key
+- [ ] GitHub 에서 PR 을 열고, 검사만 실행되고 이미지 올리기와 배포는 건너뛰는지 보기
+- [ ] PR 의 검사가 통과하면 병합하고, 저장소의 **Actions** 탭에서 검사, 이미지 올리기, 배포가 차례로 성공하는지 보기. 실패하면 로그의 오류를 Codex 에게 보내 원인을 찾습니다. 파일을 고칠 때는 최신 main 에서 새 브랜치를 만들어 PR 로 병합하고, Secrets 만 고쳤으면 실패한 실행의 화면에서 **Re-run jobs > Re-run failed jobs** 를 누릅니다
+- [ ] Codex 에게 배포 결과 확인 요청하기
+  ```text
+  PR 을 병합했고 GitHub Actions 의 배포가 성공했어. 내 컴퓨터에서 main 의 최신 코드를 받고, http://고정외부IP:8001/version 의 git_sha 가 main 의 마지막 commit 과 같은지 확인해 줘. 같으면 VM 의 개인키 파일 ~/.ssh/idol_deploy_key 도 지워 줘. VM 에서 실행할 명령은 먼저 보여 줘
   ```
-
-- [ ] 내 컴퓨터에서 main 을 받고 마지막 commit 값을 확인한 뒤, 배포 주소의 `/version` 과 비교하기
-
-  ```bash
-  git switch main
-  git pull
-  git log -1 --format=%H
-  ```
-
 - [ ] `requests.http` 에서 다시 로그인하고 나눈 대화를 보는 요청(`/me/messages`)을 보내, 3단계에서 나눈 대화가 남아 있는지 보기. 이번 자동 배포는 컨테이너를 새로 만든 재배포입니다
-- [ ] 배포 job 성공 화면과 `/version` 응답을 캡처해 `outputs/` 에 저장하고, 05절의 4단계 기록 적기. commit 은 5단계 끝에 합니다
+- [ ] 배포에 성공한 **Actions** 화면과 `/version` 응답을 캡처해 `outputs/` 에 저장하고, 05절의 "4단계" 마저 적기. commit 은 5단계 끝에 합니다
 
 ### 5단계 Next.js 화면을 만들어 Vercel 에 배포
 
@@ -384,35 +337,24 @@ git switch -c deploy
   uv run ../sesac-step3-practice/복사.py idol-front
   ```
 
-- [ ] GitHub 에서 `idol-front` 저장소를 README 없이 **Public** 으로 만들고, `idol-front` 폴더의 코드 올리기
-
-  ```bash
-  git branch -M main
-  git remote add origin https://github.com/사용자이름/idol-front.git
-  git add .
-  git commit -m "Codex 규칙 더하기"
-  git push -u origin main
-  ```
-
-- [ ] `idol-front` 폴더에 `.env.local` 파일을 만들고 두 줄 적기. 서비스 API 키는 `idol-chatbot` 의 `.env` 에서 같은 이름의 줄을 찾아 옮깁니다
-
+- [ ] GitHub 에서 `idol-front` 저장소를 README 없이 **Public** 으로 만들기
+- [ ] VS Code 에서 `idol-front` 폴더를 열고, Codex 의 새 대화에서 코드 올리기와 환경 파일 만들기 요청하기
   ```text
-  API_URL=http://고정외부IP:8001
-  SERVICE_API_KEY=idol-chatbot 의 .env 에 적은 값
+  이 폴더의 코드를 내 GitHub 저장소 https://github.com/사용자이름/idol-front 의 main 브랜치에 올려 줘.
+  그리고 이 폴더에 .env.local 을 만들어, ../idol-chatbot/.env 에 있는 API_URL 과 SERVICE_API_KEY 두 줄을 옮겨 적어 줘. 값은 화면에 출력하지 마
   ```
-
-- [ ] VS Code 에서 `idol-front` 폴더를 열고 Codex 의 새 대화에 내 설계를 설명하고 보완할 점 묻기
+- [ ] Codex 에게 내 화면 설계를 설명하고 보완할 점 묻기
   ```text
-  버추얼 아이돌 챗봇의 화면을 이 폴더에 Next.js 로 새로 만들려고 해. 지금의 Streamlit 화면은 ../idol-chatbot/front 에, API 명세는 ../idol-chatbot/docs/api-spec.md 에 있어.
-  브라우저는 Next.js 서버에만 요청하고, Next.js 서버가 서비스 API 키를 넣어 VM 의 챗봇에 요청하게 할 거야. 챗봇의 주소와 키는 환경 변수 API_URL, SERVICE_API_KEY 에서 읽고, 로그인 토큰은 (저장할 곳)에 둘게.
-  ../idol-chatbot/DEPLOY.md 01절의 화면 확인 항목도 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 만들지 마
+  버추얼 아이돌 챗봇의 화면을 이 폴더에 Next.js 로 새로 만들고 싶어. 전에 쓰던 Streamlit 화면은 ../idol-chatbot/front 에, API 명세는 ../idol-chatbot/docs/api-spec.md 에 있어.
+  브라우저는 Next.js 서버에만 요청하고, Next.js 서버가 서비스 API 키를 넣어 VM 의 챗봇에 요청하게 하려고 해. 챗봇의 주소와 서비스 API 키는 환경 변수 API_URL, SERVICE_API_KEY 에서 읽고, 로그인 토큰은 (저장할 곳)에 저장할게.
+  두 자료와 ../idol-chatbot/DEPLOY.md 01절의 "필수 확인 항목: 화면" 표를 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 만들지 마
   ```
 - [ ] 아래 질문으로 직접 검토하기
 
   | 검토할 것 | 스스로 답할 질문 |
   |---|---|
   | 서비스 API 키 | 브라우저로 가는 코드나 응답에 서비스 API 키가 들어가지 않는가? |
-  | 로그인 토큰 | 브라우저의 자바스크립트가 읽지 못하면서, 새로 고침해도 로그인이 유지되는 곳에 두는가? |
+  | 로그인 토큰 | 브라우저의 자바스크립트가 읽지 못하면서, 새로 고침해도 로그인이 유지되는 곳에 저장하는가? |
   | 전달하는 요청 | Next.js 서버가 화면에서 쓰는 요청만 챗봇에 전달하는가? |
   | 실시간 답 | 챗봇의 답을 다 모은 뒤가 아니라 받는 대로 화면에 보내는가? |
   | 사진 | `https` 로 연 화면에서 `http` 인 챗봇의 사진이 보이는가? |
@@ -420,7 +362,7 @@ git switch -c deploy
 
 - [ ] 반영할 항목을 골라 `idol-chatbot` 의 `DEPLOY.md` 05절 "5단계"에 적고, 구현 계획 요청하기. 반영할 항목이 없으면 첫 문장을 "내 설계대로 할게" 로 바꿉니다
   ```text
-  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. ../idol-chatbot/DEPLOY.md 01절의 화면 확인 항목을 모두 만족하게 만들려고 해. 구현 계획을 먼저 보여 줘
+  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. ../idol-chatbot/DEPLOY.md 01절의 "필수 확인 항목: 화면" 표를 모두 만족하는 화면을 만드는 구현 계획을 보여 주고, 내가 승인하면 파일을 만들어 줘
   ```
 - [ ] 계획을 읽고 승인해 구현한 뒤, 화면을 켜고 `http://localhost:3000` 에서 01절의 화면 확인 항목 보기. 오류가 나오면 화면과 터미널의 오류를 Codex 에게 보냅니다
 
@@ -434,38 +376,21 @@ git switch -c deploy
   ```text
   Vercel MCP 로 내 GitHub 저장소 https://github.com/사용자이름/idol-front 를 Vercel 프로젝트에 연결해 줘. 프로젝트 이름은 소문자로 idol-front-사용자이름 이야. 지금은 연결만 하고 다른 설정은 바꾸지 마. 끝나면 프로젝트가 잘 연결되었는지 확인해서 알려 줘
   ```
-- [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 `.env.local` 의 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 키는 Codex 에 보내지 않습니다
-- [ ] commit 하고 push 해 배포하기. Codex 가 이미 commit 했고 더 바꾼 것이 없으면 `git commit` 은 건너뜁니다. `git status` 목록에 `.env.local` 이 보이면 올리지 않습니다
-
-  ```bash
-  git add .
-  git status
-  git commit -m "챗봇 화면 만들기"
-  git push
-  ```
-
-- [ ] Codex 에게 배포 결과 물어보기
+- [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 `.env.local` 의 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 서비스 API 키는 Codex 의 대화에 붙여 넣지 않습니다
+- [ ] Codex 에게 배포 요청하기
   ```text
-  Vercel MCP 로 방금 push 한 idol-front-사용자이름 배포가 끝났는지 확인해 줘. 실패했으면 로그에서 원인을 찾아 알려 줘. 코드나 설정은 아직 고치지 마
+  바뀐 파일의 목록을 먼저 보여 줘. 내가 승인하면 commit 하고 main 에 push 한 뒤, Vercel MCP 로 idol-front-사용자이름 프로젝트의 배포가 끝났는지 확인해 줘. 실패했으면 로그에서 찾은 원인을 알려 주고, 코드나 설정은 아직 고치지 마
   ```
 - [ ] `https://idol-front-사용자이름.vercel.app` 에서 01절의 화면 확인 항목을 다시 보고, 대화한 화면을 캡처해 `idol-chatbot` 의 `outputs/` 에 저장하기. 화면 주소를 아는 사람은 누구나 가입해 대화할 수 있고, 그만큼 내 Upstage 크레딧을 씁니다
-- [ ] `idol-chatbot` 폴더의 터미널에서 새 브랜치를 만들어 Streamlit 화면과 패키지를 지우고, 테스트가 통과하는지 보기
-
-  ```bash
-  git switch -c deploy-record
-  git rm -r front
-  uv remove streamlit
-  uv run pytest
+- [ ] VS Code 에서 `idol-chatbot` 폴더를 다시 열고, Codex 에게 Streamlit 화면 지우기 요청하기
+  ```text
+  Next.js 화면을 새로 만들어서 Streamlit 화면은 이제 쓰지 않아. 최신 main 에서 새 브랜치 deploy-record 를 만들고, front 폴더와 streamlit 패키지를 지운 뒤 테스트가 통과하는지 알려 줘
   ```
-
-- [ ] 05절에 5단계 기록을 적고 06절에서 마친 항목을 표시한 뒤, 함께 commit 해 PR 로 병합하기. 이 병합으로도 챗봇이 다시 배포되므로, 배포 job 이 끝나면 `/version` 의 `git_sha` 가 새 commit 과 같은지 봅니다
-
-  ```bash
-  git add .
-  git status
-  git commit -m "Streamlit 화면을 지우고 배포 기록 더하기"
-  git push -u origin deploy-record
+- [ ] 05절의 "5단계"를 적고 06절에서 마친 항목을 표시한 뒤, Codex 에게 commit 과 push 요청하기
+  ```text
+  바뀐 파일의 목록을 먼저 보여 줘. 내가 승인하면 commit 하고 deploy-record 브랜치를 push 해 줘
   ```
+- [ ] GitHub 에서 PR 을 열어 병합하고, 자동 배포가 끝나면 배포 주소의 `/version` 에 나온 `git_sha` 가 main 의 마지막 commit 과 같은지 보기
 
 <details>
 <summary>5단계에서 자주 나는 오류</summary>
@@ -486,8 +411,8 @@ git switch -c deploy
 
 - [ ] Codex 에게 설계를 설명하고 보완할 점 묻기
   ```text
-  배포 job 의 마지막에, 러너가 배포 주소의 /version 을 읽어 git_sha 가 이번 commit 과 같은지 확인하는 step 을 더하려고 해. 배포 주소는 GitHub Secrets 의 VM_HOST 와 8001 포트로 만들 거야.
-  .github/workflows 폴더의 워크플로를 읽고 보완할 점을 알려 줘. 파일은 아직 고치지 마
+  배포가 끝난 뒤, GitHub Actions 의 러너가 인터넷에서 배포 주소의 /version 을 읽어 git_sha 가 방금 배포한 commit 과 같은지 확인하게 하고 싶어. 다르면 배포 job 이 실패해야 해. 배포 주소는 GitHub Secrets 의 VM_HOST 와 8001 포트로 만들게.
+  .github/workflows 폴더의 워크플로를 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 정한 뒤 구현해 PR 로 병합하고, 배포 job 의 로그에서 새 step 의 결과 보기
 
@@ -498,8 +423,8 @@ git switch -c deploy
 - [ ] 고치기 전에 VM 에서 `docker images` 를 실행해 챗봇 이미지의 크기 적기
 - [ ] Codex 에게 설계를 묻기
   ```text
-  Dockerfile 을 multi-stage 빌드로 바꿔 이미지를 줄이려고 해. 빌드 단계에서 패키지를 설치하고, 실행 단계에는 설치한 가상 환경과 코드만 담을 거야.
-  지금 Dockerfile 을 읽고 보완할 점을 알려 줘. 파일은 아직 고치지 마
+  Dockerfile 을 multi-stage 빌드로 바꿔 이미지 크기를 줄이고 싶어. 빌드 단계에서 패키지를 설치하고, 실행 단계에는 설치한 가상 환경과 코드만 담으려고 해.
+  Dockerfile 과 .dockerignore 를 읽고, 이 설계에 부족한 점이나 보완할 점이 있는지 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 구현 계획을 승인해 구현하고 PR 로 병합한 뒤, `docker images` 의 크기와 `/health` 의 응답을 다시 보기
 
@@ -522,6 +447,8 @@ git switch -c deploy
 
 ### 4단계 자동 배포
 - 정한 배포 조건, GitHub Actions 와 VM 에서 하는 일, 이유:
+- 배포를 확인하는 방법과 실패했을 때 할 일:
+- 반영한 보완할 점과 반영하지 않은 보완할 점, 각각의 이유:
 - PR 주소:
 - 배포한 commit 과 `/version` 의 값:
 - 자동 배포 뒤에 대화가 남았는지:
