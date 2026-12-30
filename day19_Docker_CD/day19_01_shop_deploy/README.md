@@ -61,7 +61,7 @@
   cp ../sesac-step3-practice/pyproject.toml .
   cp ../sesac-step3-practice/uv.lock .
   uv sync
-  git rm -r shop.db front
+  git rm -r -f shop.db front
   ```
 
 - [ ] 탐색기의 `shop-ci` 폴더 맨 위에 `Dockerfile`, `compose.yaml`, `nginx.conf` 가 있는지 보고 commit 하기
