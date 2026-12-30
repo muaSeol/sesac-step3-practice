@@ -10,7 +10,7 @@
 - **해결할 문제:** 챗봇을 내 컴퓨터에서만 쓸 수 있고, 코드를 고칠 때마다 VM 에 손으로 배포해야 합니다
 - **핵심 기능:** VM 에 배포, main 에 병합하면 자동 배포, Vercel 에 배포한 Next.js 화면
 - **설계 조건:** 쇼핑몰이 실행 중인 VM 을 함께 씁니다. VM 에는 Codex 가 없습니다. 화면은 새 저장소 `idol-front` 에 만듭니다
-- **완료 기준:** 작은 변경을 PR 로 병합하면 손대지 않아도 배포 주소에 반영되고, 전에 나눈 대화가 남아 있습니다. Vercel 의 화면에서 로그인해 대화할 수 있습니다
+- **완료 기준:** `idol-chatbot` 의 작은 변경을 PR 로 병합하면 손대지 않아도 VM 의 챗봇에 반영되고, 전에 나눈 대화가 남아 있습니다. Vercel 의 화면에서 로그인해 대화할 수 있습니다
 
 ### 필수 확인 항목: 챗봇 서버(1~4단계)
 
@@ -32,11 +32,11 @@
 
 | 확인할 항목 | 기대하는 결과 |
 |---|---|
-| 팬 화면 | 가입, 로그인, 아이돌 고르기, 프로필 사진과 일정, 지난 대화, 실시간으로 나오는 답, 기억한 것 보기와 지우기, 로그아웃이 됨 |
+| 팬 화면 | 가입, 로그인, 아이돌 고르기, 아이돌의 프로필 사진과 일정, 지난 대화, 실시간으로 나오는 답, 챗봇이 나에 대해 기억한 것 보기와 지우기, 로그아웃이 됨 |
 | 매니저 화면 | 매니저로 로그인했을 때만 일정 등록이 보임. 팬이 일정 등록 요청을 보내면 403 |
 | 로그인 유지 | 새로 고침해도 로그인이 유지됨. 로그인이 만료되면(1시간 뒤, 또는 개발자 도구에서 쿠키를 지운 뒤) 대화를 보냈을 때 로그인 화면이 나옴 |
 | 키와 토큰 | 브라우저가 받은 코드와 보낸 요청에 서비스 API 키가 없음. 브라우저의 자바스크립트가 로그인 토큰을 읽지 못함 |
-| 오류 안내 | VM 에서 챗봇 앱을 멈추면(`docker compose stop app`) 화면에 이유가 나오고, 다시 켜면(`docker compose start app`) 이어서 쓸 수 있음 |
+| 오류 안내 | VM 에서 챗봇 앱을 멈추면(`docker compose stop app`) 화면에 이유가 나오고, 다시 켜면(`docker compose start app`) 다시 대화할 수 있음 |
 
 ## 02. 파일 구조
 
@@ -155,7 +155,7 @@ git switch -c deploy
 
 - [ ] Codex 에게 내 설계를 설명하고 보완할 점 묻기
   ```text
-  이 챗봇을 내 VM 에 nginx 와 챗봇 앱 두 컨테이너로 배포하고, 밖에는 8001 포트의 nginx 만 열려고 해. 대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 코드에 적힌 매니저 비밀번호는 .env 의 MANAGER_PASSWORD 에서 읽게 바꿀 거야. 다시 배포해도 회원과 대화가 남게 (데이터를 저장할 방법)으로 할게.
+  이 챗봇을 내 VM 에 nginx 와 챗봇 앱 두 컨테이너로 배포하고, 외부에는 8001 포트의 nginx 만 열려고 해. 대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 코드에 적힌 매니저 비밀번호는 .env 의 MANAGER_PASSWORD 에서 읽게 바꿀 거야. 다시 배포해도 회원과 대화가 남게 (데이터를 저장할 방법)으로 할게.
   DEPLOY.md 01절의 챗봇 서버 확인 항목과 app 폴더, docs/api-spec.md 를 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 아래 질문으로 직접 검토하기
@@ -298,7 +298,7 @@ git switch -c deploy
   | 검토할 것 | 스스로 답할 질문 |
   |---|---|
   | 조건 | PR 에서는 배포하지 않는가? 검사가 실패하면 배포하지 않는가? |
-  | 이미지 | 올린 이미지가 방금 병합한 commit 의 것인가? |
+  | 이미지 | GHCR 에 올린 이미지가 방금 병합한 commit 으로 만든 것인가? |
   | VM | `compose.yaml` 과 `nginx.conf` 가 main 과 같은가? `.env` 와 데이터는 그대로인가? |
   | 확인 | 새 컨테이너가 응답하지 않으면 job 이 실패하는가? |
   | 버전 | `/version` 에 배포한 commit 이 나오는가? |
@@ -323,7 +323,7 @@ git switch -c deploy
   | `VM_USER` | `student` |
   | `VM_SSH_KEY` | `cat ~/.ssh/idol_deploy_key` 의 출력 전체(`BEGIN` 줄부터 `END` 줄까지) |
 
-- [ ] 내 컴퓨터에서 commit 하고 push 해 PR 열기. Codex 가 이미 commit 했으면 `git commit` 은 건너뜁니다. PR 화면에서 이미지를 올리는 job 과 배포 job 이 실행되지 않고 건너뛰는지 보기
+- [ ] 내 컴퓨터에서 commit 하고 push 해 PR 열기. Codex 가 이미 commit 했고 더 바꾼 것이 없으면 `git commit` 은 건너뜁니다. PR 화면에서 이미지를 올리는 job 과 배포 job 이 실행되지 않고 건너뛰는지 보기
 
   ```bash
   git add .
@@ -353,7 +353,7 @@ git switch -c deploy
 
 **목표:** Streamlit 화면을 Next.js 로 새로 만들고, 내 컴퓨터와 Vercel 의 화면이 VM 의 챗봇과 통신하게 합니다.
 
-- [ ] 내 컴퓨터의 새 터미널에서 Next.js 프로젝트 만들기. `idol-chatbot` 폴더 안이 아니라 `~/sesac` 에서 실행합니다. `create-next-app` 은 기본 파일을 만들고 패키지를 설치하는 명령입니다. Node.js 버전은 `v26` 으로 시작하면 됩니다
+- [ ] 내 컴퓨터의 새 터미널에서 Next.js 프로젝트 만들기. `idol-chatbot` 폴더 안이 아니라 `~/sesac` 에서 실행합니다. `node --version` 의 결과는 `v26` 으로 시작하면 됩니다. `create-next-app` 은 기본 파일을 만들고 패키지를 설치하는 명령입니다. 마지막 줄은 Codex 가 따를 규칙 파일을 복사합니다
 
   ```bash
   cd ~/sesac
@@ -397,7 +397,7 @@ git switch -c deploy
   | 사진 | `https` 로 연 화면에서 `http` 인 챗봇의 사진이 보이는가? |
   | 보완할 점 | Codex 가 알려 준 보완할 점이 화면 확인 항목에 꼭 필요한가? |
 
-- [ ] 반영할 항목을 골라 `idol-chatbot` 의 `DEPLOY.md` 05절 "5단계"에 적고, 구현 계획 요청하기
+- [ ] 반영할 항목을 골라 `idol-chatbot` 의 `DEPLOY.md` 05절 "5단계"에 적고, 구현 계획 요청하기. 반영할 항목이 없으면 첫 문장을 "내 설계대로 할게" 로 바꿉니다
   ```text
   보완할 점 가운데 (고른 항목)을 내 설계에 더할게. ../idol-chatbot/DEPLOY.md 01절의 화면 확인 항목을 모두 만족하게 만들려고 해. 구현 계획을 먼저 보여 줘
   ```
@@ -414,7 +414,7 @@ git switch -c deploy
   Vercel MCP 로 내 GitHub 저장소 https://github.com/사용자이름/idol-front 를 Vercel 프로젝트에 연결해 줘. 프로젝트 이름은 소문자로 idol-front-사용자이름 이야. 지금은 연결만 하고 다른 설정은 바꾸지 마. 끝나면 프로젝트가 잘 연결되었는지 확인해서 알려 줘
   ```
 - [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 `.env.local` 의 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 키는 Codex 에 보내지 않습니다
-- [ ] commit 하고 push 해 배포하기. Codex 가 이미 commit 했으면 `git commit` 은 건너뜁니다. `git status` 목록에 `.env.local` 이 보이면 올리지 않습니다
+- [ ] commit 하고 push 해 배포하기. Codex 가 이미 commit 했고 더 바꾼 것이 없으면 `git commit` 은 건너뜁니다. `git status` 목록에 `.env.local` 이 보이면 올리지 않습니다
 
   ```bash
   git add .
@@ -437,7 +437,7 @@ git switch -c deploy
   uv run pytest
   ```
 
-- [ ] 05절의 5단계 기록과 06절의 확인을 적고, 함께 commit 해 PR 로 병합하기. 이 병합으로도 챗봇이 다시 배포되므로, 배포 job 이 끝나면 `/version` 의 `git_sha` 가 새 commit 과 같은지 봅니다
+- [ ] 05절에 5단계 기록을 적고 06절에서 마친 항목을 표시한 뒤, 함께 commit 해 PR 로 병합하기. 이 병합으로도 챗봇이 다시 배포되므로, 배포 job 이 끝나면 `/version` 의 `git_sha` 가 새 commit 과 같은지 봅니다
 
   ```bash
   git add .
@@ -484,7 +484,7 @@ git switch -c deploy
 
 ## 05. 기술적 의사결정
 
-단계마다 정한 것을 내 말로 적습니다. 1단계는 브랜치 `deploy`, 2단계와 3단계, 4단계의 설계는 `idol-cd` 에서 commit 하고, 4단계의 결과와 5단계는 적어 두었다가 `deploy-record` 에서 commit 합니다. 근거에는 직접 확인한 출력, 로그, 문서 링크를 적습니다.
+단계마다 정한 것을 내 말로 적습니다. 1단계 기록은 브랜치 `deploy` 에서 commit 합니다. 2단계와 3단계 기록, 4단계의 설계는 `idol-cd` 에서 commit 합니다. 4단계의 결과와 5단계 기록은 적어 두었다가 `deploy-record` 에서 commit 합니다. 근거에는 직접 확인한 출력, 로그, 문서 링크를 적습니다.
 
 ### 1단계 배포 설계
 - 서비스 API 키를 확인하는 코드의 위치와 이유:
