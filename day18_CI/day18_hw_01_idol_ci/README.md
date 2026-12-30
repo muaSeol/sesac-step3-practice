@@ -55,18 +55,19 @@ idol-chatbot/
 
 ### 새 폴더 만들기
 
-아래 명령은 터미널의 `내작업` 폴더에서 실행합니다. `idol-chatbot` 폴더는 실습 저장소 `sesac-step3-practice` 와 나란히 만들어집니다. `내작업` 안에 만들면 두 저장소가 겹칩니다.
+`idol-chatbot` 폴더는 실습 저장소 `sesac-step3-practice` 와 나란히 만들어집니다. `내작업` 안에 만들면 두 저장소가 겹칩니다.
 
-- [ ] 과제 폴더와 패키지 파일 복사하기
+- [ ] 터미널에서 `내작업` 폴더로 옮긴 뒤, 과제 폴더와 패키지 파일 셋 복사하기
 
   ```bash
+  cd ~/sesac/sesac-step3-practice/내작업
   cp -r day18_CI/day18_hw_01_idol_ci ../../idol-chatbot
   cp ../pyproject.toml ../../idol-chatbot
   cp ../uv.lock ../../idol-chatbot
   cp ../.python-version ../../idol-chatbot
   ```
 
-- [ ] 어제 만든 챗봇 복사하기. `idol.db` 와 `photos` 는 복사하지 않습니다
+- [ ] 어제 과제의 3단계까지 마쳤으면, 같은 터미널에서 어제 만든 챗봇 복사하기. `idol.db` 와 `photos` 는 복사하지 않습니다
 
   ```bash
   cp -r day17_LangGraph_SSE/day17_hw_01_idol_live/app ../../idol-chatbot
@@ -76,7 +77,7 @@ idol-chatbot/
   cp day17_LangGraph_SSE/day17_hw_01_idol_live/requests.http ../../idol-chatbot
   ```
 
-- [ ] 어제 과제의 3단계까지 마치지 못했으면, 어제 만든 챗봇 대신 `idol-chatbot/start_code` 폴더 안의 파일과 폴더를 모두 복사해 `idol-chatbot` 폴더에 붙여 넣기
+- [ ] 마치지 못했으면 바로 위의 명령은 건너뛰고, `idol-chatbot/start_code` 폴더 안의 파일과 폴더를 모두 복사해 `idol-chatbot` 폴더에 붙여 넣기
 - [ ] VS Code 의 **File > Open Folder** 로 `idol-chatbot` 폴더를 열고, Codex 에서 새 대화 시작하기. 이제부터 이 폴더에서 작업하고, 이 폴더의 `README.md` 에 기록합니다
 - [ ] `idol-chatbot` 의 `start_code` 폴더 지우기
 - [ ] 새 터미널에서 지금 코드의 린트와 포맷, 타입 검사 실행하기. 남은 문제는 출력을 Codex 에게 보내 고치고, 무엇이 문제였는지 읽어 봅니다

@@ -21,9 +21,10 @@
 
 이 실습은 쇼핑몰만 올리는 새 저장소 `shop-ci` 에서 합니다. GitHub 는 저장소 맨 위의 `.github/workflows` 폴더에 있는 워크플로만 실행하므로, 이 폴더의 내용이 저장소 맨 위에 오게 합니다.
 
-- [ ] 터미널의 `내작업` 폴더에서 이 폴더와 패키지 파일을 새 폴더 `shop-ci` 로 복사하기
+- [ ] 터미널에서 `내작업` 폴더로 옮긴 뒤, `day18_02_shop_ci` 폴더와 패키지 파일 셋을 새 폴더 `shop-ci` 로 복사하기
 
   ```bash
+  cd ~/sesac/sesac-step3-practice/내작업
   cp -r day18_CI/day18_02_shop_ci ../../shop-ci
   cp ../pyproject.toml ../../shop-ci
   cp ../uv.lock ../../shop-ci

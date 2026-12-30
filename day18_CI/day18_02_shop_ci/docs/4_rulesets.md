@@ -63,14 +63,14 @@
 3단계에서 만든 브랜치에서, 검사가 실패하도록 코드를 한 번 더 바꿉니다.
 
 - [ ] `app/api/health.py` 의 `import logging` 바로 아래에 `import os` 를 더해 commit 하고 push 하기
-- [ ] PR 화면에서 `CI / check` 옆에 **Required** 가 보이고, **Merge pull request** 버튼을 누를 수 없는지 보기
+- [ ] 방금 올린 commit 의 검사가 끝나면, PR 화면에서 `CI / check` 옆에 **Required** 가 보이고 **Merge pull request** 버튼을 누를 수 없는지 보기
 
 <img src="images/pr_blocked.webp" width="720" alt="PR 화면. CI / check 가 실패해 Merge pull request 버튼을 누를 수 없음">
 
 화면은 배송비 계산을 잘못 고친 다른 PR 의 예입니다. PR 의 제목은 다르지만 병합이 막힌 모습은 같습니다.
 
 - [ ] 로그에서 `F401`(import 하고 쓰지 않음)을 찾고, 더한 줄을 지워 다시 push 하기
-- [ ] 통과하면 **Merge pull request**, **Confirm merge** 를 차례로 눌러 병합하기
+- [ ] 새로 올린 commit 의 검사가 통과하면 **Merge pull request**, **Confirm merge** 를 차례로 눌러 병합하기
 - [ ] **Actions** 탭에서 워크플로가 main 에서 새로 실행됐는지, `check` 가 통과하는지 보기
 
 ## 03. main 에 바로 push 해 보기
