@@ -61,6 +61,14 @@ books:
 
 러너는 GitHub 저장소에 있는 파일만 받습니다. 그래서 패키지 파일 `pyproject.toml`, `uv.lock`, `.python-version` 도 함께 올립니다.
 
+- [ ] `shop-ci` 폴더의 맨 위에 패키지 파일 셋이 있는지 보기. `README.md` 02절에서 복사한 파일입니다. 없으면 터미널의 `shop-ci` 폴더에서 아래 명령으로 복사합니다
+
+  ```bash
+  cp ../sesac-step3-practice/pyproject.toml .
+  cp ../sesac-step3-practice/uv.lock .
+  cp ../sesac-step3-practice/.python-version .
+  ```
+
 - [ ] GitHub 에서 `shop-ci` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
 - [ ] 터미널의 `shop-ci` 폴더에서 새 저장소와 잇고 올릴 파일 고르기. `사용자이름` 은 내 GitHub 사용자 이름입니다
 
