@@ -1,0 +1,55 @@
+/* 화면의 색, 크기, 배치입니다 */
+:root {
+  color-scheme: light; /* 다크 모드인 컴퓨터에서도 밝은 화면으로 보입니다 */
+  --ink: #16263d;
+  --sub: #5f6c80;
+  --line: #d9e0ec;
+  --soft: #f3f6fc;
+  --main: #1f3a68;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 16px/1.6 system-ui, -apple-system, "Malgun Gothic", sans-serif; }
+ul { list-style: none; margin: 0; padding: 0; }
+p { margin: 0; }
+
+button, input { font: inherit; color: inherit; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+button { cursor: pointer; white-space: nowrap; }
+button:hover:enabled { border-color: var(--main); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--main); border-color: var(--main); color: #fff; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 20px; }
+nav { display: flex; gap: 4px; }
+.tab { border-color: transparent; color: var(--sub); }
+.tab.on { background: var(--soft); color: var(--main); font-weight: 600; }
+.me { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+
+main { max-width: 1040px; margin: 0 auto; padding: 24px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice { margin: 16px 0; padding: 12px 16px; border-radius: 8px; background: var(--soft); color: var(--sub); }
+.chip { padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 15px; }
+.chip.on { background: var(--main); border-color: var(--main); color: #fff; }
+
+.login { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.login p { width: 100%; color: var(--sub); }
+
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+.products li { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.products img { width: 100%; height: 200px; object-fit: contain; }
+.products strong { flex: 1; font-weight: 600; }
+.products .row { justify-content: space-between; }
+.pages { justify-content: center; gap: 16px; }
+
+.orders li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.orders strong { flex: 1; min-width: 200px; font-weight: 600; }
+.orders time { color: var(--sub); }
+
+.messages { display: flex; flex-direction: column; gap: 12px; min-height: 320px; margin-bottom: 16px; }
+.messages .user, .messages .assistant { max-width: 80%; padding: 12px 16px; border-radius: 12px; white-space: pre-wrap; }
+.messages .user { align-self: flex-end; background: var(--main); color: #fff; }
+.messages .assistant { align-self: flex-start; background: var(--soft); }
+.steps li { color: var(--sub); }
+.steps li::before { content: "✓ "; color: var(--main); }
+.chat form input { flex: 1; min-width: 200px; }

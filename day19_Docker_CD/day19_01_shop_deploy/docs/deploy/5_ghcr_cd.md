@@ -38,7 +38,18 @@
 | `secrets.GITHUB_TOKEN` | GitHub 가 실행할 때마다 자동으로 만드는 토큰. 직접 등록하지 않음 |
 | `secrets.VM_HOST` 등 | GitHub 에 직접 등록한 비밀 값. 로그에는 `***` 로 가려짐 |
 
-이미지에는 태그를 두 개 붙입니다. `latest` 는 VM 이 받는 최신 이미지이고, commit 번호 태그는 어느 코드로 만든 이미지인지 알려 줍니다.
+이미지에는 commit 번호를 태그로 붙입니다. `deploy` 는 환경 변수 `IMAGE_TAG` 로 이번 commit 의 태그를 정하고, VM 은 그 이미지만 받습니다. 이름이 늘 같은 `latest` 와 달리 어느 코드가 실행 중인지 분명하고, 이전 이미지도 GHCR 에 남습니다.
+
+### 배포에 실패하면
+
+`deploy` 는 새 컨테이너를 실행한 뒤 `/health` 가 응답하는지, `/version` 의 commit 이 이번 commit 인지 확인합니다.
+
+| 결과 | `deploy` 가 하는 일 |
+|---|---|
+| 성공 | VM 에서 이번 이미지에 `latest` 태그를 붙이고, 이전 이미지를 지움 |
+| 실패 | 앱의 로그를 VM 의 `~/deploy-failed.log` 에 저장하고, 이전 설정과 `latest` 이미지로 다시 실행한 뒤 실패로 끝냄 |
+
+VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이렇게 이전 버전으로 되돌리는 일을 **롤백**이라고 합니다. 새 컨테이너를 켜고 확인하는 동안에는 서비스가 응답하지 않을 수 있습니다. VM 의 앱 이미지와 `compose.yaml`, `nginx.conf` 가 되돌아갑니다. main 의 코드와 DB 는 그대로이므로, 고친 PR 이나 Revert PR 을 이어서 병합합니다.
 
 ## 03. 배포용 SSH 키와 Secrets
 
@@ -129,8 +140,10 @@
 | `dial tcp ...: i/o timeout` | VM 이 켜져 있는지, `VM_HOST` 의 값 |
 | `deploy` 의 로그에 `manifest unknown` 또는 `denied` | `compose.yaml` 의 이미지 이름이 **Packages** 에 보이는 이름과 같은지 |
 | `실행 중인 코드가 이번에 배포한 commit 이 아닙니다` | TODO 3-4 의 명령 두 개, TODO 3-3 의 `--build-arg` |
-| `/health 가 2분 안에 응답하지 않았습니다` | VM 의 `~/shop-ci` 에서 `docker compose logs app --tail 50` |
+| `/health 가 2분 안에 응답하지 않았습니다` | 새 앱이 응답하지 않아 이전 버전으로 되돌림. VM 에서 `tail -50 ~/deploy-failed.log` 로 새 앱의 로그 보기 |
 | PR 에 `check` 가 나오지 않고 Actions 에 `workflow file issue` | `ci.yml` 의 들여쓰기 |
+
+다음은 배포한 백엔드에 Next.js 화면을 연결하는 6단계입니다. 실습 저장소의 `내작업/day19_Docker_CD/day19_02_shop_front/README.md` 를 엽니다.
 
 ## 06. 응용(선택): 고친 코드를 배포하고 되돌리기
 

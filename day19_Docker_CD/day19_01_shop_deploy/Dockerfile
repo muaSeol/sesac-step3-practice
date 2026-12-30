@@ -29,6 +29,12 @@ COPY pyproject.toml uv.lock ./
 ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA
 
+# USER: 컨테이너에서 명령을 실행할 사용자입니다. 적지 않으면 모든 권한을 가진 관리자 root 로 실행합니다
+# 앱에 보안 문제가 생겨도 피해가 커지지 않게, 권한이 적은 사용자 shop 을 만들어 실행합니다
+# /app 에서는 상담 대화를 저장하는 var 폴더에만 쓸 수 있게 합니다
+RUN useradd --create-home shop && mkdir var && chown shop var
+USER shop
+
 # TODO 1-3: 컨테이너를 시작할 때 실행할 명령을 적습니다. 명령은 uvicorn app.main:app --host 0.0.0.0 --port 8000 입니다
 # 형식: CMD ["낱말", "낱말", ...]. 띄어쓰기로 나뉜 낱말마다 큰따옴표로 묶습니다
 # --host 0.0.0.0: 컨테이너 밖에서 온 요청도 받습니다. 적지 않으면 컨테이너 안에서 보낸 요청만 받습니다

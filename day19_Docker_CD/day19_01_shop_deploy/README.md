@@ -1,6 +1,6 @@
 # 19일차 실습 쇼핑몰 배포와 CD
 
-어제 만든 `shop-ci` 저장소의 쇼핑몰을 nginx, 앱, PostgreSQL 세 컨테이너로 구글 클라우드의 VM 에 배포합니다. 5단계를 마치면 PR 을 main 에 병합할 때마다 GitHub Actions 가 코드를 검사하고, 이미지를 만들어 GHCR 에 올리고, VM 에 배포합니다.
+어제 만든 `shop-ci` 저장소의 쇼핑몰을 nginx, 앱, PostgreSQL 세 컨테이너로 구글 클라우드의 VM 에 배포합니다. 5단계를 마치면 PR 을 main 에 병합할 때마다 GitHub Actions 가 코드를 검사하고, 이미지를 만들어 GHCR 에 올리고, VM 에 배포합니다. 6단계에서는 Next.js 화면을 Vercel 에 배포해 이 서비스에 연결합니다.
 
 <img src="docs/deploy/images/cd_flow.webp" width="720" alt="PR 에서는 check 만 실행하고, main 에 병합하면 check, image, deploy 가 차례로 실행됨. image 는 이미지를 빌드해 GHCR 에 올리고, deploy 는 VM 이 GHCR 에서 이미지를 받아 실행하게 함">
 
@@ -55,13 +55,13 @@
   cp -r -Force ../sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy/* .
   ```
 
-- [ ] 패키지 파일 둘을 다시 복사하고 설치하기. PostgreSQL 에 연결하는 패키지 `psycopg` 가 더해졌습니다. `shop.db` 는 이제 쓰지 않으므로 지웁니다
+- [ ] 패키지 파일 둘을 다시 복사하고 설치하기. PostgreSQL 에 연결하는 패키지 `psycopg` 가 더해졌습니다. `shop.db` 와 Streamlit 화면 `front/` 는 이제 쓰지 않으므로 지웁니다. 화면은 6단계에서 Next.js 로 바꿉니다
 
   ```bash
   cp ../sesac-step3-practice/pyproject.toml .
   cp ../sesac-step3-practice/uv.lock .
   uv sync
-  git rm shop.db
+  git rm -r shop.db front
   ```
 
 - [ ] 탐색기의 `shop-ci` 폴더 맨 위에 `Dockerfile`, `compose.yaml`, `nginx.conf` 가 있는지 보고 commit 하기
@@ -76,7 +76,7 @@
 <details>
 <summary><b>shop-ci 저장소가 없으면</b> (눌러서 펼치기)</summary>
 
-오늘 폴더에는 어제 실습을 마친 코드가 모두 들어 있습니다. 위의 02절 대신 아래 순서로 새 저장소를 만듭니다.
+오늘 폴더에는 어제 실습을 마친 코드가 모두 들어 있습니다. 위에서 19일차 폴더를 받은 뒤, 나머지 항목 대신 아래 순서로 새 저장소를 만듭니다.
 
 - [ ] GitHub 에서 `shop-ci` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
 - [ ] 오늘 폴더와 패키지 파일 셋을 새 폴더 `shop-ci` 로 복사하기
@@ -115,6 +115,7 @@
 | 3 | Dockerfile 을 채워 쇼핑몰 이미지 만들기 | [3단계](docs/deploy/3_dockerfile.md) | 1 |
 | 4 | nginx, 앱, PostgreSQL 을 Compose 로 함께 실행하고 배포 주소로 접속하기 | [4단계](docs/deploy/4_compose.md) | 2 |
 | 5 | main 에 병합하면 이미지를 GHCR 에 올리고 VM 에 자동으로 배포하기 | [5단계](docs/deploy/5_ghcr_cd.md) | 3 |
+| 6 | Next.js 화면을 내 컴퓨터에서 실행하고, Vercel 에 배포해 백엔드에 연결하기 | 실습 저장소의 `내작업/day19_Docker_CD/day19_02_shop_front/README.md` | 4 |
 
 명령을 실행하는 곳은 둘입니다. 교재의 명령 위에 **내 컴퓨터** 또는 **VM** 이라고 적었습니다.
 
@@ -130,6 +131,7 @@
 - [ ] 컨테이너를 지우고 다시 만들어도 주문과 상담 대화가 남아 있습니다
 - [ ] PR 에서는 `check` 만 실행되고, main 에 병합하면 `image` 와 `deploy` 까지 실행됩니다
 - [ ] `/version` 의 `git_sha` 가 main 의 마지막 commit 과 같습니다
+- [ ] 내 컴퓨터와 Vercel 에서 실행한 화면 모두 로그인, 주문, 상담이 됩니다
 
 VM 은 켜져 있는 동안 요금이 나옵니다. 과제 채점이 끝난 뒤 쓰지 않을 때는 [VM 준비](https://sookmyung-sesac-ai-classroom.vercel.app/docs/guide-vm-setup) 문서의 순서대로 중지합니다.
 

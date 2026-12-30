@@ -63,9 +63,9 @@ def require_admin(user: UserDep) -> None:
 
 
 # ---------- 설명: 서비스 API 키 ----------
-# 서비스 API 키: 서비스를 쓰도록 허락한 사람에게만 알려 주는 비밀 값입니다. 요청 헤더 X-API-Key 에 넣어 보냅니다
-# 로그인 토큰은 회원마다 다르고, 서비스 API 키는 서비스에 하나입니다. 서버의 값은 .env 의 SERVICE_API_KEY 입니다
-# 회원 가입은 누구나 할 수 있으므로, 비용이 드는 상담은 로그인만으로 막을 수 없습니다
+# 서비스 API 키: 우리 백엔드에 요청하는 프로그램(Next.js 서버, requests.http)이 헤더 X-API-Key 에 넣어 보내는 비밀 값입니다
+# 로그인 토큰은 어느 회원인지, 서비스 API 키는 허락한 프로그램인지 확인합니다. 서버의 값은 .env 의 SERVICE_API_KEY 입니다
+# 회원 가입은 누구나 할 수 있으므로, 비용이 드는 상담은 로그인만으로 막을 수 없습니다. 이 키는 화면을 거치지 않고 백엔드에 직접 보내는 요청을 막습니다
 # APIKeyHeader: 정해 둔 이름의 헤더에서 값을 꺼냅니다. /docs 의 Authorize 에 입력 칸이 생깁니다
 service_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 

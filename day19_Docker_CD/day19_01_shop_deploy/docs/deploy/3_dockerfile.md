@@ -14,10 +14,13 @@
 | 2 | 패키지 목록 `pyproject.toml`, `uv.lock` 복사 | `COPY` |
 | 3 | 패키지 설치 | `RUN`(TODO 1-1) |
 | 4 | 코드 복사 | `COPY`(TODO 1-2) |
-| 5 | 이미지를 만든 commit 번호 담기 | `ARG`, `ENV` |
-| 6 | 컨테이너를 시작할 때 실행할 명령 적기 | `CMD`(TODO 1-3) |
+| 5 | 이미지를 만든 코드의 commit 번호 담기 | `ARG`, `ENV` |
+| 6 | 일반 사용자 `shop` 을 만들고, 앱을 그 사용자로 실행하기 | `RUN`, `USER` |
+| 7 | 컨테이너를 시작할 때 실행할 명령 적기 | `CMD`(TODO 1-3) |
 
 Docker 는 명령마다 결과를 저장해 두고, 다시 빌드할 때는 명령이나 복사할 파일이 바뀐 곳부터 아래의 명령을 모두 새로 실행합니다. 이렇게 저장해 둔 결과를 **빌드 캐시**라고 합니다. 패키지 목록을 코드보다 먼저 복사하면, 코드만 고쳤을 때 패키지를 다시 설치하지 않습니다.
+
+사용자를 정하지 않으면 컨테이너의 명령은 관리자 `root` 로 실행됩니다. 앱에 보안 문제가 생겨도 이미지 안의 코드와 프로그램을 바꾸지 못하도록, 데이터를 저장하는 `var` 폴더에만 쓸 수 있는 일반 사용자로 실행합니다.
 
 `.dockerignore` 에 적은 파일은 이미지에 들어가지 않습니다. API 키가 든 `.env` 와 실행에 필요 없는 `tests`, `docs` 가 적혀 있습니다.
 
@@ -68,6 +71,15 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   ```bash
   docker run --rm shop python --version
   docker run --rm shop ls -a
+  ```
+
+- [ ] 앱을 실행하는 사용자가 `shop` 인지 보기. 이어서 코드가 있는 `/app` 폴더에 파일을 만들려고 하면 `Permission denied` 가 나와야 합니다
+
+  **VM**
+
+  ```bash
+  docker run --rm shop whoami
+  docker run --rm shop touch test.txt
   ```
 
 쇼핑몰은 PostgreSQL 이 있어야 켜집니다. 4단계에서 PostgreSQL 과 nginx 컨테이너를 더해 함께 실행합니다.

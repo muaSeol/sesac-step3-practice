@@ -63,9 +63,9 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
 | 줄 | 값 | 쓰는 곳 |
 |---|---|---|
 | `UPSTAGE_API_KEY`, `TIMELY_API_KEY` | 실습 저장소의 `.env` 에 있는 값 | VM 의 앱 |
-| `SERVICE_API_KEY` | 새로 만든 첫 번째 값 | VM 의 앱, 내 컴퓨터의 상담 화면과 `requests.http` |
+| `SERVICE_API_KEY` | 새로 만든 첫 번째 값 | VM 의 앱, 내 컴퓨터의 `requests.http`, 6단계의 Next.js 서버 |
 | `DB_PASSWORD` | 새로 만든 두 번째 값 | VM 의 앱과 PostgreSQL |
-| `API_URL` | `http://고정외부IP` | 내 컴퓨터의 상담 화면과 `requests.http` |
+| `API_URL` | `http://고정외부IP` | 내 컴퓨터의 `requests.http`, 6단계의 Next.js 서버 |
 
 - [ ] 실습 저장소의 `.env` 를 복사하고, `SERVICE_API_KEY` 와 `DB_PASSWORD` 로 쓸 값 두 개 만들기
 
@@ -145,7 +145,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
 
 ## 07. 배포 주소로 확인하기
 
-상담 요청을 보낼 때마다 모델 비용이 듭니다. 회원 가입은 누구나 할 수 있어, 로그인만으로는 허락하지 않은 사람의 상담 요청을 막을 수 없습니다. 그래서 허락한 사람에게만 알려 주는 **서비스 API 키**도 확인합니다. `UPSTAGE_API_KEY` 는 우리 앱이 모델을 호출할 때 쓰는 키이고, 서비스 API 키는 다른 사람이 우리 서비스에 요청할 때 쓰는 키입니다. 확인하는 코드는 `app/api/deps.py` 의 `require_service_api_key` 이고, `app/main.py` 에서 상담과 관리자 라우터에 붙였습니다.
+상담 요청을 보낼 때마다 모델 비용이 듭니다. 회원 가입은 누구나 할 수 있어, 로그인만으로는 우리 화면을 거치지 않고 백엔드에 직접 보내는 상담 요청을 막을 수 없습니다. 그래서 **서비스 API 키**도 확인합니다. 서비스 API 키는 우리 백엔드에 요청하는 프로그램이 보내는 비밀 값입니다. 지금은 `requests.http` 가, 6단계부터는 Next.js 서버가 보냅니다. 브라우저에는 보내지 않습니다. `UPSTAGE_API_KEY` 는 우리 앱이 모델을 호출할 때 쓰는 키입니다. 확인하는 코드는 `app/api/deps.py` 의 `require_service_api_key` 이고, `app/main.py` 에서 상담과 관리자 라우터에 붙였습니다.
 
 - [ ] VS Code 에서 `requests.http` 를 열고 위에서부터 차례로 **Send Request** 누르기
 
@@ -156,14 +156,6 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   | 서비스 API 키가 맞는 상담 | 200 과 모델의 답 |
   | 서비스 API 키는 맞지만 로그인하지 않은 상담 | 401 `로그인이 필요합니다.` |
   | 주문하기, 내 주문 | 200. 처음 한 주문은 6번으로 저장됨 |
-
-- [ ] 상담 화면을 내 컴퓨터에서 실행해 배포한 서비스에 질문하기
-
-  **내 컴퓨터**
-
-  ```bash
-  uv run streamlit run front/app.py
-  ```
 
 `http` 로 보내는 비밀번호와 토큰은 암호화되지 않습니다. 이 서비스에 가입할 때는 평소 쓰는 비밀번호를 쓰지 않습니다.
 
@@ -209,7 +201,7 @@ DB 를 쓰는 테스트는 PostgreSQL 이 있어야 실행됩니다. 내 컴퓨�
 | `The "DB_PASSWORD" variable is not set` | `.env` 에 `DB_PASSWORD` 줄이 있는지, `scp` 로 복사했는지 |
 | 브라우저에 `404 Not Found` 와 `nginx` 가 보임 | TODO 2-4. `nginx.conf` 를 고친 뒤 `docker compose restart nginx` |
 | `502 Bad Gateway` | 앱이 켜지는 중이면 20초 뒤 새로고침. 계속 나오면 `docker compose logs app --tail 50` |
-| 앱의 로그에 `password authentication failed`, `PoolTimeout` | DB 를 처음 만든 뒤 `DB_PASSWORD` 를 바꿈. `docker compose down -v` 로 볼륨까지 지우고 다시 실행. 저장한 주문과 대화도 지워짐 |
+| 앱의 로그에 `password authentication failed`, `PoolTimeout` | DB 를 처음 만든 뒤 `DB_PASSWORD` 를 바꿈. 처음 값으로 되돌리기. 처음 값을 모르면 `docker compose down -v` 로 볼륨까지 지우고 다시 실행. 저장한 주문과 대화도 지워짐 |
 | 지우고 다시 실행하면 주문이 사라짐 | TODO 2-3 의 볼륨 |
 | 서비스 API 키를 넣었는데 401 `서비스 API 키가 필요합니다.` | `.env` 의 `SERVICE_API_KEY` 를 고친 뒤 `scp` 로 다시 복사하고 VM 에서 `docker compose up -d` 를 실행했는지 |
 | 상담이 500 | `docker compose logs app --tail 50` 의 마지막 오류. `401 Unauthorized` 이면 `.env` 의 API 키 |

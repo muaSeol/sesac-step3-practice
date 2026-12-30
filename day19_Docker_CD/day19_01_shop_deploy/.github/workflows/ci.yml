@@ -75,10 +75,10 @@ jobs:
 
       - name: 이미지 빌드하고 올리기
         # TODO 3-3: echo 줄을 지우고, 아래 명령 두 개를 한 줄에 하나씩 적습니다
-        # commit 번호를 담아 이미지를 빌드하고 태그 두 개를 붙이는 명령
-        #   docker build --build-arg GIT_SHA=$GITHUB_SHA -t $IMAGE:latest -t $IMAGE:$GITHUB_SHA .
-        # 이 이름의 태그를 모두 GHCR 에 올리는 명령
-        #   docker push --all-tags $IMAGE
+        # commit 번호를 담아 이미지를 빌드하고, commit 번호를 태그로 붙이는 명령
+        #   docker build --build-arg GIT_SHA=$GITHUB_SHA -t $IMAGE:$GITHUB_SHA .
+        # 만든 이미지를 GHCR 에 올리는 명령
+        #   docker push $IMAGE:$GITHUB_SHA
         run: |
           echo "TODO 3-3 을 채웁니다"
 
@@ -98,9 +98,23 @@ jobs:
             cd ~/shop-ci
 
             # compose.yaml 과 nginx.conf 를 main 과 똑같이 맞춥니다. git 이 관리하지 않는 .env 는 그대로 둡니다
+            PREVIOUS=$(git rev-parse HEAD)  # 마지막으로 배포한 commit. 배포에 실패하면 두 파일을 이 commit 으로 되돌립니다
             git fetch origin main
             git reset --hard origin/main
             export DEPLOYED_AT=$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S')  # 배포하는 시각(한국 시각)
+            export IMAGE_TAG=${{ github.sha }}  # 이번 commit 의 번호. compose.yaml 의 app 이 이 태그의 이미지를 씁니다
+
+            # rollback: 배포에 실패하면 실행하는 함수입니다. 마지막으로 배포에 성공한 설정과 이미지(latest)로 다시 실행합니다
+            rollback() {
+              set +e  # 되돌리는 동안에는 명령 하나가 실패해도 끝까지 실행합니다
+              docker compose ps  # 공개 저장소의 로그는 누구나 보므로 컨테이너의 상태만 출력합니다
+              docker compose logs app --tail 50 > ~/deploy-failed.log  # 앱의 로그는 VM 에 저장합니다
+              git reset --hard $PREVIOUS
+              IMAGE_TAG=latest docker compose up -d --no-build
+              docker compose restart nginx
+              echo "배포에 실패해 이전 버전으로 되돌렸습니다. 앱의 로그는 VM 의 ~/deploy-failed.log 에 있습니다"
+            }
+            trap rollback EXIT  # 배포에 성공하기 전에 스크립트가 끝나면 rollback 을 실행합니다
 
             # TODO 3-4: 새 이미지를 받아 실행합니다. 아래 명령 두 개를 한 줄에 하나씩 적습니다
             # compose.yaml 의 app 에 적은 이미지를 GHCR 에서 받는 명령
@@ -114,12 +128,18 @@ jobs:
             for i in $(seq 1 60); do
               if curl -fs http://localhost/health; then
                 curl -fs http://localhost/version | grep "${{ github.sha }}" || { echo "실행 중인 코드가 이번에 배포한 commit 이 아닙니다"; exit 1; }
+                trap - EXIT  # 배포에 성공했으므로 되돌리지 않습니다
+                # 이 이미지를 VM 의 latest 로 정합니다. 다음 배포에 실패하면 이 이미지로 되돌립니다
+                repository=${{ github.repository }}
+                IMAGE=ghcr.io/${repository,,}
+                docker tag $IMAGE:$IMAGE_TAG $IMAGE:latest
+                # 이보다 먼저 만든 쇼핑몰 이미지를 VM 에서 지웁니다. GHCR 에는 남아 있습니다
+                docker images -q --filter before=$IMAGE:latest $IMAGE | sort -u | xargs -r docker rmi -f
+                docker image prune -f
                 echo "배포 성공"
-                docker image prune -f  # 새 이미지로 바뀌어 쓰지 않는 이전 이미지를 지웁니다
                 exit 0
               fi
               sleep 2
             done
-            docker compose ps  # 공개 저장소의 로그는 누구나 보므로 컨테이너의 상태만 출력합니다
-            echo "/health 가 2분 안에 응답하지 않았습니다. VM 에서 docker compose logs --tail 50 으로 로그를 봅니다"
+            echo "/health 가 2분 안에 응답하지 않았습니다"
             exit 1
