@@ -50,11 +50,11 @@
   npm --version
   ```
 
-- [ ] 이 폴더를 `shop-backend` 옆에 `shop-front` 라는 이름으로 복사하기
+- [ ] 이 폴더를 복사해 `shop-front` 폴더 만들기. `shop-backend` 와 같은 `sesac` 폴더 안에 생깁니다
 
   ```bash
-  cd ~/sesac
-  cp -r sesac-step3-practice/내작업/day19_Docker_CD/day19_02_shop_front shop-front
+  cd ~/sesac/sesac-step3-practice
+  uv run 복사.py shop-front
   ```
 
 - [ ] VS Code 에서 `shop-front` 폴더를 열고 새 터미널에서 패키지 설치하기
@@ -86,12 +86,9 @@
 
 ## 03. 내 컴퓨터에서 실행하기
 
-- [ ] `shop-front` 폴더에 `.env.local` 파일을 만들고 두 줄 적기. 값은 `shop-backend/.env` 에서 같은 이름의 줄을 찾아 옮깁니다. `.env.local` 은 Next.js 가 읽는 환경 파일이고 저장소에 올라가지 않습니다
+- [ ] `shop-front` 폴더의 `.env.local` 을 열어 `API_URL` 과 `SERVICE_API_KEY` 에 값이 있는지 보기. `복사.py` 가 `shop-backend/.env` 의 값을 넣어 둡니다. 비어 있으면 같은 값을 적습니다
 
-  ```text
-  API_URL=http://고정외부IP
-  SERVICE_API_KEY=서비스 API 키
-  ```
+  `.env.local` 은 `shop-backend` 의 `.env` 와 같은 역할입니다. Next.js 프로젝트에서는 내 컴퓨터에서만 쓰는 값을 이 이름의 파일에 적습니다. 폴더마다 환경 파일은 하나이고, 둘 다 저장소에 올라가지 않습니다.
 
 - [ ] 개발 서버를 실행하고 브라우저에서 `http://localhost:3000` 열기. 코드를 고치면 화면에 바로 반영되고, 끝낼 때는 `Ctrl+C` 를 누릅니다
 

@@ -143,7 +143,7 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
 | `/health 가 2분 안에 응답하지 않았습니다` | 새 앱이 응답하지 않아 이전 버전으로 되돌림. VM 에서 `tail -50 ~/deploy-failed.log` 로 새 앱의 로그 보기 |
 | PR 에 `check` 가 나오지 않고 Actions 에 `workflow file issue` | `ci.yml` 의 들여쓰기 |
 
-다음은 배포한 백엔드에 Next.js 화면을 연결하는 6단계입니다. 실습 저장소의 `내작업/day19_Docker_CD/day19_02_shop_front/README.md` 를 엽니다.
+다음은 배포한 백엔드에 Next.js 화면을 연결하는 6단계입니다. 실습 저장소의 `day19_Docker_CD/day19_02_shop_front/README.md` 를 엽니다.
 
 ## 06. 응용(선택): 고친 코드를 배포하고 되돌리기
 

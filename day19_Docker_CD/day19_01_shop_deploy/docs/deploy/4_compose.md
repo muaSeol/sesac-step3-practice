@@ -58,33 +58,28 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
 
 ## 04. 환경 파일 만들기
 
-`.env` 는 저장소에 올리지 않으므로 `git pull` 로 받을 수 없습니다. 내 컴퓨터에서 만들고, SSH 로 파일을 복사하는 명령 `scp` 로 VM 에 보냅니다.
+`.env.example` 은 필요한 환경 변수의 이름을 알려 주는 예시라 저장소에 올립니다. 실제 값이 든 `.env` 는 `.gitignore` 에 적어 올리지 않으므로 `git pull` 로 받을 수 없습니다. 그래서 내 컴퓨터에서 값을 채우고, SSH 로 파일을 복사하는 명령 `scp` 로 VM 에 보냅니다.
 
 | 줄 | 값 | 쓰는 곳 |
 |---|---|---|
-| `UPSTAGE_API_KEY`, `TIMELY_API_KEY` | 실습 저장소의 `.env` 에 있는 값 | VM 의 앱 |
+| `UPSTAGE_API_KEY`, `TIMELY_API_KEY` | 시작할 때 `복사.py` 가 실습 저장소의 `.env` 에서 복사해 둠 | VM 의 앱 |
 | `SERVICE_API_KEY` | 새로 만든 첫 번째 값 | VM 의 앱, 내 컴퓨터의 `requests.http`, 6단계의 Next.js 서버 |
 | `DB_PASSWORD` | 새로 만든 두 번째 값 | VM 의 앱과 PostgreSQL |
 | `API_URL` | `http://고정외부IP` | 내 컴퓨터의 `requests.http`, 6단계의 Next.js 서버 |
 
-- [ ] 실습 저장소의 `.env` 를 복사하고, `SERVICE_API_KEY` 와 `DB_PASSWORD` 로 쓸 값 두 개 만들기
+`SERVICE_API_KEY` 는 다른 서비스에서 발급받지 않고 내가 직접 만듭니다. 백엔드와 Next.js 서버에 같은 값을 넣으면, 백엔드는 요청에 담긴 값이 같을 때만 답합니다.
+
+- [ ] `SERVICE_API_KEY` 와 `DB_PASSWORD` 에 쓸 값 두 개 만들기
 
   **내 컴퓨터**
 
   ```bash
-  cp ../sesac-step3-practice/.env .env
   uv run python -c "import secrets; print(secrets.token_hex(16)); print(secrets.token_hex(16))"
   ```
 
-- [ ] VS Code 에서 `shop-backend/.env` 를 열고 아래 세 줄을 더해 저장하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다
+- [ ] VS Code 에서 `shop-backend` 폴더의 `.env` 를 열고, 표를 보며 `SERVICE_API_KEY`, `DB_PASSWORD`, `API_URL` 의 값을 채워 저장하기
 
-  ```text
-  SERVICE_API_KEY=첫 번째 값
-  DB_PASSWORD=두 번째 값
-  API_URL=http://고정외부IP
-  ```
-
-- [ ] `.env` 를 VM 의 `~/shop-backend` 폴더로 복사하기
+- [ ] `.env` 를 VM 의 `~/shop-backend` 폴더로 복사하기. Mac 과 Windows(PowerShell)에서 명령이 같습니다
 
   **내 컴퓨터**
 
@@ -98,7 +93,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
 
   ```bash
   cd ~/shop-backend
-  cut -d= -f1 .env
+  grep -o '^[A-Z_]*' .env
   ```
 
 `.env` 를 고칠 때는 내 컴퓨터에서 고쳐 `scp` 로 다시 복사하고, VM 에서 `docker compose up -d` 를 실행합니다.

@@ -94,7 +94,7 @@ git push -u origin main
 
 ### 18일차의 새 저장소
 
-18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 과제는 `idol-chatbot`에서 이어서 하고, 실습 01, 실습 02, 과제의 Next.js 화면은 새 저장소 `shop-backend`, `shop-front`, `idol-front`를 만들어 합니다.
+18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 과제는 `idol-chatbot`에서 이어서 하고, 실습 01, 실습 02, 과제의 Next.js 화면은 새 저장소 `shop-backend`, `shop-front`, `idol-front`를 만들어 합니다. 파일은 `uv run 복사.py shop-backend`처럼 폴더 이름을 적어 복사합니다.
 
 ## 꼬였을 때
 
@@ -107,6 +107,7 @@ git push -u origin main
 pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
 .venv/                      uv sync 가 만드는 파이썬 환경
 업데이트.py                 새 자료 받기, 환경 맞추기, 내작업 복사
+복사.py                     19일차 실습 파일을 새 저장소 폴더로 복사
 day16_FastAPI_Layered/      16일차 원본(고치지 않음)
 day17_LangGraph_SSE/        17일차 원본(고치지 않음)
 day18_CI/                   18일차 원본(고치지 않음)

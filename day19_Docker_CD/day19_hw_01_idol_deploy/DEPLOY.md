@@ -82,9 +82,7 @@ idol-front/               # 5단계에서 새로 만드는 저장소
 - [ ] 같은 터미널에서 오늘의 안내와 규칙, 그림 복사하기
 
   ```bash
-  cp ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/DEPLOY.md .
-  cp ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/AGENTS.md .
-  cp ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/images/deploy.svg images
+  uv run ../sesac-step3-practice/복사.py idol-chatbot
   ```
 
 - [ ] VS Code 의 **File > Open Folder** 로 `idol-chatbot` 폴더를 열고, Codex 에서 새 대화 시작하기. 이제부터 이 폴더의 `DEPLOY.md` 에 기록합니다
@@ -94,7 +92,7 @@ idol-front/               # 5단계에서 새로 만드는 저장소
 
 `start_code` 폴더에는 어제 과제를 마친 상태의 챗봇이 들어 있습니다. 내 상태에 맞는 순서를 고릅니다.
 
-**`idol-chatbot` 의 main 을 GitHub 에 push 한 적이 있으면:** 위의 첫 단계로 브랜치 `deploy` 를 만든 뒤, 내가 만든 코드를 지웁니다. 지운 파일은 Git 기록에 남아 있습니다.
+**`idol-chatbot` 의 main 을 GitHub 에 push 한 적이 있으면:** 위의 첫 단계로 브랜치 `deploy` 를 만든 뒤, 내가 만든 코드를 지웁니다. commit 한 파일은 Git 기록에 남아 있습니다.
 
 ```bash
 rm -r app
@@ -105,16 +103,8 @@ rm -r .github
 
 이어서 `start_code` 를 복사하고, 위의 안내와 규칙, 그림 복사 단계로 갑니다.
 
-Mac:
-
 ```bash
-cp -r ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/start_code/. .
-```
-
-Windows(PowerShell):
-
-```powershell
-cp -r -Force ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/start_code/* .
+uv run ../sesac-step3-practice/복사.py idol-start
 ```
 
 어제 Rulesets 에서 고른 검사와 이름이 다르면 PR 을 병합할 수 없습니다. PR 을 열어 새 검사가 한 번 실행된 뒤, Rulesets 에서 그 검사로 바꿉니다.
@@ -189,13 +179,7 @@ git switch -c deploy
   uv run python -c "import secrets; print(secrets.token_hex(16))"
   ```
 
-- [ ] 실습 저장소 맨 위의 `.env` 를 `idol-chatbot` 폴더에 복사하기. 어제 복사했으면 건너뜁니다
-
-  ```bash
-  cp ../sesac-step3-practice/.env .
-  ```
-
-- [ ] `idol-chatbot` 의 `.env` 에 아래 세 줄을 더하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다. 매니저 비밀번호는 평소에 쓰지 않는 영문과 숫자 12자 이상으로 정합니다
+- [ ] `idol-chatbot` 의 `.env` 에 아래 세 줄을 더하기. `.env` 가 없었으면 03절의 복사 명령이 실습 저장소의 `.env` 를 복사해 두었습니다. 같은 이름의 줄이 이미 있으면 값만 바꿉니다. 매니저 비밀번호는 평소에 쓰지 않는 영문과 숫자 12자 이상으로 정합니다
 
   ```text
   SERVICE_API_KEY=방금 만든 값
@@ -360,7 +344,7 @@ git switch -c deploy
   node --version
   npx --yes create-next-app@16 idol-front --yes --empty
   cd idol-front
-  cp ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/idol-front/AGENTS.md .
+  uv run ../sesac-step3-practice/복사.py idol-front
   ```
 
 - [ ] GitHub 에서 `idol-front` 저장소를 README 없이 **Public** 으로 만들고, `idol-front` 폴더의 코드 올리기

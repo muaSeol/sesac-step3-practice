@@ -11,6 +11,7 @@
 | `Dockerfile` | 쇼핑몰 이미지를 만드는 순서 | TODO 1 |
 | `.dockerignore` | 이미지에 넣지 않을 파일의 목록 | - |
 | `pyproject.toml`, `uv.lock` | 패키지 목록. PostgreSQL 에 연결하는 `psycopg` 를 더함 | - |
+| `.env.example` | 환경 파일의 예시. 실제 값은 저장소에 올리지 않는 `.env` 에 적음 | - |
 | `compose.yaml` | 세 컨테이너(nginx, app, db)를 실행하는 설정 | TODO 2-1 ~ 2-3 |
 | `nginx.conf` | nginx 가 요청을 앱에 전달하는 설정 | TODO 2-4 |
 | `.github/workflows/ci.yml` | 어제 만든 검사 job `check` 아래에 이미지 job 과 배포 job 을 더함 | TODO 3 |
@@ -25,19 +26,17 @@
 
 오늘 실습은 새 저장소 `shop-backend` 에서 합니다. 오늘 폴더에는 어제의 코드, 테스트, CI 워크플로가 모두 들어 있습니다. 어제의 `shop-ci` 저장소는 고치지 않습니다.
 
-- [ ] 실습 저장소에서 19일차 폴더 받기
+- [ ] 새 자료를 받고, 실습 폴더를 복사해 `shop-backend` 폴더 만들기
 
   ```bash
   cd ~/sesac/sesac-step3-practice
   uv run 업데이트.py
+  uv run 복사.py shop-backend
   ```
 
-- [ ] 받은 폴더를 `shop-backend` 라는 이름으로 복사하기
+  `sesac` 폴더 안에 `shop-backend` 폴더가 생깁니다. 패키지 목록과 `.env` 도 들어 있습니다. `.env` 에는 실습 저장소의 `.env` 에 있는 API 키가 복사돼 있고, `.gitignore` 에 적혀 있어 GitHub 에 올라가지 않습니다.
 
-  ```bash
-  cd ~/sesac
-  cp -r sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy shop-backend
-  ```
+  Windows 에서는 PowerShell 터미널을 씁니다. 줄 앞이 `PS` 로 시작하지 않으면, 터미널 오른쪽 위의 `+` 옆 화살표를 눌러 **PowerShell** 을 고릅니다.
 
 - [ ] VS Code 에서 `shop-backend` 폴더를 열고 새 터미널에서 패키지 설치하기. 내 컴퓨터에서 실행하는 명령은 모두 이 폴더에서 실행합니다
 
@@ -78,7 +77,7 @@ SQLite 파일 `shop.db` 와 Streamlit 화면 `front/` 는 오늘 폴더에 없�
 | 3 | Dockerfile 을 채워 쇼핑몰 이미지 만들기 | [3단계](docs/deploy/3_dockerfile.md) | 1 |
 | 4 | nginx, 앱, PostgreSQL 을 Compose 로 함께 실행하고 배포 주소로 접속하기 | [4단계](docs/deploy/4_compose.md) | 2 |
 | 5 | main 에 병합하면 이미지를 GHCR 에 올리고 VM 에 자동으로 배포하기 | [5단계](docs/deploy/5_ghcr_cd.md) | 3 |
-| 6 | Next.js 화면을 내 컴퓨터에서 실행하고, Vercel 에 배포해 백엔드에 연결하기 | 실습 저장소의 `내작업/day19_Docker_CD/day19_02_shop_front/README.md` | 4 |
+| 6 | Next.js 화면을 내 컴퓨터에서 실행하고, Vercel 에 배포해 백엔드에 연결하기 | 실습 저장소의 `day19_Docker_CD/day19_02_shop_front/README.md` | 4 |
 
 명령을 실행하는 곳은 둘입니다. 교재의 명령 위에 **내 컴퓨터** 또는 **VM** 이라고 적었습니다.
 

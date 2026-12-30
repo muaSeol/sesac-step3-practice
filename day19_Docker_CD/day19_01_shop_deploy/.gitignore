@@ -6,6 +6,7 @@ checkpoint.db*
 # 키와 가상환경
 .env
 .env.*
+!.env.example
 .venv/
 
 # 파이썬과 검사 도구가 만드는 캐시
