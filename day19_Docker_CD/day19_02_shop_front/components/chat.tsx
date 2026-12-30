@@ -69,7 +69,7 @@ export function Chat() {
         problem = (await response.json()).detail; // 요청을 거절한 이유
       }
     } catch {
-      // 받는 도중에 연결이 끊기면 여기로 옵니다. 위에 적은 안내를 보여 줍니다
+      // 답을 받는 도중에 연결이 끊기면 여기로 옵니다. 화면에 오류 안내를 보여 줍니다
     }
     if (!problem) setMessages((old) => [...old, { role: "assistant", text }]);
     setError(problem);

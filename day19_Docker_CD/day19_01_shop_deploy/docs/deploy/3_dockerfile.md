@@ -14,7 +14,7 @@
 | 2 | 패키지 목록 `pyproject.toml`, `uv.lock` 복사 | `COPY` |
 | 3 | 패키지 설치 | `RUN`(TODO 1-1) |
 | 4 | 코드 복사 | `COPY`(TODO 1-2) |
-| 5 | 이미지를 만든 코드의 commit 번호 담기 | `ARG`, `ENV` |
+| 5 | 이미지로 빌드한 코드의 commit 번호 담기 | `ARG`, `ENV` |
 | 6 | 일반 사용자 `shop` 을 만들고, 앱을 그 사용자로 실행하기 | `RUN`, `USER` |
 | 7 | 컨테이너를 시작할 때 실행할 명령 적기 | `CMD`(TODO 1-3) |
 

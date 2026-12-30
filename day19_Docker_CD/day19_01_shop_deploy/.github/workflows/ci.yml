@@ -133,7 +133,7 @@ jobs:
                 repository=${{ github.repository }}
                 IMAGE=ghcr.io/${repository,,}
                 docker tag $IMAGE:$IMAGE_TAG $IMAGE:latest
-                # 이보다 먼저 만든 쇼핑몰 이미지를 VM 에서 지웁니다. GHCR 에는 남아 있습니다
+                # 이번 이미지보다 먼저 만든 쇼핑몰 이미지를 VM 에서 지웁니다. GHCR 에는 남아 있습니다
                 docker images -q --filter before=$IMAGE:latest $IMAGE | sort -u | xargs -r docker rmi -f
                 docker image prune -f
                 echo "배포 성공"
