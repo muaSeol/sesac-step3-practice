@@ -44,7 +44,7 @@
   ```
 
 - [ ] 처음 접속할 때 나오는 질문에 `yes` 를 입력하기. 줄 앞이 `student@shop-vm:~$` 로 바뀌면, 이 터미널에 입력하는 명령은 VM 에서 실행됩니다
-- [ ] 내 사용자를 `docker` 그룹에 넣기. 이 그룹의 사용자는 `sudo` 없이 `docker` 명령을 씁니다
+- [ ] 내 사용자를 `docker` 그룹에 넣기. Docker 는 관리자 `root` 와 `docker` 그룹 사용자의 명령만 받습니다. 그룹에 넣으면 `sudo` 없이 `docker` 명령을 쓸 수 있습니다
 
   **VM**
 
@@ -62,12 +62,9 @@
   docker compose version
   # 시험용 이미지 hello-world 를 받아 실행합니다. --rm: 끝나면 컨테이너를 지웁니다
   docker run --rm hello-world
-  # VM 에 설치된 파이썬의 버전을 봅니다
-  python3 --version
   ```
 
 - [ ] `Hello from Docker!` 가 나오는지 보기
-- [ ] VM 의 파이썬 버전 보기. 쇼핑몰이 쓰는 3.12 가 아니라 3.11 입니다. 3단계에서 파이썬 3.12 를 이미지에 담으므로 VM 에는 따로 설치하지 않습니다
 
 | 보이는 것 | 할 일 |
 |---|---|
