@@ -1,0 +1,12 @@
+# 실행: docker compose up -d --build   로그: docker compose logs --tail 50
+name: mini-app  # 쇼핑몰(shop), 챗봇(idol)과 다른 이름
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8002:8000"  # VM 의 포트:컨테이너의 포트
+    env_file:
+      - path: .env
+        format: raw  # 값의 $ 를 바꾸지 않고 그대로 전달합니다

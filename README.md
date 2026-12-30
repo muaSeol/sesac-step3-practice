@@ -55,7 +55,7 @@ cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
 uv run uvicorn 01_first_app:app
 ```
 
-`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차부터의 명령은 실습 폴더의 `README.md`에 있습니다. 19일차는 18일차에 만든 저장소에서 합니다. 실습 01의 파일은 `shop-ci`로, 과제 안내 파일은 `idol-chatbot`으로 복사합니다. 실습 02의 화면은 새 저장소 `shop-front`로 만듭니다.
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차부터의 명령은 실습 폴더의 `README.md`에 있습니다. 19일차는 18일차에 만든 저장소에서 합니다. 실습 01의 파일은 `shop-ci`로, 과제 안내 파일은 `idol-chatbot`으로 복사합니다. 실습 02와 과제의 화면은 새 저장소 `shop-front`, `idol-front`로 만듭니다.
 
 - VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
 
@@ -94,7 +94,7 @@ git push -u origin main
 
 ### 18일차의 새 저장소
 
-18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 실습 01과 과제도 이 두 저장소에서 이어서 하고, 실습 02의 Next.js 화면은 새 저장소 `shop-front`를 만들어 합니다.
+18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 실습 01과 과제도 이 두 저장소에서 이어서 하고, 실습 02와 과제의 Next.js 화면은 새 저장소 `shop-front`, `idol-front`를 만들어 합니다.
 
 ## 꼬였을 때
 
@@ -129,5 +129,6 @@ day19_Docker_CD/            19일차 원본(고치지 않음)
   day19_Docker_CD/
     day19_01_shop_deploy/      실습 01 쇼핑몰 배포와 CD(shop-ci 로 복사해 씀, docs/deploy/ 교재)
     day19_02_shop_front/       실습 02 쇼핑몰의 Next.js 화면과 Vercel 배포(shop-front 저장소로 만들어 씀)
-    day19_hw_01_idol_deploy/   과제 01 바이브코딩 버추얼 아이돌 챗봇 배포와 CD(idol-chatbot 으로 복사해 씀)
+    day19_hw_01_idol_deploy/   과제 01 바이브코딩 버추얼 아이돌 챗봇 배포와 CD, Next.js 화면(idol-chatbot, idol-front)
+    day19_weekend_miniapp/     주말 과제 미니 앱의 배포 파일(sesac-miniapp 으로 복사해 씀)
 ```

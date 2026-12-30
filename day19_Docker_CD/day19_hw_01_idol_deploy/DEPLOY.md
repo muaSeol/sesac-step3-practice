@@ -1,29 +1,42 @@
 # 19일차 과제 01 바이브코딩 버추얼 아이돌 챗봇 배포와 CD
 
-어제 테스트와 CI 를 붙인 `idol-chatbot` 저장소의 챗봇을 nginx 뒤에 두어 내 VM 에 쇼핑몰과 함께 배포하고, main 에 병합하면 자동으로 다시 배포되게 합니다. 이때 GitHub Actions 가 만든 이미지를 GHCR(GitHub 의 컨테이너 이미지 저장소)에 올리고 VM 이 받습니다. 챗봇의 기능은 그대로 두고 배포에 필요한 것만 더합니다.
+어제 테스트와 CI 를 붙인 `idol-chatbot` 저장소의 챗봇을 nginx 뒤에 두어 내 VM 에 쇼핑몰과 함께 배포하고, main 에 병합하면 자동으로 다시 배포되게 합니다. 이때 GitHub Actions 가 만든 이미지를 GHCR(GitHub 의 컨테이너 이미지 저장소)에 올리고 VM 이 받습니다. 이어서 Streamlit 화면을 Next.js 로 새로 만들어 Vercel 에 배포하고, VM 의 챗봇과 통신하게 합니다. 챗봇의 기능은 그대로 둡니다.
 
-<img src="images/deploy.svg" width="720" alt="PR 에서 검사하고 main 에 병합하면 이미지를 빌드해 GHCR 에 올리고 VM 이 받아 실행함. VM 하나에서 쇼핑몰은 80 포트, 챗봇은 8001 포트의 nginx 를 거쳐 챗봇 앱이 응답하고, 회원과 대화는 볼륨에 저장함">
+<img src="images/deploy.svg" width="720" alt="PR 에서 검사하고 main 에 병합하면 이미지를 빌드해 GHCR 에 올리고 VM 이 받아 실행함. VM 하나에서 쇼핑몰은 80 포트, 챗봇은 8001 포트의 nginx 를 거쳐 챗봇 앱이 응답하고, 회원과 대화는 볼륨에 저장함. 브라우저는 Vercel 의 Next.js 화면에 요청하고, Next.js 서버가 서비스 API 키를 넣어 챗봇에 요청함">
 
 ## 01. 요구사항
 
-- **대상 사용자:** 배포 주소로 챗봇을 쓰는 팬과, 챗봇의 코드를 고치는 나
+- **대상 사용자:** 배포한 화면으로 챗봇을 쓰는 팬과 매니저, 챗봇의 코드를 고치는 나
 - **해결할 문제:** 챗봇을 내 컴퓨터에서만 쓸 수 있고, 코드를 고칠 때마다 VM 에 손으로 배포해야 합니다
-- **핵심 기능:** VM 에 배포, main 에 병합하면 자동 배포
-- **설계 조건:** 쇼핑몰이 실행 중인 VM 을 함께 씁니다. VM 에는 Codex 가 없습니다
-- **완료 기준:** 작은 변경을 PR 로 병합하면 손대지 않아도 배포 주소에 반영되고, 전에 나눈 대화가 남아 있습니다
+- **핵심 기능:** VM 에 배포, main 에 병합하면 자동 배포, Vercel 에 배포한 Next.js 화면
+- **설계 조건:** 쇼핑몰이 실행 중인 VM 을 함께 씁니다. VM 에는 Codex 가 없습니다. 화면은 새 저장소 `idol-front` 에 만듭니다
+- **완료 기준:** 작은 변경을 PR 로 병합하면 손대지 않아도 배포 주소에 반영되고, 전에 나눈 대화가 남아 있습니다. Vercel 의 화면에서 로그인해 대화할 수 있습니다
 
-### 필수 확인 항목
+### 필수 확인 항목: 챗봇 서버(1~4단계)
 
 | 확인할 항목 | 기대하는 결과 |
 |---|---|
 | 실행 | 쇼핑몰은 80 포트, 챗봇은 8001 포트에서 함께 실행됨. 챗봇은 nginx 와 챗봇 앱 두 컨테이너. VM 을 다시 켜도 챗봇이 다시 실행됨 |
 | 상태와 버전 | `/health` 와 `/version` 이 서비스 API 키 없이 응답함. `/health` 는 `{"status": "ok"}` 를 돌려줌. `/version` 은 `git_sha`(배포한 commit)와 `deployed_at`(배포한 시각. VM 을 다시 켜도 바뀌지 않음)을 알려 줌 |
-| 서비스 API 키 | 서비스 API 키(요청 헤더 `X-API-Key`)가 없는 대화 요청과 매니저 요청은 로그인했어도 401. 대화의 모델 호출은 0번. 화면(`front`)과 `requests.http` 는 서비스 API 키를 넣어 보냄 |
-| 주소와 키 | 화면과 `requests.http` 는 API 주소와 서비스 API 키를 `.env` 의 `API_URL`, `SERVICE_API_KEY` 에서 읽음. 서비스 API 키 값은 다른 파일에 적지 않음 |
+| 서비스 API 키 | 서비스 API 키(요청 헤더 `X-API-Key`)가 없는 대화 요청과 매니저 요청은 로그인했어도 401 이고, 모델을 호출하지 않음 |
+| 매니저 계정 | 매니저 비밀번호는 `.env` 의 `MANAGER_PASSWORD`. 어제 코드에 적혀 있던 `manager1234` 로는 로그인되지 않음(401) |
+| 요청 파일 | `requests.http` 는 API 주소, 서비스 API 키, 매니저 비밀번호를 `.env` 의 `API_URL`, `SERVICE_API_KEY`, `MANAGER_PASSWORD` 에서 읽음. 값은 다른 파일에 적지 않음 |
 | 데이터 | 다시 배포해도 회원과 대화가 남음 |
-| 사진 부탁 | VM 에서 사진을 부탁받으면 새 사진 없이, 오류로 끝나지 않고 답함 |
+| 사진 부탁 | VM 에 배포한 챗봇에게 사진을 부탁하면 새 사진 없이 답하고, 오류로 끝나지 않음 |
 | 배포 | main 에 병합하면 검사를 통과한 뒤 GitHub Actions 가 이미지를 빌드해 GHCR 에 올리고, VM 은 받아서 실행함. PR 에서는 배포하지 않음 |
 | 비밀 값 | `.env` 는 GitHub 저장소와 이미지에 없음 |
+
+### 필수 확인 항목: 화면(5단계)
+
+내 컴퓨터의 화면과 Vercel 의 화면에서 모두 확인합니다.
+
+| 확인할 항목 | 기대하는 결과 |
+|---|---|
+| 팬 화면 | 가입, 로그인, 아이돌 고르기, 프로필 사진과 일정, 지난 대화, 실시간으로 나오는 답, 기억한 것 보기와 지우기, 로그아웃이 됨 |
+| 매니저 화면 | 매니저로 로그인했을 때만 일정 등록이 보임. 팬이 일정 등록 요청을 보내면 403 |
+| 로그인 유지 | 새로 고침해도 로그인이 유지됨. 로그인이 만료되면(1시간 뒤, 또는 개발자 도구에서 쿠키를 지운 뒤) 대화를 보냈을 때 로그인 화면이 나옴 |
+| 키와 토큰 | 브라우저가 받은 코드와 보낸 요청에 서비스 API 키가 없음. 브라우저의 자바스크립트가 로그인 토큰을 읽지 못함 |
+| 오류 안내 | VM 에서 챗봇 앱을 멈추면(`docker compose stop app`) 화면에 이유가 나오고, 다시 켜면(`docker compose start app`) 이어서 쓸 수 있음 |
 
 ## 02. 파일 구조
 
@@ -38,10 +51,17 @@ idol-chatbot/
 ├── .dockerignore         # 2단계에서 만듦
 ├── compose.yaml          # 2단계에서 만듦
 ├── nginx.conf            # 2단계에서 만듦
-├── app/, front/, tests/  # 2단계에서 고침
+├── app/, tests/          # 2단계에서 고침
 ├── docs/, requests.http  # 2단계에서 고침
+├── front/                # 어제의 Streamlit 화면. 5단계에서 지움
 ├── outputs/              # 화면 캡처
 └── .github/workflows/    # 4단계에서 CI 워크플로에 자동 배포를 더함
+
+idol-front/               # 5단계에서 새로 만드는 저장소
+├── AGENTS.md             # 화면을 만들 때 Codex 가 지킬 규칙
+├── app/                  # 화면과 Next.js 서버의 코드
+├── vercel.json           # Vercel 의 배포 지역
+└── .env.local            # 챗봇 서버의 주소와 서비스 API 키. 저장소에 올리지 않음
 ```
 
 ## 03. 준비
@@ -125,39 +145,41 @@ git switch -c deploy
 
 ## 04. TODO 정리
 
-1~4단계는 필수입니다. 심화는 선택입니다. 코드 블록 안은 Codex 에게 보낼 말의 예입니다. 복사한 뒤 괄호 부분을 내가 정한 것으로 바꿉니다. 모르는 용어나 근거가 없는 선택이 보이면 정하기 전에 Codex 에게 되묻습니다.
+1~5단계는 필수입니다. 심화는 선택입니다. 코드 블록 안은 Codex 에게 보낼 말의 예입니다. 복사한 뒤 괄호 부분을 내가 정한 것으로 바꿉니다. 모르는 용어나 근거가 없는 선택이 보이면 정하기 전에 Codex 에게 되묻습니다.
 
 **Codex 모델:** 설계와 구현 계획을 받을 때는 모델 버튼에서 **GPT-6.1 Terra High** 로 바꿉니다. 구현과 결과 확인은 평소의 **GPT-6 Luna High** 로 해도 됩니다.
 
 ### 1단계 배포 설계
 
-**목표:** 서비스 API 키를 어느 코드에서 확인할지, 데이터를 어디에 저장할지 정합니다.
+**목표:** 서비스 API 키를 어느 코드에서 확인할지, 매니저 비밀번호를 어떻게 바꿀지, 데이터를 어디에 저장할지 정합니다.
 
 - [ ] Codex 에게 내 설계를 설명하고 보완할 점 묻기
   ```text
-  이 챗봇을 내 VM 에 nginx 와 챗봇 앱 두 컨테이너로 배포하고, 밖에는 8001 포트의 nginx 만 열려고 해. 대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 다시 배포해도 회원과 대화가 남게 (데이터를 저장할 방법)으로 할 거야.
-  DEPLOY.md 01절의 "필수 확인 항목" 표와 app 폴더, docs/api-spec.md 를 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 고치지 마
+  이 챗봇을 내 VM 에 nginx 와 챗봇 앱 두 컨테이너로 배포하고, 밖에는 8001 포트의 nginx 만 열려고 해. 대화 요청과 매니저 요청의 서비스 API 키는 (확인할 계층이나 파일)에서 확인하고, 코드에 적힌 매니저 비밀번호는 .env 의 MANAGER_PASSWORD 에서 읽게 바꿀 거야. 다시 배포해도 회원과 대화가 남게 (데이터를 저장할 방법)으로 할게.
+  DEPLOY.md 01절의 챗봇 서버 확인 항목과 app 폴더, docs/api-spec.md 를 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 고치지 마
   ```
 - [ ] 아래 질문으로 직접 검토하기
 
   | 검토할 것 | 스스로 답할 질문 |
   |---|---|
-  | 서비스 API 키 | 서비스 API 키가 없으면 모델 비용이 드는 요청과, 비밀번호가 공개된 매니저 계정의 요청이 모두 막히는가? |
+  | 서비스 API 키 | 서비스 API 키가 없으면 모델 비용이 드는 요청과 일정을 바꾸는 매니저 요청이 모두 막히는가? |
+  | 매니저 비밀번호 | 이미 만들어진 DB 의 매니저 계정도 새 비밀번호로만 로그인되는가? |
   | 저장 | 컨테이너를 지우고 새로 만들어도 남아야 하는 파일을 모두 컨테이너 밖에 저장하는가? |
   | 이미지 | 이미지에 들어가면 안 되는 파일이 빠져 있는가? |
   | 컨테이너 | 밖에서 바로 접속할 수 있는 것은 8001 포트의 nginx 뿐인가? |
-  | VM | Codex 가 없는 곳에서 사진을 부탁받으면 어떻게 되는가? |
-  | 보완할 점 | Codex 가 알려 준 것이 이 과제에 꼭 필요한가? |
+  | VM | Codex 가 없는 VM 에서 챗봇에게 사진을 부탁하면 어떻게 되는가? |
+  | 보완할 점 | Codex 가 알려 준 보완할 점이 이 과제에 꼭 필요한가? |
 
 - [ ] 보완할 점 가운데 반영할 것을 스스로 고르고, 05절의 "1단계"에 적기
 
 ### 2단계 배포할 수 있게 고치기
 
-**목표:** 서비스 API 키 확인, `/health`, `/version` 을 더하고 데이터를 저장하는 위치를 바꾼 뒤, Dockerfile, compose.yaml, nginx.conf 를 만들어 테스트합니다.
+**목표:** 서비스 API 키 확인, `/health`, `/version` 을 더하고 매니저 비밀번호와 데이터를 저장하는 위치를 바꾼 뒤, Dockerfile, compose.yaml, nginx.conf 를 만들어 테스트합니다.
 
 - [ ] Codex 에게 구현 계획 요청하기. `사용자이름` 자리에는 내 GitHub 사용자 이름을 모두 소문자로 적어 보냅니다
   ```text
-  DEPLOY.md 05절의 1단계를 다시 읽고, 거기 적은 대로 배포에 필요한 코드와 Dockerfile, compose.yaml, nginx.conf 를 만들고 docs/api-spec.md 도 맞춰 고치려고 해. 서비스 API 키 없는 대화와 매니저 요청, 앱을 다시 켠 뒤에 남는 회원과 대화, codex 명령이 없을 때의 사진 부탁은 tests 폴더에 테스트로 더해 줘. 챗봇 이미지 이름은 ghcr.io/사용자이름/idol-chatbot:latest 로 할게.
+  DEPLOY.md 05절의 1단계를 다시 읽고, 거기 적은 대로 배포에 필요한 코드와 Dockerfile, compose.yaml, nginx.conf 를 만들고 docs/api-spec.md 와 requests.http 도 맞춰 고치려고 해. requests.http 는 API 주소, 서비스 API 키, 매니저 비밀번호를 .env 에서 읽게 하고, 서비스 API 키 없이 보내는 요청도 더해 줘.
+  tests 폴더에는 서비스 API 키가 없는 대화와 매니저 요청이 401 인지, 예전 매니저 비밀번호로 로그인되지 않는지, 앱을 다시 켠 뒤에도 회원과 대화가 남는지, codex 명령이 없을 때 사진을 부탁해도 답하는지 확인하는 테스트를 더해 줘. front 폴더는 5단계에서 Next.js 로 새로 만들 거라 고치지 마. 챗봇 이미지 이름은 ghcr.io/사용자이름/idol-chatbot:latest 로 할게.
   구현 계획을 먼저 보여 줘
   ```
 - [ ] 계획이 내가 정한 것과 같은지 읽어 보고, 승인한 뒤 구현하기
@@ -173,10 +195,11 @@ git switch -c deploy
   cp ../sesac-step3-practice/.env .
   ```
 
-- [ ] `idol-chatbot` 의 `.env` 에 아래 두 줄을 더하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다
+- [ ] `idol-chatbot` 의 `.env` 에 아래 세 줄을 더하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다. 매니저 비밀번호는 평소에 쓰지 않는 영문과 숫자 12자 이상으로 정합니다
 
   ```text
   SERVICE_API_KEY=방금 만든 값
+  MANAGER_PASSWORD=새로 정한 매니저 비밀번호
   API_URL=http://127.0.0.1:8001
   ```
 
@@ -189,14 +212,10 @@ git switch -c deploy
   uv run pytest -v
   ```
 
-- [ ] 터미널 둘에서 서버와 화면을 켜고, 가입, 로그인, 대화가 되는지 보기. 화면에 오류가 나오면 오류 전체를 Codex 에게 보냅니다
+- [ ] 서버를 켜고, `requests.http` 에서 가입, 로그인, 대화, 매니저 로그인이 되는지 보기. 오류가 나오면 터미널의 오류 전체를 Codex 에게 보냅니다. 어제의 Streamlit 화면은 이제 쓰지 않습니다
 
   ```bash
   uv run uvicorn app.main:app --port 8001
-  ```
-
-  ```bash
-  uv run streamlit run front/app.py
   ```
 
 - [ ] `git status` 로 바뀐 파일을 보고 commit 한 뒤, push 해 PR 열기. 검사가 통과하면 병합합니다
@@ -244,14 +263,15 @@ git switch -c deploy
   | 소스 IPv4 범위 | `0.0.0.0/0` |
   | 프로토콜과 포트 | TCP `8001` |
 
-- [ ] 내 컴퓨터의 `.env` 에서 `API_URL` 을 `http://고정외부IP:8001` 로 바꾸고, `requests.http` 와 화면으로 확인하기. 배포 주소는 HTTP 라서 비밀번호와 서비스 API 키가 암호화되지 않습니다. 평소에 쓰는 비밀번호로 가입하지 않습니다. 서비스 API 키 없는 요청을 확인할 때는 먼저 로그인한 뒤, 대화 요청에서 `X-API-Key` 줄만 지우고 보냅니다. 확인하면 지운 줄을 되돌립니다
+- [ ] 내 컴퓨터의 `.env` 에서 `API_URL` 을 `http://고정외부IP:8001` 로 바꾸고, `requests.http` 로 확인하기. 배포 주소는 HTTP 라서 비밀번호와 서비스 API 키가 암호화되지 않습니다. 평소에 쓰는 비밀번호로 가입하지 않습니다. 서비스 API 키 없는 요청을 확인할 때는 먼저 로그인한 뒤, 대화 요청에서 `X-API-Key` 줄만 지우고 보냅니다. 확인하면 지운 줄을 되돌립니다
 
   | 확인할 것 | 기대하는 결과 |
   |---|---|
   | `/health` | 200 |
   | 로그인한 뒤 서비스 API 키 없이 보낸 대화 요청 | 401, `detail` 은 서비스 API 키 안내 |
   | 로그인한 뒤 서비스 API 키를 넣어 보낸 대화 요청 | 200, 아이돌의 답 |
-  | 화면에서 사진 부탁 | 사진 없이 답이 옴 |
+  | 사진을 부탁하는 대화 요청 | 200, 사진 없이 답이 옴(`image_url` 은 `null`) |
+  | `MANAGER_PASSWORD` 로 매니저 로그인 | 200 |
 
 ### 4단계 자동 배포(CD)
 
@@ -326,15 +346,118 @@ git switch -c deploy
   git log -1 --format=%H
   ```
 
-- [ ] 화면에서 로그인해, 3단계에서 나눈 대화가 남아 있는지 보기. 이번 자동 배포는 컨테이너를 새로 만든 재배포입니다
-- [ ] main 을 받은 뒤 05절의 4단계 기록과 06절의 확인을 적고, 캡처(배포 job 성공, `/version`)와 함께 새 브랜치에서 commit 해 PR 로 병합하기. 이 병합으로도 다시 배포되므로, 배포 job 이 끝나면 `/version` 의 `git_sha` 가 새 commit 과 같은지 봅니다
+- [ ] `requests.http` 에서 다시 로그인하고 나눈 대화를 보는 요청(`/me/messages`)을 보내, 3단계에서 나눈 대화가 남아 있는지 보기. 이번 자동 배포는 컨테이너를 새로 만든 재배포입니다
+- [ ] 배포 job 성공 화면과 `/version` 응답을 캡처해 `outputs/` 에 저장하고, 05절의 4단계 기록 적기. commit 은 5단계 끝에 합니다
+
+### 5단계 Next.js 화면을 만들어 Vercel 에 배포
+
+**목표:** Streamlit 화면을 Next.js 로 새로 만들고, 내 컴퓨터와 Vercel 의 화면이 VM 의 챗봇과 통신하게 합니다.
+
+- [ ] 내 컴퓨터의 새 터미널에서 Next.js 프로젝트 만들기. `idol-chatbot` 폴더 안이 아니라 `~/sesac` 에서 실행합니다. `create-next-app` 은 기본 파일을 만들고 패키지를 설치하는 명령입니다. Node.js 버전은 `v26` 으로 시작하면 됩니다
+
+  ```bash
+  cd ~/sesac
+  node --version
+  npx --yes create-next-app@16 idol-front --yes --empty
+  cd idol-front
+  cp ../sesac-step3-practice/내작업/day19_Docker_CD/day19_hw_01_idol_deploy/idol-front/AGENTS.md .
+  ```
+
+- [ ] GitHub 에서 `idol-front` 저장소를 README 없이 **Public** 으로 만들고, `idol-front` 폴더의 코드 올리기
+
+  ```bash
+  git branch -M main
+  git remote add origin https://github.com/사용자이름/idol-front.git
+  git add .
+  git commit -m "Codex 규칙 더하기"
+  git push -u origin main
+  ```
+
+- [ ] `idol-front` 폴더에 `.env.local` 파일을 만들고 두 줄 적기. 서비스 API 키는 `idol-chatbot` 의 `.env` 에서 같은 이름의 줄을 찾아 옮깁니다
+
+  ```text
+  API_URL=http://고정외부IP:8001
+  SERVICE_API_KEY=idol-chatbot 의 .env 에 적은 값
+  ```
+
+- [ ] VS Code 에서 `idol-front` 폴더를 열고 Codex 의 새 대화에 내 설계를 설명하고 보완할 점 묻기
+  ```text
+  버추얼 아이돌 챗봇의 화면을 이 폴더에 Next.js 로 새로 만들려고 해. 지금의 Streamlit 화면은 ../idol-chatbot/front 에, API 명세는 ../idol-chatbot/docs/api-spec.md 에 있어.
+  브라우저는 Next.js 서버에만 요청하고, Next.js 서버가 서비스 API 키를 넣어 VM 의 챗봇에 요청하게 할 거야. 챗봇의 주소와 키는 환경 변수 API_URL, SERVICE_API_KEY 에서 읽고, 로그인 토큰은 (저장할 곳)에 둘게.
+  ../idol-chatbot/DEPLOY.md 01절의 화면 확인 항목도 읽고, 이 설계에 부족한 점과 보완할 점을 이유와 함께 알려 줘. 파일은 아직 만들지 마
+  ```
+- [ ] 아래 질문으로 직접 검토하기
+
+  | 검토할 것 | 스스로 답할 질문 |
+  |---|---|
+  | 서비스 API 키 | 브라우저로 가는 코드나 응답에 서비스 API 키가 들어가지 않는가? |
+  | 로그인 토큰 | 브라우저의 자바스크립트가 읽지 못하면서, 새로 고침해도 로그인이 유지되는 곳에 두는가? |
+  | 전달하는 요청 | Next.js 서버가 화면에서 쓰는 요청만 챗봇에 전달하는가? |
+  | 실시간 답 | 챗봇의 답을 다 모은 뒤가 아니라 받는 대로 화면에 보내는가? |
+  | 사진 | `https` 로 연 화면에서 `http` 인 챗봇의 사진이 보이는가? |
+  | 보완할 점 | Codex 가 알려 준 보완할 점이 화면 확인 항목에 꼭 필요한가? |
+
+- [ ] 반영할 항목을 골라 `idol-chatbot` 의 `DEPLOY.md` 05절 "5단계"에 적고, 구현 계획 요청하기
+  ```text
+  보완할 점 가운데 (고른 항목)을 내 설계에 더할게. ../idol-chatbot/DEPLOY.md 01절의 화면 확인 항목을 모두 만족하게 만들려고 해. 구현 계획을 먼저 보여 줘
+  ```
+- [ ] 계획을 읽고 승인해 구현한 뒤, 화면을 켜고 `http://localhost:3000` 에서 01절의 화면 확인 항목 보기. 오류가 나오면 화면과 터미널의 오류를 Codex 에게 보냅니다
+
+  ```bash
+  npm run dev
+  ```
+
+- [ ] 브라우저의 개발자 도구(F12)에서 **Network** 탭을 열고 대화를 한 번 보내, 요청의 주소가 `localhost:3000` 이고 헤더에 `X-API-Key` 가 없는지 보기. 이어서 **Application** 탭의 **Cookies** 에서 로그인 쿠키를 지우고 대화를 보내, 로그인 화면이 나오는지 보기
+- [ ] Vercel 이 새 저장소를 볼 수 있게 하기. [vercel.com/new](https://vercel.com/new) 의 저장소 목록에 `idol-front` 가 없으면 **Adjust GitHub App Permissions** 를 눌러 더합니다. **Import** 는 누르지 않습니다
+- [ ] Codex 에게 저장소를 Vercel 프로젝트에 연결해 달라고 요청하기
+  ```text
+  Vercel MCP 로 내 GitHub 저장소 https://github.com/사용자이름/idol-front 를 Vercel 프로젝트에 연결해 줘. 프로젝트 이름은 소문자로 idol-front-사용자이름 이야. 지금은 연결만 하고 다른 설정은 바꾸지 마. 끝나면 프로젝트가 잘 연결되었는지 확인해서 알려 줘
+  ```
+- [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 `.env.local` 의 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 키는 Codex 에 보내지 않습니다
+- [ ] commit 하고 push 해 배포하기. Codex 가 이미 commit 했으면 `git commit` 은 건너뜁니다. `git status` 목록에 `.env.local` 이 보이면 올리지 않습니다
+
+  ```bash
+  git add .
+  git status
+  git commit -m "챗봇 화면 만들기"
+  git push
+  ```
+
+- [ ] Codex 에게 배포 결과 물어보기
+  ```text
+  Vercel MCP 로 방금 push 한 idol-front-사용자이름 배포가 끝났는지 확인해 줘. 실패했으면 로그에서 원인을 찾아 알려 줘. 코드나 설정은 아직 고치지 마
+  ```
+- [ ] `https://idol-front-사용자이름.vercel.app` 에서 01절의 화면 확인 항목을 다시 보고, 대화한 화면을 캡처해 `idol-chatbot` 의 `outputs/` 에 저장하기. 화면 주소를 아는 사람은 누구나 가입해 대화할 수 있고, 그만큼 내 Upstage 크레딧을 씁니다
+- [ ] `idol-chatbot` 폴더의 터미널에서 새 브랜치를 만들어 Streamlit 화면과 패키지를 지우고, 테스트가 통과하는지 보기
 
   ```bash
   git switch -c deploy-record
-  git add DEPLOY.md outputs
-  git commit -m "배포 기록 더하기"
+  git rm -r front
+  uv remove streamlit
+  uv run pytest
+  ```
+
+- [ ] 05절의 5단계 기록과 06절의 확인을 적고, 함께 commit 해 PR 로 병합하기. 이 병합으로도 챗봇이 다시 배포되므로, 배포 job 이 끝나면 `/version` 의 `git_sha` 가 새 commit 과 같은지 봅니다
+
+  ```bash
+  git add .
+  git status
+  git commit -m "Streamlit 화면을 지우고 배포 기록 더하기"
   git push -u origin deploy-record
   ```
+
+<details>
+<summary>5단계에서 자주 나는 오류</summary>
+
+| 보이는 것 | 할 일 |
+|---|---|
+| PowerShell 에서 `npm.ps1 파일을 로드할 수 없습니다` | `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` 를 실행하고 다시 하기 |
+| 화면이 챗봇 서버에 연결하지 못함 | VM 이 켜져 있는지, `API_URL` 이 `http://고정외부IP:8001` 인지 보기 |
+| 대화를 보내면 `서비스 API 키가 필요합니다.` 가 나오거나 로그인 화면으로 돌아감 | `SERVICE_API_KEY` 가 VM 의 `.env` 와 같은지 보기 |
+| 답이 조금씩 나오지 않고 한꺼번에 나옴 | Codex 에게 Next.js 서버의 코드와 `idol-chatbot` 의 `nginx.conf` 에서 답을 모으는 곳이 있는지 묻기 |
+| 환경 변수를 고쳤는데 Vercel 의 화면이 그대로임 | 바꾼 값은 새로 배포할 때 적용됨. commit 을 하나 더 push 하기 |
+
+</details>
 
 ### 심화 1 배포 주소의 버전을 자동으로 확인하기
 
@@ -361,12 +484,12 @@ git switch -c deploy
 
 ## 05. 기술적 의사결정
 
-단계마다 정한 것을 내 말로 적습니다. 1단계는 브랜치 `deploy`, 2단계와 3단계, 4단계의 설계는 `idol-cd`, 4단계의 결과는 `deploy-record` 에서 적습니다. 근거에는 직접 확인한 출력, 로그, 문서 링크를 적습니다.
+단계마다 정한 것을 내 말로 적습니다. 1단계는 브랜치 `deploy`, 2단계와 3단계, 4단계의 설계는 `idol-cd` 에서 commit 하고, 4단계의 결과와 5단계는 적어 두었다가 `deploy-record` 에서 commit 합니다. 근거에는 직접 확인한 출력, 로그, 문서 링크를 적습니다.
 
 ### 1단계 배포 설계
 - 서비스 API 키를 확인하는 코드의 위치와 이유:
 - 데이터를 저장하는 방법과 이유:
-- 반영한 보완할 점, 반영하지 않은 것과 이유:
+- 반영한 보완할 점과 반영하지 않은 보완할 점, 각각의 이유:
 
 ### 2단계 구현
 - 직접 읽고 고친 것(`nginx.conf`, `compose.yaml` 포함):
@@ -382,6 +505,12 @@ git switch -c deploy
 - 배포한 commit 과 `/version` 의 값:
 - 자동 배포 뒤에 대화가 남았는지:
 
+### 5단계 Next.js 화면
+- 로그인 토큰을 저장한 곳과 이유:
+- 브라우저가 챗봇 서버에 직접 요청하지 않게 한 이유:
+- 반영한 보완할 점과 반영하지 않은 보완할 점, 각각의 이유:
+- 화면 주소:
+
 ### 심화에서 한 것
 - 고른 심화:
 - 최종 결정과 이유:
@@ -394,7 +523,15 @@ git switch -c deploy
 - [ ] 01절의 필수 확인 항목을 모두 확인했습니다
 - [ ] 테스트가 통과하고, PR 에서는 이미지를 올리거나 배포하지 않았습니다
 - [ ] main 에 병합하면 자동으로 배포되고, `/version` 의 `git_sha` 가 마지막 commit 과 같았습니다
-- [ ] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
+- [ ] Vercel 의 화면에서 팬과 매니저로 로그인해 확인했고, 브라우저의 요청에 서비스 API 키가 없습니다
+- [ ] `.env`, `.env.local`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
 - [ ] 기술적 의사결정을 내 말로 적었습니다
 
-플로우업 23차 과제에 저장소 주소(예: `https://github.com/사용자이름/idol-chatbot`)와 배포 주소(예: `http://고정외부IP:8001/docs`)를 제출합니다. 채점할 때 배포 주소에 접속하므로, 제출한 뒤에도 VM 을 중지하지 않습니다. 마감은 12-31(목) 18:00 이고, 끝내지 못하면 01-04(월) 09:00 전까지 제출합니다.
+플로우업 23차 과제에 아래 네 주소를 제출합니다. 채점할 때 두 배포 주소에 접속하므로, 제출한 뒤에도 VM 을 중지하지 않습니다.
+
+- 챗봇 저장소: `https://github.com/사용자이름/idol-chatbot`
+- 화면 저장소: `https://github.com/사용자이름/idol-front`
+- 화면 주소: `https://idol-front-사용자이름.vercel.app`
+- 챗봇 서버 주소: `http://고정외부IP:8001/docs`
+
+마감은 12-31(목) 18:00 이고, 끝내지 못하면 01-04(월) 09:00 전까지 제출합니다.
