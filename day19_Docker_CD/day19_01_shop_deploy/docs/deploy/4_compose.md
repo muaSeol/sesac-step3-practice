@@ -76,7 +76,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   uv run python -c "import secrets; print(secrets.token_hex(16)); print(secrets.token_hex(16))"
   ```
 
-- [ ] VS Code 에서 `shop-ci/.env` 를 열고 아래 세 줄을 더해 저장하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다
+- [ ] VS Code 에서 `shop-backend/.env` 를 열고 아래 세 줄을 더해 저장하기. 같은 이름의 줄이 이미 있으면 값만 바꿉니다
 
   ```text
   SERVICE_API_KEY=첫 번째 값
@@ -84,12 +84,12 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   API_URL=http://고정외부IP
   ```
 
-- [ ] `.env` 를 VM 의 `~/shop-ci` 폴더로 복사하기
+- [ ] `.env` 를 VM 의 `~/shop-backend` 폴더로 복사하기
 
   **내 컴퓨터**
 
   ```bash
-  scp -i $HOME/.ssh/shop-vm .env student@고정외부IP:shop-ci/.env
+  scp -i $HOME/.ssh/shop-vm .env student@고정외부IP:shop-backend/.env
   ```
 
 - [ ] 값은 빼고 환경 변수 이름만 출력해 표의 다섯 이름이 모두 있는지 보기
@@ -97,7 +97,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
-  cd ~/shop-ci
+  cd ~/shop-backend
   cut -d= -f1 .env
   ```
 
@@ -111,7 +111,9 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
 
   ```bash
   git pull
+  # 이미지를 다시 빌드하고 nginx, app, db 컨테이너를 실행합니다
   docker compose up -d --build
+  # 세 컨테이너의 상태와 포트를 봅니다
   docker compose ps
   ```
 
@@ -122,12 +124,14 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
+  # 서비스 app 의 로그만 봅니다
   docker compose logs app
   ```
 
+실행한 뒤에 자주 쓰는 명령은 아래와 같습니다.
+
 | 명령 | 하는 일 |
 |---|---|
-| `docker compose up -d --build` | 이미지를 다시 빌드하고, 바뀐 컨테이너만 새로 만들어 실행 |
 | `docker compose logs app --tail 50` | `app` 의 로그에서 마지막 50줄 보기 |
 | `docker compose restart nginx` | `nginx` 만 다시 시작. `nginx.conf` 를 고친 뒤에 씀 |
 | `docker compose down` | 컨테이너를 모두 멈추고 지움. 볼륨은 남음 |
@@ -140,6 +144,7 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
+  # db 컨테이너 안에서 psql 을 실행합니다. -U shop: DB 사용자 이름   -c: 실행할 SQL
   docker compose exec db psql -U shop -c "SELECT * FROM orders ORDER BY order_number"
   ```
 
@@ -166,8 +171,11 @@ SQL 은 데이터 접근 계층(`app/db/`)에만 있어, 상품과 주문의 엔
   **VM**
 
   ```bash
+  # 세 컨테이너를 멈추고 지웁니다. 볼륨은 지우지 않습니다
   docker compose down
+  # 남아 있는 볼륨의 목록을 봅니다
   docker volume ls
+  # 컨테이너를 새로 만들어 실행합니다. 볼륨은 전에 쓰던 것을 다시 연결합니다
   docker compose up -d
   ```
 
@@ -197,7 +205,7 @@ DB 를 쓰는 테스트는 PostgreSQL 이 있어야 실행됩니다. 내 컴퓨�
 |---|---|
 | `invalid reference format` | TODO 2-2. 이미지 이름에 한글이나 대문자가 남아 있는지 |
 | `Bind for 0.0.0.0:80 failed: port is already allocated` | 2단계의 컨테이너가 실행 중임. `docker rm -f web` 또는 `~/web` 에서 `docker compose down` |
-| `scp` 에서 `No such file or directory` | 명령을 내 컴퓨터의 `shop-ci` 폴더에서 실행했는지, VM 에 `~/shop-ci` 폴더가 있는지 |
+| `scp` 에서 `No such file or directory` | 명령을 내 컴퓨터의 `shop-backend` 폴더에서 실행했는지, VM 에 `~/shop-backend` 폴더가 있는지 |
 | `The "DB_PASSWORD" variable is not set` | `.env` 에 `DB_PASSWORD` 줄이 있는지, `scp` 로 복사했는지 |
 | 브라우저에 `404 Not Found` 와 `nginx` 가 보임 | TODO 2-4. `nginx.conf` 를 고친 뒤 `docker compose restart nginx` |
 | `502 Bad Gateway` | 앱이 켜지는 중이면 20초 뒤 새로고침. 계속 나오면 `docker compose logs app --tail 50` |

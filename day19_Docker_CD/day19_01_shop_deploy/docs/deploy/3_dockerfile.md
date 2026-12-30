@@ -47,11 +47,11 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
 
   ```bash
   cd ~
-  git clone -b container https://github.com/사용자이름/shop-ci.git
-  cd shop-ci
+  git clone -b container https://github.com/사용자이름/shop-backend.git
+  cd shop-backend
   ```
 
-이제부터 **VM** 의 명령은 `~/shop-ci` 폴더에서 실행합니다. VM 에 다시 접속했으면 `cd ~/shop-ci` 를 먼저 실행합니다.
+이제부터 **VM** 의 명령은 `~/shop-backend` 폴더에서 실행합니다. VM 에 다시 접속했으면 `cd ~/shop-backend` 를 먼저 실행합니다.
 
 ## 04. 이미지 빌드하고 살펴보기
 
@@ -60,15 +60,18 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   **VM**
 
   ```bash
+  # 이 폴더의 Dockerfile 로 이미지 shop 을 만듭니다
   docker build -t shop .
+  # 이미지 shop 의 크기를 봅니다
   docker images shop
   ```
 
-- [ ] 이미지 안의 파이썬 버전과 `/app` 폴더의 파일 보기. 파이썬은 3.12 이고, `.env`, `tests`, `docs` 는 없어야 합니다. `--rm` 은 명령이 끝나면 컨테이너를 지우는 옵션입니다
+- [ ] 이미지 안의 파이썬 버전과 `/app` 폴더의 파일 보기. 파이썬은 3.12 이고, `.env`, `tests`, `docs` 는 없어야 합니다.
 
   **VM**
 
   ```bash
+  # 컨테이너를 실행해, 이미지의 CMD 대신 끝에 적은 명령을 실행합니다. --rm: 명령이 끝나면 컨테이너를 지웁니다
   docker run --rm shop python --version
   docker run --rm shop ls -a
   ```
@@ -78,7 +81,9 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
   **VM**
 
   ```bash
+  # 컨테이너 안에서 명령을 실행하는 사용자의 이름을 출력합니다
   docker run --rm shop whoami
+  # /app 폴더에 빈 파일 test.txt 를 만들어 봅니다
   docker run --rm shop touch test.txt
   ```
 
@@ -92,7 +97,9 @@ PR 은 4단계에서 엽니다. 먼저 VM 에서 이 브랜치의 코드로 이�
 
   ```bash
   echo "# 빌드 캐시 확인" >> app/main.py
+  # 바뀐 코드로 이미지를 다시 만듭니다
   docker build -t shop .
+  # 더한 줄을 지우고 원래 코드로 되돌립니다
   git restore app/main.py
   ```
 
@@ -111,7 +118,7 @@ docker build -t shop .
 
 | 보이는 것 | 확인할 곳 |
 |---|---|
-| `docker build` 가 `uv sync` 줄에서 멈추고 `The lockfile at` 이 보임 | `shop-ci` 의 `pyproject.toml` 과 `uv.lock` 이 오늘 실습 폴더의 파일과 같은지 |
+| `docker build` 가 `uv sync` 줄에서 멈추고 `The lockfile at` 이 보임 | `shop-backend` 의 `pyproject.toml` 과 `uv.lock` 이 오늘 실습 폴더의 파일과 같은지 |
 | `ls -a` 결과에 `app` 폴더가 없음 | TODO 1-2 의 코드 복사 |
 | `ls -a` 결과에 `.venv` 가 없음 | TODO 1-1 의 패키지 설치 |
 | `docker run --rm shop python --version` 이 다른 버전을 출력함 | `FROM` 줄 |

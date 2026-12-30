@@ -1,10 +1,10 @@
 # 19일차 실습 쇼핑몰 배포와 CD
 
-어제 만든 `shop-ci` 저장소의 쇼핑몰을 nginx, 앱, PostgreSQL 세 컨테이너로 구글 클라우드의 VM 에 배포합니다. 5단계를 마치면 PR 을 main 에 병합할 때마다 GitHub Actions 가 코드를 검사하고, 이미지를 만들어 GHCR 에 올리고, VM 에 배포합니다. 6단계에서는 Next.js 화면을 Vercel 에 배포해 이 서비스에 연결합니다.
+어제까지 만든 쇼핑몰의 백엔드를 새 저장소 `shop-backend` 에 올리고, nginx, 앱, PostgreSQL 세 컨테이너로 구글 클라우드의 VM 에 배포합니다. 5단계를 마치면 PR 을 main 에 병합할 때마다 GitHub Actions 가 코드를 검사하고, 이미지를 만들어 GHCR 에 올리고, VM 에 배포합니다. 6단계에서는 Next.js 화면을 Vercel 에 배포해 이 서비스에 연결합니다.
 
 <img src="docs/deploy/images/cd_flow.webp" width="720" alt="PR 에서는 check 만 실행하고, main 에 병합하면 check, image, deploy 가 차례로 실행됨. image 는 이미지를 빌드해 GHCR 에 올리고, deploy 는 VM 이 GHCR 에서 이미지를 받아 실행하게 함">
 
-## 01. 오늘 더하거나 바꾸는 파일
+## 01. 어제 코드에 더하거나 바꾼 파일
 
 | 파일 | 하는 일 | TODO |
 |---|---|---|
@@ -13,17 +13,17 @@
 | `pyproject.toml`, `uv.lock` | 패키지 목록. PostgreSQL 에 연결하는 `psycopg` 를 더함 | - |
 | `compose.yaml` | 세 컨테이너(nginx, app, db)를 실행하는 설정 | TODO 2-1 ~ 2-3 |
 | `nginx.conf` | nginx 가 요청을 앱에 전달하는 설정 | TODO 2-4 |
-| `.github/workflows/ci.yml` | 어제 만든 검사 job 아래에 더하는 이미지 job 과 배포 job | TODO 3 |
+| `.github/workflows/ci.yml` | 어제 만든 검사 job `check` 아래에 이미지 job 과 배포 job 을 더함 | TODO 3 |
 | `app/db/`, `app/core/deps.py` | SQLite 대신 PostgreSQL 에 연결 | - |
 | `app/db/shop.sql` | 테이블과 샘플 데이터 | - |
 | `app/api/deps.py`, `app/main.py` | 상담과 관리자 요청의 서비스 API 키 확인 | - |
 | `app/api/version.py` | 배포한 commit 과 시각을 알려 주는 API | - |
-| `tests/` | PostgreSQL 을 쓰는 테스트, 서비스 API 키와 배포 버전의 테스트 | - |
+| `tests/` | 어제의 테스트에 서비스 API 키, DB 준비, 배포 버전의 테스트를 더함 | - |
 | `vm-startup.sh` | VM 이 처음 켜질 때 Docker 를 설치하는 스크립트 | - |
 
 ## 02. 시작하기
 
-오늘 실습은 어제 만든 `shop-ci` 저장소에 이어서 합니다. `shop-ci` 저장소가 없으면 아래의 접힌 안내대로 먼저 만듭니다.
+오늘 실습은 새 저장소 `shop-backend` 에서 합니다. 오늘 폴더에는 어제의 코드, 테스트, CI 워크플로가 모두 들어 있습니다. 어제의 `shop-ci` 저장소는 고치지 않습니다.
 
 - [ ] 실습 저장소에서 19일차 폴더 받기
 
@@ -32,75 +32,42 @@
   uv run 업데이트.py
   ```
 
-- [ ] VS Code 에서 `shop-ci` 폴더를 열고 새 터미널 열기. 내 컴퓨터에서 실행하는 명령은 모두 이 폴더에서 실행합니다
-- [ ] `git status` 를 실행해 commit 하지 않은 파일이 있으면 먼저 commit 하기
-- [ ] main 의 최신 코드에서 새 브랜치 만들기
+- [ ] 받은 폴더를 `shop-backend` 라는 이름으로 복사하기
 
   ```bash
-  git switch main
-  git pull
-  git switch -c container
+  cd ~/sesac
+  cp -r sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy shop-backend
   ```
 
-- [ ] 오늘 실습 폴더의 내용을 `shop-ci` 에 복사하기. 이름이 같은 파일은 오늘 파일로 바뀝니다
-
-  Mac
-
-  ```bash
-  cp -r ../sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy/. .
-  ```
-
-  Windows(PowerShell)
-
-  ```powershell
-  cp -r -Force ../sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy/* .
-  ```
-
-- [ ] 패키지를 설치하고, 이제 쓰지 않는 `shop.db` 와 Streamlit 화면 `front/` 지우기. 화면은 6단계에서 Next.js 로 바꿉니다
+- [ ] VS Code 에서 `shop-backend` 폴더를 열고 새 터미널에서 패키지 설치하기. 내 컴퓨터에서 실행하는 명령은 모두 이 폴더에서 실행합니다
 
   ```bash
   uv sync
-  git rm -r -f shop.db front
   ```
 
-- [ ] 탐색기의 `shop-ci` 폴더 맨 위에 `Dockerfile`, `compose.yaml`, `nginx.conf` 가 있는지 보고 commit 하기
-
-  ```bash
-  git add .
-  git commit -m "배포 파일 추가"
-  ```
-
-어제 안내가 적힌 `README.md` 는 이 파일로 바뀝니다. 어제 내용은 commit 기록에 남아 있습니다.
-
-<details>
-<summary><b>shop-ci 저장소가 없으면</b> (눌러서 펼치기)</summary>
-
-오늘 폴더에는 어제 실습을 마친 코드가 모두 들어 있습니다. 위에서 19일차 폴더를 받은 뒤, 나머지 항목 대신 아래 순서로 새 저장소를 만듭니다.
-
-- [ ] GitHub 에서 `shop-ci` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
-- [ ] 오늘 폴더를 새 폴더 `shop-ci` 로 복사하기
-
-  ```bash
-  cd ~/sesac/sesac-step3-practice/내작업
-  cp -r day19_Docker_CD/day19_01_shop_deploy ../../shop-ci
-  cd ../../shop-ci
-  ```
-
-- [ ] 새 저장소에 올리고 오늘 쓸 브랜치 만들기. `사용자이름` 은 내 GitHub 사용자 이름입니다
+- [ ] GitHub 에서 `shop-backend` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
+- [ ] 코드 올리기. `사용자이름` 은 내 GitHub 사용자 이름입니다
 
   ```bash
   git init
   git branch -M main
-  git remote add origin https://github.com/사용자이름/shop-ci.git
+  git remote add origin https://github.com/사용자이름/shop-backend.git
   git add .
-  git commit -m "쇼핑몰 서비스와 CI 워크플로"
+  git commit -m "쇼핑몰 백엔드"
   git push -u origin main
+  ```
+
+- [ ] 저장소의 **Actions** 탭에서 `check` 가 통과하는지 보기. `image` 와 `deploy` 는 5단계에서 완성하므로 아직 실행되지 않습니다
+- [ ] 프리 커밋을 적용하고, 오늘 쓸 브랜치 만들기
+
+  ```bash
+  uvx pre-commit install
   git switch -c container
   ```
 
-- [ ] VS Code 에서 `shop-ci` 폴더 열기
+- [ ] (선택) 어제처럼 main 보호 규칙 만들기(실습 저장소의 `내작업/day18_CI/day18_02_shop_ci/docs/4_rulesets.md` 01절)
 
-</details>
+SQLite 파일 `shop.db` 와 Streamlit 화면 `front/` 는 오늘 폴더에 없습니다. DB 는 PostgreSQL 로 바꿨고, 화면은 6단계에서 Next.js 로 만듭니다.
 
 ## 03. 실습 순서
 
@@ -117,7 +84,7 @@
 
 | 표시 | 실행하는 곳 |
 |---|---|
-| **내 컴퓨터** | VS Code 에서 연 `shop-ci` 폴더의 터미널. 코드를 고치고 GitHub 에 올림 |
+| **내 컴퓨터** | VS Code 에서 연 `shop-backend` 폴더의 터미널. 코드를 고치고 GitHub 에 올림 |
 | **VM** | VS Code 에서 터미널을 하나 더 열고 `ssh` 로 VM 에 접속한 터미널. `docker` 명령으로 컨테이너를 실행함 |
 
 ## 04. 확인할 것

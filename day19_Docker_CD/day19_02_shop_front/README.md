@@ -50,7 +50,7 @@
   npm --version
   ```
 
-- [ ] 이 폴더를 `shop-ci` 옆에 `shop-front` 라는 이름으로 복사하기
+- [ ] 이 폴더를 `shop-backend` 옆에 `shop-front` 라는 이름으로 복사하기
 
   ```bash
   cd ~/sesac
@@ -82,11 +82,11 @@
   git push -u origin main
   ```
 
-화면을 `shop-ci` 와 다른 저장소에 두면, 화면만 고쳤을 때 백엔드를 다시 배포하지 않습니다.
+화면을 `shop-backend` 와 다른 저장소에 두면, 화면만 고쳤을 때 백엔드를 다시 배포하지 않습니다.
 
 ## 03. 내 컴퓨터에서 실행하기
 
-- [ ] `shop-front` 폴더에 `.env.local` 파일을 만들고 두 줄 적기. 값은 `shop-ci/.env` 에서 같은 이름의 줄을 찾아 옮깁니다. `.env.local` 은 Next.js 가 읽는 환경 파일이고 저장소에 올라가지 않습니다
+- [ ] `shop-front` 폴더에 `.env.local` 파일을 만들고 두 줄 적기. 값은 `shop-backend/.env` 에서 같은 이름의 줄을 찾아 옮깁니다. `.env.local` 은 Next.js 가 읽는 환경 파일이고 저장소에 올라가지 않습니다
 
   ```text
   API_URL=http://고정외부IP
@@ -134,7 +134,7 @@ GitHub 저장소를 Vercel 프로젝트에 연결해 두면 main 에 push 할 �
 
   Codex 가 접근 승인 링크를 주면 3일차처럼 Vercel 에 로그인한 브라우저에서 열고, 같은 대화에 `승인했습니다` 를 보냅니다.
 
-- [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 키는 Codex 에 보내지 않고 화면에 직접 넣습니다
+- [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. Codex 도 Vercel MCP 로 등록할 수 있지만, 그러려면 키의 값을 채팅에 보내야 합니다. 그래서 화면에 직접 넣습니다
 
   | Name | Value |
   |---|---|

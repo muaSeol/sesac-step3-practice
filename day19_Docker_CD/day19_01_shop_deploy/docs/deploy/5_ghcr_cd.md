@@ -72,7 +72,7 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
   cat ~/.ssh/shop_deploy_key
   ```
 
-- [ ] GitHub 의 `shop-ci` 저장소에서 **Settings > Secrets and variables > Actions** 를 열고, **New repository secret** 으로 아래 세 개를 등록하기
+- [ ] GitHub 의 `shop-backend` 저장소에서 **Settings > Secrets and variables > Actions** 를 열고, **New repository secret** 으로 아래 세 개를 등록하기
 
   | Name | Secret |
   |---|---|
@@ -94,7 +94,7 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
 
 - [ ] TODO 3-1, 3-2: `image` job 에 먼저 성공해야 하는 job 과 실행하는 조건 적기
 - [ ] TODO 3-3: 이미지를 빌드하고 GHCR 에 올리는 명령 적기
-- [ ] TODO 3-4: `deploy` job 의 `script` 에 새 이미지를 받아 실행하는 명령 적기. 들여쓰기를 위의 `cd ~/shop-ci` 와 맞춥니다
+- [ ] TODO 3-4: `deploy` job 의 `script` 에 새 이미지를 받아 실행하는 명령 적기. 들여쓰기를 위의 `cd ~/shop-backend` 와 맞춥니다
 - [ ] 브랜치를 GitHub 에 올리고 PR 만들기
 
   **내 컴퓨터**
@@ -110,7 +110,7 @@ VM 의 `latest` 는 마지막으로 배포에 성공한 이미지입니다. 이�
 ## 05. 첫 자동 배포
 
 - [ ] PR 을 병합하고, **Actions** 탭에서 방금 병합한 commit 의 실행 열기. `check`, `image`, `deploy` 가 차례로 실행됩니다
-- [ ] 저장소 첫 화면 오른쪽의 **Packages** 에 `shop-ci` 가 생겼는지 보고, 눌러서 태그 보기
+- [ ] 저장소 첫 화면 오른쪽의 **Packages** 에 `shop-backend` 가 생겼는지 보고, 눌러서 태그 보기
 - [ ] `deploy` 의 로그 끝에 `배포 성공` 이 있는지 보기
 - [ ] 배포에 성공했으면 VM 에서 개인키를 지우고 화면도 지우기
 
