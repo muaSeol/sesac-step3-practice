@@ -82,8 +82,16 @@ def copy_env(target):
 
 def add_start_code():
     """어제 과제를 마친 상태의 챗봇 코드를 idol-chatbot 폴더에 복사합니다."""
+    source = HOMEWORK / "start_code"
     target = REPO.parent / "idol-chatbot"
-    shutil.copytree(HOMEWORK / "start_code", target, ignore=SKIP, dirs_exist_ok=True)
+
+    def ignore_files(directory, names):
+        ignored = SKIP(directory, names)
+        if Path(directory) == source and (target / "README.md").exists():
+            ignored.add("README.md")
+        return ignored
+
+    shutil.copytree(source, target, ignore=ignore_files, dirs_exist_ok=True)
     print(f"{target} 에 시작 코드를 복사했습니다.")
 
 

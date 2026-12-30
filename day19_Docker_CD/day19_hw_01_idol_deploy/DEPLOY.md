@@ -194,6 +194,7 @@ Codex 의 모델은 평소처럼 **GPT-6 Luna High**, 권한은 3일차에 정�
 - [ ] Codex 에게 배포에 필요한 코드와 설정 파일 요청하기. 이미지 이름의 `사용자이름` 은 모두 소문자로 적습니다
   ```text
   DEPLOY.md 05절 "1단계"에 적은 내 설계대로 챗봇을 배포할 수 있게 고치고 싶어. 01절의 "필수 확인 항목: 챗봇 서버" 표에 맞게 app 폴더의 코드를 고치고, Dockerfile, .dockerignore, compose.yaml, nginx.conf 를 만들어 줘. 챗봇 이미지의 이름은 ghcr.io/사용자이름/idol-chatbot 으로 할게.
+  Dockerfile 의 COPY 에서 지정한 파일이 모두 Git 에 올라가고 Docker 빌드에 포함되는지 확인해 줘. README.md 가 필요하면 파일이 들어 있는지도 확인해 줘.
   docs/api-spec.md 와 requests.http 도 바뀐 코드에 맞게 고치고, requests.http 에는 로그인했지만 서비스 API 키가 없는 대화 요청도 더해 줘.
   구현 계획을 먼저 보여 주고, 내가 승인하면 파일을 고쳐 줘
   ```
