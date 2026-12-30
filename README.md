@@ -48,7 +48,7 @@ cp ../sesac-step2-practice/.env .env
 uv run 업데이트.py
 ```
 
-④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터, 18일차는 `day18_CI` 안의 `day18_01_code_checks`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다. 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
+④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터, 18일차는 `day18_CI` 안의 `day18_01_code_checks`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다(`shop-ci`로 복사해 쓰는 19일차 실습 01은 예외). 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
 
 ```bash
 cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics

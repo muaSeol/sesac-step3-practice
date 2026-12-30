@@ -10,6 +10,7 @@
 |---|---|---|
 | `Dockerfile` | 쇼핑몰 이미지를 만드는 순서 | TODO 1 |
 | `.dockerignore` | 이미지에 넣지 않을 파일의 목록 | - |
+| `pyproject.toml`, `uv.lock` | 패키지 목록. PostgreSQL 에 연결하는 `psycopg` 를 더함 | - |
 | `compose.yaml` | 세 컨테이너(nginx, app, db)를 실행하는 설정 | TODO 2-1 ~ 2-3 |
 | `nginx.conf` | nginx 가 요청을 앱에 전달하는 설정 | TODO 2-4 |
 | `.github/workflows/ci.yml` | 어제 만든 검사 job 아래에 더하는 이미지 job 과 배포 job | TODO 3 |
@@ -55,11 +56,9 @@
   cp -r -Force ../sesac-step3-practice/내작업/day19_Docker_CD/day19_01_shop_deploy/* .
   ```
 
-- [ ] 패키지 파일 둘을 다시 복사하고 설치하기. PostgreSQL 에 연결하는 패키지 `psycopg` 가 더해졌습니다. `shop.db` 와 Streamlit 화면 `front/` 는 이제 쓰지 않으므로 지웁니다. 화면은 6단계에서 Next.js 로 바꿉니다
+- [ ] 패키지를 설치하고, 이제 쓰지 않는 `shop.db` 와 Streamlit 화면 `front/` 지우기. 화면은 6단계에서 Next.js 로 바꿉니다
 
   ```bash
-  cp ../sesac-step3-practice/pyproject.toml .
-  cp ../sesac-step3-practice/uv.lock .
   uv sync
   git rm -r -f shop.db front
   ```
@@ -79,14 +78,11 @@
 오늘 폴더에는 어제 실습을 마친 코드가 모두 들어 있습니다. 위에서 19일차 폴더를 받은 뒤, 나머지 항목 대신 아래 순서로 새 저장소를 만듭니다.
 
 - [ ] GitHub 에서 `shop-ci` 저장소를 README 없이 빈 채로 만들기. **Public** 으로 만듭니다
-- [ ] 오늘 폴더와 패키지 파일 셋을 새 폴더 `shop-ci` 로 복사하기
+- [ ] 오늘 폴더를 새 폴더 `shop-ci` 로 복사하기
 
   ```bash
   cd ~/sesac/sesac-step3-practice/내작업
   cp -r day19_Docker_CD/day19_01_shop_deploy ../../shop-ci
-  cp ../pyproject.toml ../../shop-ci
-  cp ../uv.lock ../../shop-ci
-  cp ../.python-version ../../shop-ci
   cd ../../shop-ci
   ```
 

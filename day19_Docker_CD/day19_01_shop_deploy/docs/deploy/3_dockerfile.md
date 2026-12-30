@@ -111,7 +111,7 @@ docker build -t shop .
 
 | 보이는 것 | 확인할 곳 |
 |---|---|
-| `docker build` 가 `uv sync` 줄에서 멈추고 `The lockfile at` 이 보임 | `shop-ci` 의 `pyproject.toml` 과 `uv.lock` 을 README 02절대로 다시 복사했는지 |
+| `docker build` 가 `uv sync` 줄에서 멈추고 `The lockfile at` 이 보임 | `shop-ci` 의 `pyproject.toml` 과 `uv.lock` 이 오늘 실습 폴더의 파일과 같은지 |
 | `ls -a` 결과에 `app` 폴더가 없음 | TODO 1-2 의 코드 복사 |
 | `ls -a` 결과에 `.venv` 가 없음 | TODO 1-1 의 패키지 설치 |
 | `docker run --rm shop python --version` 이 다른 버전을 출력함 | `FROM` 줄 |
