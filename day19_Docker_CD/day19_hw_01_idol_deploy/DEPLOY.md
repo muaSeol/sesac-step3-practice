@@ -153,7 +153,7 @@ git switch -c deploy
 
 1~5단계는 필수입니다. 심화는 선택입니다. 코드 블록 안은 Codex 에게 보낼 말의 예입니다. 복사한 뒤 괄호 부분을 내가 정한 것으로, `사용자이름` 을 내 GitHub 사용자 이름으로 바꿉니다. 모르는 용어나 근거가 없는 선택이 보이면 정하기 전에 Codex 에게 되묻습니다.
 
-실습에서 명령을 하나씩 입력해 한 배포를 과제에서는 Codex 에게 맡깁니다.
+실습에서 직접 실행한 배포 명령을 과제에서는 Codex 에게 맡깁니다.
 
 | 맡는 쪽 | 하는 일 |
 |---|---|
@@ -193,12 +193,12 @@ Codex 의 모델은 평소처럼 **GPT-6 Luna High**, 권한은 3일차에 정�
 
 - [ ] Codex 에게 배포에 필요한 코드와 설정 파일 요청하기. 이미지 이름의 `사용자이름` 은 모두 소문자로 적습니다
   ```text
-  DEPLOY.md 05절 "1단계"에 적은 내 설계대로 챗봇을 배포할 수 있게 고치고 싶어. 01절의 "필수 확인 항목: 챗봇 서버" 표에 맞게 app 폴더의 코드를 고치고, Dockerfile, .dockerignore, compose.yaml, nginx.conf 를 만들어 줘. 챗봇 이미지의 이름은 ghcr.io/사용자이름/idol-chatbot 으로 할게.
-  Dockerfile 의 COPY 에서 지정한 파일이 모두 Git 에 올라가고 Docker 빌드에 포함되는지 확인해 줘. README.md 가 필요하면 파일이 들어 있는지도 확인해 줘.
-  docs/api-spec.md 와 requests.http 도 바뀐 코드에 맞게 고치고, requests.http 에는 로그인했지만 서비스 API 키가 없는 대화 요청도 더해 줘.
-  구현 계획을 먼저 보여 주고, 내가 승인하면 파일을 고쳐 줘
+  DEPLOY.md 05절의 내 설계대로 챗봇을 배포할 수 있게 고치고 싶어. 01절의 서버 확인 항목과 02절의 파일 구조를 따르고, 이미지 이름은 ghcr.io/사용자이름/idol-chatbot 으로 써 줘.
+  API 명세와 requests.http 도 맞춰 줘. 로그인한 뒤 서비스 API 키 없이 보내는 대화 요청을 더해 줘.
+  구현 계획을 먼저 보여 줘. 내가 승인하면 파일을 고치고, Docker 빌드에서 복사할 파일이 모두 있는지 확인해 줘
   ```
 - [ ] 계획이 내 설계와 같은지 읽어 보고, 승인해 구현하기
+- [ ] `Dockerfile`, `.dockerignore`, `compose.yaml`, `nginx.conf` 가 생겼는지 보기. `Dockerfile` 의 `COPY` 에 쓰는 `README.md` 같은 파일은 Git 에 올라가고 Docker 빌드에도 포함돼야 합니다
 - [ ] Codex 에게 테스트 코드 요청하기
   ```text
   방금 고친 기능을 pytest 로 테스트하고 싶어. 서비스 API 키 없이 보낸 대화 요청과 매니저 요청은 401 로 거절되고, 어제 코드에 적혀 있던 매니저 비밀번호로는 로그인되지 않아야 해. 앱을 껐다 켜도 회원과 대화가 남고, codex 명령이 없는 컴퓨터에서 사진을 부탁해도 챗봇이 답해야 해.
@@ -341,8 +341,8 @@ Codex 의 모델은 평소처럼 **GPT-6 Luna High**, 권한은 3일차에 정�
 - [ ] GitHub 에서 `idol-front` 저장소를 README 없이 **Public** 으로 만들기
 - [ ] VS Code 에서 `idol-front` 폴더를 열고, Codex 의 새 대화에서 코드 올리기와 환경 파일 만들기 요청하기
   ```text
-  이 폴더의 코드를 내 GitHub 저장소 https://github.com/사용자이름/idol-front 의 main 브랜치에 올려 줘.
-  그리고 이 폴더에 .env.local 을 만들어, ../idol-chatbot/.env 에 있는 API_URL 과 SERVICE_API_KEY 두 줄을 옮겨 적어 줘. 값은 화면에 출력하지 마
+  이 폴더의 코드를 내 GitHub 저장소 https://github.com/사용자이름/idol-front 의 main 에 올리고 싶어. 올릴 파일을 먼저 보여 주고, 내가 승인하면 올려 줘.
+  .env.local 에는 ../idol-chatbot/.env 의 API_URL 과 SERVICE_API_KEY 를 옮겨 줘. 값은 출력하지 말고 이 파일은 Git 에 올리지 마
   ```
 - [ ] Codex 에게 내 화면 설계를 설명하고 보완할 점 묻기
   ```text
@@ -377,6 +377,8 @@ Codex 의 모델은 평소처럼 **GPT-6 Luna High**, 권한은 3일차에 정�
   ```text
   Vercel MCP 로 내 GitHub 저장소 https://github.com/사용자이름/idol-front 를 Vercel 프로젝트에 연결해 줘. 프로젝트 이름은 소문자로 idol-front-사용자이름 이야. 지금은 연결만 하고 다른 설정은 바꾸지 마. 끝나면 프로젝트가 잘 연결되었는지 확인해서 알려 줘
   ```
+  접근 승인 링크를 받으면 실습 6단계처럼 Vercel 에 로그인한 브라우저에서 열고, 같은 Codex 대화에 `승인했습니다` 를 보냅니다.
+
 - [ ] [vercel.com](https://vercel.com) 에서 새 프로젝트를 열고, 왼쪽 메뉴의 **Environment Variables** 에 `.env.local` 의 두 값을 등록하기. 환경은 **Production** 을 고르고 **Save** 를 누릅니다. 서비스 API 키는 Codex 의 대화에 붙여 넣지 않습니다
 - [ ] Codex 에게 배포 요청하기
   ```text
