@@ -19,3 +19,5 @@
 | 주말 과제 | `day19_weekend_miniapp/` | 미니 앱의 FastAPI 백엔드를 VM 의 8002 번 포트로 배포하는 파일 셋. 안내는 강의 사이트의 "19일차 주말 과제" 문서 |
 
 VM 과 방화벽 규칙을 만드는 화면은 강의 사이트의 [VM 준비](https://sookmyung-sesac-ai-classroom.vercel.app/docs/guide-vm-setup) 문서에 있습니다.
+
+VS Code로 VM의 폴더와 터미널을 열려면 [VS Code Remote - SSH 접속 안내](day19_01_shop_deploy/docs/deploy/vscode-remote-ssh.md)를 봅니다.
