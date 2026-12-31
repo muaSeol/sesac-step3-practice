@@ -23,6 +23,8 @@ dependencies = [
     "langchain-typesafe==0.1.0",
     # day19: PostgreSQL 연결과 연결 풀
     "psycopg[binary,pool]==3.3.11",
+    # day20: 상담 기록을 Langfuse 에 보내기
+    "langfuse==5.4.0",
 ]
 
 [dependency-groups]

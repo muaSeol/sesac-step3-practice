@@ -1,0 +1,24 @@
+# LiteLLM 게이트웨이의 설정 파일입니다. 모델 별칭마다 실제 모델과 주소, 키를 정합니다
+# 고친 뒤에는 게이트웨이를 Ctrl+C 로 끄고 다시 켭니다
+# 직접 하기: 예비 모델 정하기(TODO 3)
+
+model_list:
+  - model_name: chat  # 모델 별칭. 앱은 이 이름으로 요청합니다
+    litellm_params:
+      model: openai/solar-mini-4-5  # 실제 모델. openai/ 는 OpenAI 와 같은 형식으로 요청한다는 뜻입니다
+      api_base: https://api.upstage.ai/v1
+      api_key: os.environ/UPSTAGE_API_KEY  # 환경 변수 UPSTAGE_API_KEY 의 값을 씁니다
+      timeout: 20  # 20초 안에 답이 없으면 실패로 봅니다
+      input_cost_per_token: 0.0000001  # 입력 토큰 하나의 정가(달러). 100만 토큰에 0.10달러입니다
+      output_cost_per_token: 0.0000004  # 출력 토큰 하나의 정가(달러). 100만 토큰에 0.40달러입니다
+
+  - model_name: backup  # 예비 모델
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_base: https://api.timelyrouter.ai/v1
+      api_key: os.environ/TIMELY_API_KEY
+
+litellm_settings:  # 모든 모델에 적용하는 설정
+  num_retries: 0  # 실패한 모델에 다시 요청하지 않습니다
+  # TODO 3: chat 이 실패하면 backup 으로 보냅니다. 아래 형식으로 두 줄을 적습니다. num_retries 와 같은 칸에서 시작합니다
+  # 형식: fallbacks: 를 적고, 다음 줄에 2칸 더 들여써서 - 별칭: ["예비 모델의 별칭"] 을 적습니다

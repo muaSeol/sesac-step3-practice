@@ -10,6 +10,7 @@
 | 17일차 | `day17_LangGraph_SSE` | 온라인 서점의 상담으로 Mock 모델과 그래프 테스트, 비동기, SSE, SSE 를 받는 Streamlit 화면 익히기. 16일차 쇼핑몰의 상담을 LangGraph 상담 그래프로 바꾸고, 진행 상황과 답을 실시간으로 보내기 |
 | 18일차 | `day18_CI` | 온라인 서점의 코드로 린트(ruff), 타입 검사(mypy), 테스트(pytest) 익히기. 쇼핑몰 서비스에 테스트를 붙이고, PR 마다 GitHub Actions 로 세 검사를 실행해 통과한 코드만 main 에 병합하기. 프리 커밋으로 commit 하기 직전에 린트와 포맷 실행하기 |
 | 19일차 | `day19_Docker_CD` | Docker 와 Compose 기초. 쇼핑몰 서비스를 이미지로 만들어 구글 클라우드의 VM 에서 nginx, 앱, PostgreSQL 세 컨테이너로 실행하기. main 에 병합하면 GitHub Actions 가 검사하고, 이미지를 GHCR 에 올려 VM 에 자동으로 배포하기. Next.js 화면을 Vercel 에 배포해 연결하기 |
+| 20일차 | `day20_Observability` | 온라인 서점의 상담을 Langfuse 에 기록해 느린 구간을 찾고, 모델 호출을 LLM 게이트웨이(LiteLLM)로 보내기. 배포한 쇼핑몰의 상담을 기록하고, 배송 조회를 더해 느린 원인과 비용 찾기 |
 
 ## 꼭 지킬 것
 
@@ -28,7 +29,7 @@ cd sesac-step3-practice
 uv sync
 ```
 
-② 저장소 맨 위에 `.env`를 만듭니다. Step2 실습 저장소의 `.env`를 복사하면 아래 키 세 개가 들어 있습니다.
+② 저장소 맨 위에 `.env`를 만듭니다. Step2 실습 저장소의 `.env`를 복사하면 아래 표의 위 세 줄이 들어 있습니다. 나머지는 20일차에 더합니다.
 
 ```bash
 cp ../sesac-step2-practice/.env .env
@@ -39,8 +40,9 @@ cp ../sesac-step2-practice/.env .env
 | `UPSTAGE_API_KEY` | Solar |
 | `TIMELY_API_KEY` | Jev |
 | `SUPABASE_DB_URL` | Supabase 공고 테이블, 문서 검색 |
-
-`.env.example`의 나머지 세 줄(`POSTING_STORE`, `CLASSIFIER`, `ACCESS_TOKEN`)은 서비스 설정 값입니다. 일차 README 가 안내할 때 맨 위 `.env`에 적습니다.
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | 20일차부터. Langfuse 에 기록 보내기 |
+| `LITELLM_MASTER_KEY` | 20일차. 내 컴퓨터에서 켠 LLM 게이트웨이의 키 |
+| `PYTHONUTF8` | 20일차. Windows 에서 게이트웨이가 한글 설정 파일을 읽게 하는 값 `1` |
 
 ③ 업데이트 도우미를 실행합니다. `내작업/` 폴더를 만들고 일차 폴더를 복사합니다. `.env`는 복사하지 않습니다. 서비스는 위로 올라가 저장소 맨 위 `.env`를 읽으므로 키는 맨 위 `.env` 하나에만 적습니다.
 
@@ -48,14 +50,14 @@ cp ../sesac-step2-practice/.env .env
 uv run 업데이트.py
 ```
 
-④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터, 18일차는 `day18_CI` 안의 `day18_01_code_checks`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다(새 저장소로 복사해 쓰는 19일차 실습 01은 예외). 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
+④ `내작업/` 안의 실습할 폴더로 옮겨 실행합니다. 16일차는 `day16_FastAPI_Layered` 안의 `day16_01_fastapi_basics`부터, 17일차는 `day17_LangGraph_SSE` 안의 `day17_01_graph_async_sse`부터, 18일차는 `day18_CI` 안의 `day18_01_code_checks`부터, 20일차는 `day20_Observability` 안의 `day20_01_bookstore`부터 합니다. 실습 폴더에는 `pyproject.toml`과 `.venv`가 없습니다(새 저장소로 복사해 쓰는 19일차 실습 01은 예외). 실습 폴더에서 `uv run`을 실행하면 위로 올라가 맨 위 환경을 씁니다.
 
 ```bash
 cd 내작업/day16_FastAPI_Layered/day16_01_fastapi_basics
 uv run uvicorn 01_first_app:app
 ```
 
-`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차부터의 명령은 실습 폴더의 `README.md`에 있습니다. 19일차 실습 01과 02는 새 저장소 `shop-backend`와 `shop-front`에서 합니다. 과제는 18일차의 `idol-chatbot`에서 이어서 하고, 과제의 화면은 새 저장소 `idol-front`로 만듭니다.
+`day16_02_shop_routers`는 `uv run uvicorn main:app`으로 켜고, `day16_03_layered_service`는 `app/` 폴더 안에 앱이 있으므로 `uv run uvicorn app.main:app`으로 켭니다. 17일차부터의 명령은 실습 폴더의 `README.md`에 있습니다. 19일차 실습 01과 02는 새 저장소 `shop-backend`와 `shop-front`에서 합니다. 19일차 과제는 18일차의 `idol-chatbot`에서 이어서 하고, 화면은 새 저장소 `idol-front`로 만듭니다. 20일차 실습 02는 `shop-backend`에서, 과제는 `idol-chatbot`에서 이어서 합니다.
 
 - VS Code 로 저장소 폴더를 열고, Python 인터프리터로 맨 위 `.venv`를 고릅니다.
 
@@ -94,7 +96,7 @@ git push -u origin main
 
 ### 18일차의 새 저장소
 
-18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 과제는 `idol-chatbot`에서 이어서 하고, 실습 01, 실습 02, 과제의 Next.js 화면은 새 저장소 `shop-backend`, `shop-front`, `idol-front`를 만들어 합니다. 파일은 `uv run 복사.py shop-backend`처럼 폴더 이름을 적어 복사합니다.
+18일차 실습 02와 과제는 `내작업`에 올리지 않고, 각각 새 GitHub 저장소 `shop-ci`와 `idol-chatbot`을 만들어 합니다. 새 저장소에서는 main 을 보호하므로 브랜치에서 작업하고 PR 로 병합합니다. 만드는 방법은 두 폴더의 `README.md`에 있습니다. `내작업`은 전처럼 main 에 바로 push 합니다. 19일차 과제는 `idol-chatbot`에서 이어서 하고, 실습 01, 실습 02, 과제의 Next.js 화면은 새 저장소 `shop-backend`, `shop-front`, `idol-front`를 만들어 합니다. 파일은 `uv run 복사.py shop-backend`처럼 폴더 이름을 적어 복사합니다. 20일차부터 이미 만든 저장소에 그날 파일을 더할 때는 `uv run 복사.py 20 shop-backend`처럼 일차를 앞에 적습니다.
 
 ## 꼬였을 때
 
@@ -107,11 +109,12 @@ git push -u origin main
 pyproject.toml, uv.lock     패키지 목록(모든 실습 폴더가 함께 씀)
 .venv/                      uv sync 가 만드는 파이썬 환경
 업데이트.py                 새 자료 받기, 환경 맞추기, 내작업 복사
-복사.py                     19일차 실습 파일을 새 저장소 폴더로 복사
+복사.py                     19일차부터 실습 파일을 다른 저장소 폴더로 복사
 day16_FastAPI_Layered/      16일차 원본(고치지 않음)
 day17_LangGraph_SSE/        17일차 원본(고치지 않음)
 day18_CI/                   18일차 원본(고치지 않음)
 day19_Docker_CD/            19일차 원본(고치지 않음)
+day20_Observability/        20일차 원본(고치지 않음)
 내작업/                     내가 실습하는 곳(업데이트.py 가 만듦, 이 저장소에는 올라가지 않음)
   .gitignore                .env, .venv, checkpoint.db, 로그를 올리지 않게 함
   day16_FastAPI_Layered/
@@ -132,4 +135,8 @@ day19_Docker_CD/            19일차 원본(고치지 않음)
     day19_02_shop_front/       실습 02 쇼핑몰의 Next.js 화면과 Vercel 배포(shop-front 저장소로 만들어 씀)
     day19_hw_01_idol_deploy/   과제 01 바이브코딩 버추얼 아이돌 챗봇 배포와 CD, Next.js 화면(idol-chatbot, idol-front)
     day19_weekend_miniapp/     주말 과제 미니 앱의 배포 파일(sesac-miniapp 으로 복사해 씀)
+  day20_Observability/
+    day20_01_bookstore/        실습 01 온라인 서점의 기록과 LLM 게이트웨이(단계별 파일 01~03, docs/ 교재)
+    day20_02_shop_observability/  실습 02 쇼핑몰의 상담 기록과 배송 조회(shop-backend 에 더해 씀)
+    day20_hw_01_idol_trace/    과제 01 바이브코딩 버추얼 아이돌 챗봇의 대화 기록(idol-chatbot 에서 이어서 함)
 ```
